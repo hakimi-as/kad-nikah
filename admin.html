@@ -15,14 +15,12 @@
 </head>
 <body class="admin">
   <header class="ad-header">
-    <div>
-      <p class="eyebrow">Organizer</p>
-      <h1 class="ad-title" id="adTitle">Walimatul Urus</h1>
-    </div>
     <div class="ad-header-actions">
       <a class="ad-link" href="./" target="_blank" rel="noopener">View invitation ↗</a>
       <button class="ad-link" id="signOut" hidden>Sign out</button>
     </div>
+    <p class="eyebrow">Organizer</p>
+    <h1 class="ad-title" id="adTitle">Walimatul Urus</h1>
   </header>
 
   <main class="ad-main">
@@ -36,7 +34,7 @@
     <section class="ad-card ad-login" id="viewLogin" hidden>
       <h2>Sign in</h2>
       <form class="form" id="loginForm">
-        <label class="field"><span>Email</span><input type="text" name="email" inputmode="email" autocomplete="username" required></label>
+        <label class="field"><span>Email</span><input type="email" name="email" autocomplete="username" autocapitalize="off" required></label>
         <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
         <p class="form-error" id="loginError" hidden></p>
         <button class="btn btn-dark btn-block" type="submit">Sign in</button>

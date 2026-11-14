@@ -641,7 +641,7 @@ body.scrolling-down .music-btn {
   text-transform: uppercase;
   color: var(--gold-700);
 }
-.field input[type="text"], .field select, .field textarea {
+.field input[type="text"], .field input[type="email"], .field input[type="password"], .field select, .field textarea {
   width: 100%;
   padding: .8rem 1rem;
   font: 1.1rem var(--serif);
