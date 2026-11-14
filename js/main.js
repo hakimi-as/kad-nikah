@@ -361,26 +361,9 @@
   tick();
 
   /* ---------- Floating controls ---------- */
-  // Anchor the bottom bar to the visible viewport (iOS misplaces bottom:0)
-  var vv = window.visualViewport;
-  if (vv) {
-    var root = document.documentElement;
-    root.classList.add("vv");
-    var placeQueued = false;
-    var placeNav = function () {
-      placeQueued = false;
-      root.style.setProperty("--vv-bottom", (vv.offsetTop + vv.height) + "px");
-    };
-    var queuePlace = function () {
-      if (!placeQueued) { placeQueued = true; requestAnimationFrame(placeNav); }
-    };
-    placeNav();
-    // Only when the visible area actually changes (toolbar resize, keyboard, zoom)
-    vv.addEventListener("resize", queuePlace);
-    vv.addEventListener("scroll", queuePlace);
-  }
-
   // Hide bar + music button while scrolling down; language switch only near the top.
+  // This also sidesteps the iOS bug where bottom:0 bars float when the browser
+  // toolbar collapses: the toolbar only collapses while scrolling down, when the bar is hidden.
   // Needs a deliberate ~40px move in one direction, so momentum/bounce can't flicker it.
   var lastY = window.pageYOffset;
   var travel = 0;
@@ -397,7 +380,8 @@
     lastY = y;
     document.body.classList.toggle("past-top", y > 80);
 
-    if (y < 120 || y > max - 60) { travel = 0; setTucked(false); return; }
+    if (y < 120) { travel = 0; setTucked(false); return; }
+    if (y > max - 30) return; // end-of-page bounce zone: leave the bar as it is
     if (dy === 0) return;
     if ((dy > 0) !== (travel > 0)) travel = 0; // direction changed: start counting again
     travel += dy;

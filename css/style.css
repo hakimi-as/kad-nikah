@@ -490,9 +490,7 @@ p.amp-sm + .couple-full { margin-top: 0; }
   max-width: 480px;
   margin: 0 auto;
   padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
-  background: rgba(11, 42, 33, .94);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
+  background: #0d3328;
   border-bottom: 1px solid rgba(201, 164, 92, .25);
 }
 .pv-back {
@@ -537,11 +535,9 @@ p.amp-sm + .couple-full { margin-top: 0; }
 .hashtag { margin-top: 18px; font-family: var(--sans); font-size: .7rem; letter-spacing: .2em; color: var(--gold); }
 
 /* ---------- Bottom nav ---------- */
-/* Floating pill. On iOS, bottom:0 is unreliable when the browser toolbar
-   collapses, so with visualViewport support (.vv) JS feeds the real visible
-   bottom edge into --vv-bottom and the bar is anchored to that instead. */
+/* Floating pill. Solid background on purpose: backdrop-filter on fixed
+   elements flickers in iOS WebKit while scrolling. */
 .nav {
-  --ny: 0%;
   position: fixed;
   left: 50%;
   bottom: calc(10px + env(safe-area-inset-bottom));
@@ -553,24 +549,17 @@ p.amp-sm + .couple-full { margin-top: 0; }
   grid-auto-columns: 1fr;
   padding: 6px;
   border-radius: 22px;
-  background: rgba(11, 42, 33, .9);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background: #0d3328;
   border: 1px solid rgba(201, 164, 92, .35);
   box-shadow: 0 12px 34px rgba(0, 0, 0, .4);
-  transform: translate(-50%, var(--ny));
+  transform: translate(-50%, 0);
   transition: transform .35s var(--ease), opacity .35s;
+  will-change: transform, opacity;
   animation: navIn .6s .6s var(--ease) backwards;
-}
-.vv .nav {
-  --ny: -100%;
-  top: calc(var(--vv-bottom) - 10px - env(safe-area-inset-bottom));
-  bottom: auto;
-  transition: transform .35s var(--ease), opacity .35s, top .25s ease-out;
 }
 /* Out of the way while reading; back on scroll up or at the end */
 body.scrolling-down .nav {
-  transform: translate(-50%, calc(var(--ny) + 160%));
+  transform: translate(-50%, 160%);
   opacity: 0;
   pointer-events: none;
 }
@@ -616,9 +605,7 @@ body.scrolling-down .music-btn {
   padding: 3px;
   border-radius: 999px;
   border: 1px solid rgba(201, 164, 92, .55);
-  background: rgba(11, 42, 33, .8);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
+  background: #0d3328;
 }
 .lang-toggle button {
   min-width: 40px;
