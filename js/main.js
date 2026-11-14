@@ -449,6 +449,14 @@
       $$("input[name=hadir]", root).forEach(function (r) {
         r.addEventListener("change", function () { pax.hidden = form.hadir.value !== "yes"; });
       });
+      // Guests per RSVP: 1 … the maximum organizers set in /admin
+      var maxPax = Math.max(1, Math.min(20, parseInt(C.rsvpMaxPax, 10) || 6));
+      for (var n = 1; n <= maxPax; n++) {
+        var opt = el("option", "", String(n));
+        if (n === Math.min(2, maxPax)) opt.selected = true;
+        form.pax.appendChild(opt);
+      }
+
       var submit = $("button[type=submit]", form);
       if (hasDB) submit.dataset.t = "sendRsvp";
       submit.textContent = t(submit.dataset.t);

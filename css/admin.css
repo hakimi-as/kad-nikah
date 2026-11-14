@@ -194,23 +194,38 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .85em; backgro
 .org-row-actions .org-del { margin-left: auto; }
 .org-add { justify-self: start; padding: .7rem 1rem; font-size: .62rem; }
 .org-group audio { width: 100%; }
+/* Pinned to the TOP: iOS misplaces bottom-pinned bars when its toolbar collapses */
 .org-savebar {
   position: sticky;
-  bottom: 0;
+  top: 0;
   z-index: 5;
   display: flex;
   align-items: center;
   justify-content: flex-end;
   gap: 12px;
-  margin: 16px -18px -24px;
-  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  margin: -24px -18px 14px;
+  padding: calc(12px + env(safe-area-inset-top)) 18px 12px;
   background: var(--ivory);
-  border-top: 1px solid #e3d7b8;
-  border-radius: 0 0 18px 18px;
+  border-bottom: 1px solid #e3d7b8;
+  border-radius: 18px 18px 0 0;
 }
-.org-savestate { margin-right: auto; font-size: 1rem; color: var(--ink-soft); }
-@media (max-width: 420px) {
-  .org-tri { grid-template-columns: 1fr 1fr; }
+.org-savestate { margin-right: auto; font-size: 1rem; line-height: 1.3; color: var(--ink-soft); }
+
+/* Phones: one column, slimmer nesting so every field gets the full width */
+@media (max-width: 560px) {
+  .org-main { padding: 0 8px; }
+  .org-panel, .org-card { padding: 20px 12px; }
+  .org-savebar { margin: -20px -12px 12px; padding-left: 12px; padding-right: 12px; }
+  .org-savebar .btn { padding: .8rem 1.1rem; font-size: .62rem; }
+  .org-group { padding: 14px 10px 12px; gap: 12px; }
+  .org-group legend { font-size: 1.5rem; }
+  .org-row { padding: 10px 8px; }
+  .org-bi, .org-tri { grid-template-columns: 1fr; gap: 10px; }
+  /* Date + start + end: date on its own row, times side by side */
+  .org-group > .org-tri { grid-template-columns: 1fr 1fr; }
+  .org-group > .org-tri > :first-child { grid-column: 1 / -1; }
+  .org-details input:not([type="file"]), .org-details select, .org-details textarea { font-size: 1.05rem; padding: .7rem .8rem; }
+  .org-tabs button { flex: 1 0 auto; padding: .75rem .85rem; font-size: .6rem; letter-spacing: .1em; }
 }
 
 /* Guest photos */

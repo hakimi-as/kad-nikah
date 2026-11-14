@@ -78,6 +78,7 @@ window.CONFIG = {
   // RSVP is saved to Supabase. After saving, guests can optionally also
   // notify this WhatsApp number (format 60xxxxxxxxx). "" hides that button.
   rsvpWhatsApp: "60175130347",
+  rsvpMaxPax: 6, // most guests one RSVP can bring (1–20); editable in /admin → Details
   rsvpNote: {
     en: "Kindly let us know by 27 February 2027",
     ms: "Mohon maklumkan kehadiran sebelum 27 Februari 2027"

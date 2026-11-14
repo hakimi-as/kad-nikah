@@ -11,7 +11,7 @@
   var KEYS = ["groom", "bride", "groomFull", "brideFull", "hostFather", "hostMother", "hostSide", "childLabel",
     "start", "end", "dayText", "dateText", "dateShort", "timeText", "calendarFile",
     "venue", "address", "mapsQuery", "mapsUrl", "wazeUrl", "itinerary",
-    "rsvpWhatsApp", "rsvpNote", "contacts", "hashtag", "music", "defaultLang"];
+    "rsvpWhatsApp", "rsvpNote", "rsvpMaxPax", "contacts", "hashtag", "music", "defaultLang"];
 
   var DAYS = {
     en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
@@ -201,6 +201,9 @@
     var wa = textField(g, "rsvpWhatsApp", "WhatsApp number that receives RSVPs (optional)", { type: "tel", placeholder: "012-345 6789" });
     wa.value = data.rsvpWhatsApp || "";
     biField(g, "rsvpNote", "RSVP deadline note");
+    var maxIn = textField(g, "rsvpMaxPax", "Maximum guests per RSVP (1–20)", { type: "number" });
+    maxIn.min = 1; maxIn.max = 20; maxIn.inputMode = "numeric";
+    maxIn.value = data.rsvpMaxPax || 6;
 
     g = group(form, "Contacts", "Shown under Contact on the invitation, with WhatsApp and call buttons.");
     data.contacts = (data.contacts || []).map(function (c) { return { name: c.name || "", role: bi(c.role), phone: c.phone || "" }; });
@@ -292,6 +295,7 @@
     d.contacts = d.contacts.filter(function (c) { return c.name && c.phone; })
       .map(function (c) { return { name: c.name, role: c.role, phone: normPhone(c.phone) }; });
     d.rsvpWhatsApp = normPhone(d.rsvpWhatsApp);
+    d.rsvpMaxPax = Math.max(1, Math.min(20, parseInt(d.rsvpMaxPax, 10) || 6));
     return d;
   }
 
