@@ -9,8 +9,8 @@ window.CONFIG = {
   // Supabase (RSVP log, photos). Dashboard → Project Settings → API Keys.
   // Use the PUBLISHABLE key (sb_publishable_...) — never the secret key.
   // Leave blank to run without Supabase (RSVP falls back to WhatsApp only).
-  supabaseUrl: "",
-  supabaseKey: "",
+  supabaseUrl: "https://nccxqjoptgpozjvhyvbe.supabase.co",
+  supabaseKey: "sb_publishable_PWh5N8PjRYb2fJsowGQImw_1EatT9hj",
 
   // Default language: "en" or "ms". Guests can switch with the EN | BM button.
   // A link ending in ?lang=ms always opens in Malay (handy for older relatives).
