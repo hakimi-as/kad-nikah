@@ -375,22 +375,34 @@
       if (!placeQueued) { placeQueued = true; requestAnimationFrame(placeNav); }
     };
     placeNav();
+    // Only when the visible area actually changes (toolbar resize, keyboard, zoom)
     vv.addEventListener("resize", queuePlace);
     vv.addEventListener("scroll", queuePlace);
-    window.addEventListener("scroll", queuePlace, { passive: true });
   }
 
-  // Hide bar + music button while scrolling down; language switch only near the top
+  // Hide bar + music button while scrolling down; language switch only near the top.
+  // Needs a deliberate ~40px move in one direction, so momentum/bounce can't flicker it.
   var lastY = window.pageYOffset;
+  var travel = 0;
+  var tucked = false;
+  function setTucked(v) {
+    if (v === tucked) return;
+    tucked = v;
+    document.body.classList.toggle("scrolling-down", v);
+  }
   window.addEventListener("scroll", function () {
-    var y = window.pageYOffset;
-    var body = document.body;
-    body.classList.toggle("past-top", y > 80);
-    var atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 60;
-    if (atEnd) { body.classList.remove("scrolling-down"); lastY = y; return; }
-    if (Math.abs(y - lastY) < 8) return;
-    body.classList.toggle("scrolling-down", y > lastY && y > 120);
+    var max = document.documentElement.scrollHeight - window.innerHeight;
+    var y = Math.min(Math.max(window.pageYOffset, 0), max); // ignore iOS overscroll bounce
+    var dy = y - lastY;
     lastY = y;
+    document.body.classList.toggle("past-top", y > 80);
+
+    if (y < 120 || y > max - 60) { travel = 0; setTucked(false); return; }
+    if (dy === 0) return;
+    if ((dy > 0) !== (travel > 0)) travel = 0; // direction changed: start counting again
+    travel += dy;
+    if (travel > 40) setTucked(true);
+    else if (travel < -40) setTucked(false);
   }, { passive: true });
 
   /* ---------- Scroll reveal ---------- */

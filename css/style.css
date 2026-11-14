@@ -566,6 +566,7 @@ p.amp-sm + .couple-full { margin-top: 0; }
   --ny: -100%;
   top: calc(var(--vv-bottom) - 10px - env(safe-area-inset-bottom));
   bottom: auto;
+  transition: transform .35s var(--ease), opacity .35s, top .25s ease-out;
 }
 /* Out of the way while reading; back on scroll up or at the end */
 body.scrolling-down .nav {
