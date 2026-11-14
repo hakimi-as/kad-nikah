@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2a21">
+  <title>Walimatul Urus</title>
+  <meta property="og:title" content="Walimatul Urus">
+  <meta property="og:description" content="Dengan segala hormatnya, anda dijemput ke majlis kami.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="locked">
+
+  <!-- Reusable ornaments -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="corner" viewBox="0 0 100 100">
+      <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <path d="M4 96V34C4 17 17 4 34 4h62"/>
+        <path d="M12 96V40c0-15 13-28 28-28h56" opacity=".5"/>
+        <path d="M4 34c12 0 20 8 20 20M34 4c0 12 8 20 20 20"/>
+        <circle cx="30" cy="30" r="9"/>
+      </g>
+      <path d="M30 23l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="currentColor"/>
+    </symbol>
+    <symbol id="divider" viewBox="0 0 200 16">
+      <g fill="none" stroke="currentColor" stroke-width="1"><path d="M0 8h78M122 8h78"/></g>
+      <g fill="currentColor"><path d="M100 1l6 7-6 7-6-7z"/><path d="M86 5l3 3-3 3-3-3z"/><path d="M114 5l3 3-3 3-3-3z"/></g>
+    </symbol>
+  </svg>
+
+  <!-- ============ OPENING: scratch to reveal ============ -->
+  <div class="gate" id="gate">
+    <p class="eyebrow">Walimatul Urus</p>
+
+    <div class="arch" id="scratchCard">
+      <div class="arch-content">
+        <svg class="divider"><use href="#divider"/></svg>
+        <p class="eyebrow eyebrow-dark">Kami akan berkahwin</p>
+        <h1 class="names-script">
+          <span data-c="groom"></span>
+          <span class="amp">&amp;</span>
+          <span data-c="bride"></span>
+        </h1>
+        <p class="date-short" data-c="dateShort"></p>
+        <svg class="divider"><use href="#divider"/></svg>
+      </div>
+      <canvas id="scratch" aria-hidden="true"></canvas>
+    </div>
+
+    <p class="hint" id="scratchHint">Gores untuk buka</p>
+    <button class="btn btn-gold" id="openBtn" hidden>Buka Jemputan</button>
+    <button class="link-btn" id="skipBtn">Langkau</button>
+  </div>
+
+  <!-- ============ MAIN INVITATION ============ -->
+  <div class="app">
+
+    <!-- Cover -->
+    <section class="cover">
+      <div class="arch-outline reveal">
+        <p class="eyebrow">Walimatul Urus</p>
+        <h2 class="names-script names-light">
+          <span data-c="groom"></span>
+          <span class="amp">&amp;</span>
+          <span data-c="bride"></span>
+        </h2>
+        <svg class="divider"><use href="#divider"/></svg>
+        <p class="cover-date"><span data-c="dayText"></span> · <span data-c="dateText"></span></p>
+        <p class="cover-venue" data-c="venue"></p>
+      </div>
+      <div class="scroll-cue" aria-hidden="true">Tatal<span></span></div>
+    </section>
+
+    <!-- Countdown -->
+    <section class="section" id="countdown">
+      <p class="eyebrow reveal">Menghitung Hari</p>
+      <div class="cd-grid reveal">
+        <div class="cd-box"><b id="cdD">0</b><span>Hari</span></div>
+        <div class="cd-box"><b id="cdH">0</b><span>Jam</span></div>
+        <div class="cd-box"><b id="cdM">0</b><span>Minit</span></div>
+        <div class="cd-box"><b id="cdS">0</b><span>Saat</span></div>
+      </div>
+      <p class="cd-over">Alhamdulillah, majlis telah berlangsung. Terima kasih atas doa anda.</p>
+    </section>
+
+    <!-- Invitation -->
+    <section class="section section-tight">
+      <div class="panel reveal">
+        <svg class="corner tl"><use href="#corner"/></svg>
+        <svg class="corner tr"><use href="#corner"/></svg>
+        <svg class="corner bl"><use href="#corner"/></svg>
+        <svg class="corner br"><use href="#corner"/></svg>
+
+        <p class="bismillah" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
+        <p class="salam">Assalamualaikum w.b.t.</p>
+
+        <p class="body-text">Dengan segala hormatnya, kami</p>
+        <p class="host"><span data-c="hostFather"></span><br><span class="amp-sm">&amp;</span><br><span data-c="hostMother"></span></p>
+        <p class="eyebrow eyebrow-dark small" data-c="hostSide"></p>
+
+        <p class="body-text">dengan penuh kesyukuran menjemput<br>
+          <em>Dato' · Datin · Tuan · Puan · Encik · Cik</em><br>
+          seisi keluarga ke majlis perkahwinan <span data-c="childLabel"></span></p>
+
+        <p class="couple-full" data-c="groomFull"></p>
+        <p class="amp-sm">dengan pasangannya</p>
+        <p class="couple-full" data-c="brideFull"></p>
+
+        <svg class="divider divider-gold"><use href="#divider"/></svg>
+
+        <dl class="details">
+          <div><dt>Tarikh</dt><dd><span data-c="dayText"></span>, <span data-c="dateText"></span></dd></div>
+          <div><dt>Masa</dt><dd data-c="timeText"></dd></div>
+          <div><dt>Tempat</dt><dd><span data-c="venue"></span><small data-c="address"></small></dd></div>
+        </dl>
+
+        <div class="btn-row">
+          <button class="btn btn-dark" data-open="kalendar">Simpan Tarikh</button>
+          <button class="btn btn-outline" data-open="rsvp">RSVP</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Itinerary -->
+    <section class="section">
+      <h2 class="section-title reveal">Aturcara</h2>
+      <ol class="timeline reveal" id="itinerary"></ol>
+    </section>
+
+    <!-- Gallery -->
+    <section class="section section-gallery">
+      <h2 class="section-title reveal">Kenangan</h2>
+      <div class="gallery reveal" id="gallery"></div>
+      <p class="swipe-hint">← leret →</p>
+    </section>
+
+    <!-- Doa -->
+    <section class="section">
+      <div class="doa reveal">
+        <svg class="divider"><use href="#divider"/></svg>
+        <p class="doa-ar" lang="ar">بَارَكَ اللَّهُ لَكُمَا، وَبَارَكَ عَلَيْكُمَا، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
+        <p class="doa-ms">“Semoga Allah memberkati kamu berdua dalam suka dan duka, dan menghimpunkan kamu berdua dalam kebaikan.”</p>
+        <svg class="divider"><use href="#divider"/></svg>
+      </div>
+    </section>
+
+    <footer class="footer reveal">
+      <p class="section-title">Terima Kasih</p>
+      <p class="body-light">Kehadiran dan doa restu anda amat kami hargai.</p>
+      <p class="hashtag" data-c="hashtag"></p>
+    </footer>
+  </div>
+
+  <!-- Bottom navigation -->
+  <nav class="nav" id="nav" hidden>
+    <button data-open="rsvp"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>RSVP</button>
+    <button data-open="hubungi"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Hubungi</button>
+    <button data-open="lokasi"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Lokasi</button>
+    <button data-open="kalendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalendar</button>
+  </nav>
+
+  <!-- Music -->
+  <button class="music-btn" id="musicBtn" aria-label="Muzik" hidden>
+    <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+  </button>
+  <audio id="bgm" loop preload="none"></audio>
+
+  <!-- Bottom sheet -->
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-backdrop" data-close></div>
+    <div class="sheet-panel" role="dialog" aria-modal="true">
+      <button class="sheet-close" data-close aria-label="Tutup">✕</button>
+      <div id="sheetBody"></div>
+    </div>
+  </div>
+
+  <!-- Sheet templates -->
+  <template id="tpl-rsvp">
+    <h2 class="sheet-title">RSVP</h2>
+    <p class="sheet-sub" data-c="rsvpNote"></p>
+    <form class="form" id="rsvpForm" novalidate>
+      <label class="field"><span>Nama</span><input name="nama" type="text" autocomplete="name" required placeholder="Nama penuh"></label>
+      <div class="field"><span>Kehadiran</span>
+        <div class="choice">
+          <label class="pill"><input type="radio" name="hadir" value="Hadir" checked><span>Hadir</span></label>
+          <label class="pill"><input type="radio" name="hadir" value="Tidak Hadir"><span>Tidak Hadir</span></label>
+        </div>
+      </div>
+      <label class="field" id="paxField"><span>Bilangan orang</span>
+        <select name="pax"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+      </label>
+      <label class="field"><span>Ucapan (pilihan)</span><textarea name="ucapan" rows="3" placeholder="Doa & ucapan buat pengantin"></textarea></label>
+      <p class="form-error" id="rsvpError" hidden>Sila isi nama anda.</p>
+      <button class="btn btn-dark btn-block" type="submit">Hantar melalui WhatsApp</button>
+    </form>
+  </template>
+
+  <template id="tpl-hubungi">
+    <h2 class="sheet-title">Hubungi</h2>
+    <ul class="contacts" id="contactList"></ul>
+  </template>
+
+  <template id="tpl-lokasi">
+    <h2 class="sheet-title">Lokasi</h2>
+    <p class="loc-venue" data-c="venue"></p>
+    <p class="sheet-sub" data-c="address"></p>
+    <iframe class="map" data-src="mapEmbed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Peta"></iframe>
+    <div class="btn-row">
+      <a class="btn btn-dark" data-href="maps" target="_blank" rel="noopener">Google Maps</a>
+      <a class="btn btn-outline" data-href="waze" target="_blank" rel="noopener">Waze</a>
+    </div>
+  </template>
+
+  <template id="tpl-kalendar">
+    <h2 class="sheet-title">Simpan Tarikh</h2>
+    <p class="loc-venue"><span data-c="dayText"></span>, <span data-c="dateText"></span></p>
+    <p class="sheet-sub" data-c="timeText"></p>
+    <div class="btn-col">
+      <a class="btn btn-dark btn-block" data-href="gcal" target="_blank" rel="noopener">Google Calendar</a>
+      <a class="btn btn-outline btn-block" data-href="ics" download="walimatul-urus.ics">Apple / Outlook (.ics)</a>
+    </div>
+  </template>
+
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
