@@ -971,7 +971,6 @@ body.scrolling-down .music-btn {
   user-select: none;
   -webkit-user-select: none;
   transform-origin: 50% 85%;
-  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .35));
   animation: sway 7s ease-in-out infinite alternate;
 }
 @keyframes sway { from { rotate: -1.8deg; } to { rotate: 1.8deg; } }
@@ -992,20 +991,34 @@ body.scrolling-down .music-btn {
 .gate .fl-spray-top { animation-delay: .3s, 1.7s; }
 @keyframes bloomIn { from { opacity: 0; scale: .8; } }
 
-/* Invitation card corners */
-.panel { padding-top: 104px; padding-bottom: 104px; }
-.fl-corner-tl { width: 44%; left: -15%; top: -8%; }
-.fl-corner-br { width: 44%; right: -15%; bottom: -8%; transform: rotate(180deg); animation-delay: -3s; }
+/* Cover: garland across the foot of the arch */
+.fl-garland {
+  width: 130%;
+  left: -15%;
+  bottom: -72px;
+  transform-origin: 50% 50%;
+  animation-name: swayWide;
+  animation-duration: 8s;
+}
+@keyframes swayWide { from { rotate: -.6deg; } to { rotate: .6deg; } }
+.cover .arch-outline { margin-bottom: 70px; }
 
-/* Small hydrangea above section titles */
+/* Invitation card corners: L-shaped peony & orchid arrangement */
+.panel { padding-top: 96px; padding-bottom: 96px; }
+.fl-corner-tl { width: 46%; left: -4%; top: -3%; transform-origin: 0 0; animation-duration: 8s; }
+.fl-corner-br { width: 46%; right: -4%; bottom: -3%; transform: rotate(180deg); transform-origin: 50% 50%; animation-duration: 8s; animation-delay: -3s; }
+
+/* Round cluster bouquet above section titles */
 .title-bloom {
   display: block;
-  width: 84px;
-  margin: 0 auto -6px;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .3));
+  width: 118px;
+  margin: 0 auto -2px;
   transform-origin: 50% 90%;
   animation: sway 6s ease-in-out infinite alternate;
 }
+
+/* Garland as the divider above the doa */
+.garland-divider { display: block; width: 112%; max-width: none; margin: 0 -6%; }
 
 .footer { position: relative; }
 .footer-bouquet { position: relative; display: block; width: 190px; margin: -10px auto 0; z-index: 1; }
