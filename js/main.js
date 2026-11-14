@@ -487,9 +487,10 @@
     envelope.classList.add("opening");
     buzz([18, 40, 18]);
     playMusic(); // a tap is needed to start audio on phones; the seal is that tap
-    setTimeout(function () { envelope.classList.add("flap-back"); }, 650); // flap swings behind the card
-    setTimeout(function () { envelope.classList.add("gone"); }, 1900);
-    setTimeout(function () { envelope.remove(); }, 2800);
+    // Timing: flowers glide aside (0–0.7s) → flap lifts (0.5–1.3s) → card slides out (1.1–2.1s)
+    setTimeout(function () { envelope.classList.add("flap-back"); }, 900); // flap swings behind the card
+    setTimeout(function () { envelope.classList.add("gone"); }, 2200);
+    setTimeout(function () { envelope.remove(); }, 3100);
   });
 
   // Runs once: after the scratch reveal (automatically) or the "Open Invitation" button

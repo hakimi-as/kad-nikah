@@ -91,6 +91,15 @@ body,
 .fl-env-tl, .fl-env-br { z-index: 5; width: 46%; }
 .fl-env-tl { left: -3%; top: -5%; }
 .envelope-screen { gap: 46px; } /* clear space between the title and the envelope's flowers */
+
+/* Opening: the flowers are brushed aside first (glide outward and fade), then the flap lifts.
+   `translate` and `filter` are used because the sway/bloom animations own rotate, scale and opacity. */
+.fl-env-tl, .fl-env-br { transition: translate .7s cubic-bezier(.4, 0, .2, 1), filter .6s ease; }
+.envelope-screen.opening .fl-env-tl { translate: -46% -38%; filter: var(--fl-shadow) opacity(0); }
+.envelope-screen.opening .fl-env-br { translate: 46% 38%; filter: var(--fl-shadow) opacity(0); }
+/* Flap and card wait until the flowers are clear */
+.envelope-screen.opening .env-flap { transition-delay: .5s; }
+.envelope-screen.opening .env-letter { transition-delay: 1.1s; }
 .fl-env-br { right: -3%; bottom: -5%; transform: rotate(180deg); transform-origin: 50% 50%; }
 
 /* ---------- Scratch card: thick cotton card ---------- */
