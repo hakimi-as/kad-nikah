@@ -961,11 +961,85 @@ body.scrolling-down .music-btn {
 }
 @keyframes fall { to { transform: translate(var(--x), 110vh) rotate(var(--rot)); } }
 
+/* ---------- Real florals ----------
+   Images in assets/florals. Base placement uses `transform`; the sway uses the
+   separate `rotate` property and the bloom-in uses `scale`, so they combine. */
+.fl {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform-origin: 50% 85%;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, .35));
+  animation: sway 7s ease-in-out infinite alternate;
+}
+@keyframes sway { from { rotate: -1.8deg; } to { rotate: 1.8deg; } }
+/* Bouquets: fade the stems out at the bottom */
+.fl-bq-l, .fl-bq-r, .footer-bouquet {
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 92%);
+}
+.fl-bq-l { width: 60%; left: -27%; bottom: -15%; transform: rotate(-16deg); }
+.fl-bq-r { width: 54%; right: -24%; bottom: -12%; transform: scaleX(-1) rotate(-12deg); animation-delay: -3.5s; }
+.fl-spray-top { width: 64%; right: -30%; top: -11%; transform: scaleX(-1) rotate(-6deg); animation-duration: 9s; animation-delay: -2s; }
+
+.arch-wrap { position: relative; }
+.gate { overflow: hidden; }
+/* Scratch screen: bloom in on load */
+.gate .fl { animation: bloomIn 1.4s var(--ease) both, sway 7s ease-in-out 1.4s infinite alternate; }
+.gate .fl-bq-r { animation-delay: .15s, 1.55s; }
+.gate .fl-spray-top { animation-delay: .3s, 1.7s; }
+@keyframes bloomIn { from { opacity: 0; scale: .8; } }
+
+/* Invitation card corners */
+.panel { padding-top: 104px; padding-bottom: 104px; }
+.fl-corner-tl { width: 44%; left: -15%; top: -8%; }
+.fl-corner-br { width: 44%; right: -15%; bottom: -8%; transform: rotate(180deg); animation-delay: -3s; }
+
+/* Small hydrangea above section titles */
+.title-bloom {
+  display: block;
+  width: 84px;
+  margin: 0 auto -6px;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .3));
+  transform-origin: 50% 90%;
+  animation: sway 6s ease-in-out infinite alternate;
+}
+
+.footer { position: relative; }
+.footer-bouquet { position: relative; display: block; width: 190px; margin: -10px auto 0; z-index: 1; }
+
+/* Florals inside revealed sections bloom in */
+.reveal .fl { opacity: 0; scale: .85; transition: opacity 1.2s .25s ease, scale 1.4s .25s var(--ease); }
+.reveal.in .fl { opacity: 1; scale: 1; }
+
+/* Falling petals. Fixed layer with overflow:hidden so petals leaving the
+   screen never add scrollable space (iOS counts fixed overflow). */
+.petals { position: fixed; inset: 0; z-index: 41; overflow: hidden; pointer-events: none; }
+.petals i {
+  position: absolute;
+  top: -30px;
+  width: var(--s);
+  height: calc(var(--s) * .78);
+  border-radius: 85% 10% 85% 10%;
+  background: radial-gradient(circle at 30% 30%, #ffd1e1, #e0407e 55%, #a3124a);
+  box-shadow: inset -2px -2px 4px rgba(0, 0, 0, .18);
+  opacity: .9;
+  animation: petalFall var(--d) linear var(--delay) infinite;
+}
+@keyframes petalFall {
+  0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(calc(var(--dx) * -.4), 55vh, 0) rotate(calc(var(--rot) * .5)); }
+  100% { transform: translate3d(var(--dx), 110vh, 0) rotate(var(--rot)); }
+}
+
 /* ---------- Scroll reveal ---------- */
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity 1s ease, transform 1s var(--ease); }
 .reveal.in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  .reveal { opacity: 1; transform: none; }
+  .reveal, .reveal .fl { opacity: 1; transform: none; scale: 1; }
+  .petals { display: none; }
 }

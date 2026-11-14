@@ -54,19 +54,25 @@
   <div class="gate" id="gate">
     <p class="eyebrow">Walimatul Urus</p>
 
-    <div class="arch" id="scratchCard">
-      <div class="arch-content">
-        <svg class="divider"><use href="#divider"/></svg>
-        <p class="eyebrow eyebrow-dark" data-t="gettingMarried"></p>
-        <h1 class="names-script">
-          <span data-c="groom"></span>
-          <span class="amp">&amp;</span>
-          <span data-c="bride"></span>
-        </h1>
-        <p class="date-short" data-c="dateShort"></p>
-        <svg class="divider"><use href="#divider"/></svg>
+    <div class="arch-wrap">
+      <div class="arch" id="scratchCard">
+        <div class="arch-content">
+          <svg class="divider"><use href="#divider"/></svg>
+          <p class="eyebrow eyebrow-dark" data-t="gettingMarried"></p>
+          <h1 class="names-script">
+            <span data-c="groom"></span>
+            <span class="amp">&amp;</span>
+            <span data-c="bride"></span>
+          </h1>
+          <p class="date-short" data-c="dateShort"></p>
+          <svg class="divider"><use href="#divider"/></svg>
+        </div>
+        <canvas id="scratch" aria-hidden="true"></canvas>
       </div>
-      <canvas id="scratch" aria-hidden="true"></canvas>
+      <!-- Florals overlap the arch; pointer-events:none so scratching works through them -->
+      <img class="fl fl-spray-top" src="assets/florals/spray.webp" alt="">
+      <img class="fl fl-bq-l" src="assets/florals/bouquet.webp" alt="">
+      <img class="fl fl-bq-r" src="assets/florals/bouquet.webp" alt="">
     </div>
 
     <p class="hint" id="scratchHint" data-t="scratchHint"></p>
@@ -94,6 +100,9 @@
         <svg class="divider"><use href="#divider"/></svg>
         <p class="cover-date"><span data-c="dayText"></span> · <span data-c="dateText"></span></p>
         <p class="cover-venue" data-c="venue"></p>
+        <img class="fl fl-spray-top" src="assets/florals/spray.webp" alt="">
+        <img class="fl fl-bq-l" src="assets/florals/bouquet.webp" alt="">
+        <img class="fl fl-bq-r" src="assets/florals/bouquet.webp" alt="">
       </div>
       <div class="scroll-cue" aria-hidden="true"><b data-t="scrollDown"></b><span></span></div>
     </section>
@@ -113,10 +122,10 @@
     <!-- Invitation -->
     <section class="section section-tight">
       <div class="panel reveal">
-        <svg class="corner tl"><use href="#corner"/></svg>
+        <img class="fl fl-corner-tl" src="assets/florals/spray.webp" alt="" loading="lazy">
         <svg class="corner tr"><use href="#corner"/></svg>
         <svg class="corner bl"><use href="#corner"/></svg>
-        <svg class="corner br"><use href="#corner"/></svg>
+        <img class="fl fl-corner-br" src="assets/florals/spray.webp" alt="" loading="lazy">
 
         <p class="bismillah" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
         <p class="salam">Assalamualaikum w.b.t.</p>
@@ -150,12 +159,14 @@
 
     <!-- Itinerary -->
     <section class="section">
+      <img class="title-bloom reveal" src="assets/florals/hydrangea.webp" alt="" loading="lazy">
       <h2 class="section-title reveal" data-t="itinerary"></h2>
       <ol class="timeline reveal" id="itinerary"></ol>
     </section>
 
     <!-- Gallery -->
     <section class="section section-gallery">
+      <img class="title-bloom reveal" src="assets/florals/hydrangea.webp" alt="" loading="lazy">
       <h2 class="section-title reveal" data-t="memories"></h2>
       <div class="gallery reveal" id="gallery"></div>
       <p class="swipe-hint" data-t="swipe"></p>
@@ -184,6 +195,7 @@
     </section>
 
     <footer class="footer reveal">
+      <img class="footer-bouquet fl" src="assets/florals/bouquet.webp" alt="" loading="lazy">
       <p class="section-title" data-t="thanks"></p>
       <p class="body-light" data-t="thanksNote"></p>
       <p class="hashtag" data-c="hashtag"></p>

@@ -4,3 +4,5 @@ idea.txt
 /*.jpg
 /*.png
 /issue/
+# Full-size flower originals; the site uses the optimised copies in assets/florals
+/assets/flowers/

@@ -318,6 +318,24 @@
     setTimeout(function () { box.innerHTML = ""; }, 5000);
   }
 
+  /* ---------- Falling petals (gentle, continuous) ---------- */
+  (function () {
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var layer = el("div", "petals");
+    layer.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < 12; i++) {
+      var p = el("i");
+      p.style.left = (Math.random() * 100) + "%";
+      p.style.setProperty("--s", (9 + Math.random() * 8) + "px");
+      p.style.setProperty("--d", (11 + Math.random() * 9) + "s");
+      p.style.setProperty("--delay", (-Math.random() * 20) + "s"); // start mid-fall, already spread out
+      p.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+      p.style.setProperty("--rot", (Math.random() * 540 - 270) + "deg");
+      layer.appendChild(p);
+    }
+    document.body.appendChild(layer);
+  })();
+
   /* ---------- Open invitation ---------- */
   var audio = $("#bgm");
   var musicBtn = $("#musicBtn");
