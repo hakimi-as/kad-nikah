@@ -89,9 +89,9 @@ body,
 
 /* Corner arrangements laid on the envelope's own corners */
 .fl-env-tl, .fl-env-br { z-index: 5; width: 46%; }
-.fl-env-tl { left: -9%; top: -16%; }
+.fl-env-tl { left: -3%; top: -5%; }
 .envelope-screen { gap: 46px; } /* clear space between the title and the envelope's flowers */
-.fl-env-br { right: -9%; bottom: -16%; transform: rotate(180deg); }
+.fl-env-br { right: -3%; bottom: -5%; transform: rotate(180deg); transform-origin: 50% 50%; }
 
 /* ---------- Scratch card: thick cotton card ---------- */
 .arch {
@@ -103,7 +103,7 @@ body,
 /* A garland crown across the arch top (an L-corner can't hug a curve) */
 .fl-crown { width: 96%; left: 2%; top: -5%; transform-origin: 50% 50%; animation-name: swayWide; }
 .gate .fl-crown { animation: bloomIn 1.4s var(--ease) both, swayWide 8s ease-in-out 1.4s infinite alternate; }
-.fl-g-br { width: 56%; right: -16%; bottom: -8%; transform: rotate(180deg); }
+.fl-g-br { width: 56%; right: -8%; bottom: -5%; transform: rotate(180deg); transform-origin: 50% 50%; }
 .gate .fl-g-br { animation-delay: .15s, 1.55s; }
 
 /* ---------- Cover: a printed card standing on the linen ---------- */
