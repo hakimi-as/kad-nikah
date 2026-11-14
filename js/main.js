@@ -111,7 +111,28 @@
       if (g.caption) card.appendChild(el("p", "", g.caption));
       gal.appendChild(card);
     });
+
+    // Position dots: one per photo, the current one stretched into a gold pill
+    var dots = $("#galleryDots");
+    dots.innerHTML = "";
+    if (items.length > 1) items.forEach(function (_, i) { dots.appendChild(el("i", i ? "" : "on")); });
   }
+  (function () {
+    var gal = $("#gallery"), queued = false;
+    gal.addEventListener("scroll", function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () {
+        queued = false;
+        var cards = gal.children, mid = gal.scrollLeft + gal.clientWidth / 2, best = 0, bestD = Infinity;
+        for (var i = 0; i < cards.length; i++) {
+          var d = Math.abs(cards[i].offsetLeft + cards[i].offsetWidth / 2 - mid);
+          if (d < bestD) { bestD = d; best = i; }
+        }
+        $$("#galleryDots i").forEach(function (dot, i) { dot.classList.toggle("on", i === best); });
+      });
+    }, { passive: true });
+  })();
 
   function renderAll() {
     document.documentElement.lang = lang;
@@ -122,6 +143,7 @@
     $$(".lang-toggle button").forEach(function (b) {
       b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
     });
+    document.documentElement.classList.add("booted"); // lets the opening screen fade in
   }
 
   function setLang(next) {
@@ -211,7 +233,7 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "rgba(90, 64, 18, .55)";
-    ctx.font = Math.round(cw * .26) + "px 'Pinyon Script', cursive";
+    ctx.font = Math.round(cw * .26) + "px 'Great Vibes', cursive";
     ctx.fillText(C.groom.charAt(0) + " & " + C.bride.charAt(0), cw / 2, ch * .46);
     ctx.fillStyle = "rgba(70, 50, 14, .75)";
     ctx.font = "600 11px Montserrat, sans-serif";
@@ -282,9 +304,10 @@
     setTimeout(function () { canvas.remove(); }, 900);
     $("#scratchHint").hidden = true;
     $("#skipBtn").hidden = true;
-    $("#openBtn").hidden = false;
+    $("#openBtn").hidden = false; // tap to go now; otherwise it opens by itself
     confetti();
     if (navigator.vibrate) navigator.vibrate(40);
+    setTimeout(openInvitation, 1600);
   }
 
   var lastWidth = 0;
@@ -325,11 +348,13 @@
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var layer = el("div", "petals");
     layer.setAttribute("aria-hidden", "true");
-    for (var i = 0; i < 12; i++) {
+    // Fewer, smaller, slower petals, mostly along the edges so they don't drift over text
+    for (var i = 0; i < 8; i++) {
       var p = el("i");
-      p.style.left = (Math.random() * 100) + "%";
-      p.style.setProperty("--s", (9 + Math.random() * 8) + "px");
-      p.style.setProperty("--d", (11 + Math.random() * 9) + "s");
+      var edge = i % 4 === 3 ? 30 + Math.random() * 40 : (i % 2 ? 82 : 0) + Math.random() * 18;
+      p.style.left = edge + "%";
+      p.style.setProperty("--s", (7 + Math.random() * 5) + "px");
+      p.style.setProperty("--d", (16 + Math.random() * 10) + "s");
       p.style.setProperty("--delay", (-Math.random() * 20) + "s"); // start mid-fall, already spread out
       p.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
       p.style.setProperty("--rot", (Math.random() * 540 - 270) + "deg");
@@ -461,21 +486,28 @@
   $("#envSeal").addEventListener("click", function () {
     envelope.classList.add("opening");
     buzz([18, 40, 18]);
+    playMusic(); // a tap is needed to start audio on phones; the seal is that tap
     setTimeout(function () { envelope.classList.add("flap-back"); }, 650); // flap swings behind the card
     setTimeout(function () { envelope.classList.add("gone"); }, 1900);
     setTimeout(function () { envelope.remove(); }, 2800);
   });
 
-  $("#openBtn").addEventListener("click", function () {
+  // Runs once: after the scratch reveal (automatically) or the "Open Invitation" button
+  var opened = false;
+  function openInvitation() {
+    if (opened) return;
+    opened = true;
     var gate = $("#gate");
     scroller.scrollTop = 0;
     gate.classList.add("gone");
     document.body.classList.remove("locked");
     $("#nav").hidden = false;
-    playMusic();
+    playMusic(); // no-op if it's already playing from the seal tap
+    if (!player.hidden) openFor(5000); // show the song title once the invitation is visible
     setTimeout(function () { gate.remove(); }, 1100);
     if (isWeddingDay()) setTimeout(confetti, 1200); // the big day!
-  });
+  }
+  $("#openBtn").addEventListener("click", openInvitation);
 
   /* ---------- Countdown ---------- */
   var cd = { d: $("#cdD"), h: $("#cdH"), m: $("#cdM"), s: $("#cdS") };

@@ -8,13 +8,14 @@
   --gold: #c9a45c;
   --gold-200: #e8d39f;
   --gold-700: #8f6f2f;
+  --gold-label: #d9bc7c;
   --ink: #23312b;
-  --ink-soft: #5b6a62;
+  --ink-soft: #46544d;
 
   --serif: "Cormorant Garamond", Georgia, serif;
-  --script: "Pinyon Script", cursive;
+  --script: "Great Vibes", cursive;
   --sans: "Montserrat", system-ui, sans-serif;
-  --arabic: "Amiri", serif;
+  --arabic: "Amiri Quran", serif;
 
   --pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23C9A45C' stroke-opacity='.09'%3E%3Cpath d='M24 4 44 24 24 44 4 24z'/%3E%3Cpath d='M24 15 33 24 24 33 15 24z'/%3E%3C/g%3E%3C/svg%3E");
   --ease: cubic-bezier(.2, .8, .2, 1);
@@ -51,14 +52,14 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ---------- Shared type ---------- */
 .eyebrow {
   font-family: var(--sans);
-  font-size: .68rem;
+  font-size: .74rem;
   font-weight: 500;
-  letter-spacing: .32em;
+  letter-spacing: .3em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-label);
 }
 .eyebrow-dark { color: var(--gold-700); }
-.eyebrow.small { font-size: .6rem; margin: 6px 0 22px; }
+.eyebrow.small { font-size: .64rem; margin: 6px 0 4px; }
 
 .names-script {
   font-family: var(--script);
@@ -226,7 +227,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   overflow: hidden;
 }
 
-.section { padding: 72px 24px; text-align: center; }
+.section { padding: 60px 24px; text-align: center; }
 .section-tight { padding-top: 24px; padding-bottom: 24px; }
 
 /* Cover */
@@ -237,7 +238,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 48px 24px 32px;
+  padding: 48px 24px 8px;
   text-align: center;
 }
 .arch-outline {
@@ -260,9 +261,9 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 .cover-date { margin-top: 18px; font-size: 1.25rem; letter-spacing: .04em; }
 .cover-venue { margin-top: 4px; font-style: italic; color: var(--gold-200); }
 .scroll-cue {
-  margin-top: 36px;
+  margin-top: 28px;
   font-family: var(--sans);
-  font-size: .6rem;
+  font-size: .64rem;
   letter-spacing: .3em;
   text-transform: uppercase;
   color: rgba(248, 242, 228, .5);
@@ -280,22 +281,34 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 @keyframes drip { 0% { transform: scaleY(0); } 60% { transform: scaleY(1); opacity: 1; } 100% { opacity: 0; } }
 
 /* Countdown */
-.cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 20px; }
+#countdown { padding-top: 20px; }
+.cd-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+/* Gold-framed boxes with a fine inner line, separated by gold colons */
 .cd-box {
-  border: 1px solid rgba(201, 164, 92, .45);
-  border-radius: 14px;
-  padding: 16px 4px 12px;
-  background: rgba(11, 42, 33, .35);
+  position: relative;
+  padding: 15px 2px 12px;
+  border: 1px solid rgba(201, 164, 92, .6);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .05), rgba(11, 42, 33, .5));
+  box-shadow: inset 0 0 0 3px rgba(11, 42, 33, .85), inset 0 0 0 4px rgba(201, 164, 92, .22);
 }
-.cd-box b { display: block; font-weight: 500; font-size: 2.1rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.cd-box:not(:last-child)::after {
+  content: ":";
+  position: absolute;
+  top: 12px;
+  right: -10px;
+  font-size: 1.5rem;
+  color: var(--gold);
+}
+.cd-box b { display: block; font-weight: 500; font-size: 2.2rem; line-height: 1; color: var(--gold-200); font-variant-numeric: tabular-nums; }
 .cd-box span {
   display: block;
   margin-top: 8px;
   font-family: var(--sans);
-  font-size: .58rem;
-  letter-spacing: .2em;
+  font-size: .62rem;
+  letter-spacing: .18em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--gold-label);
 }
 .cd-over { display: none; margin-top: 18px; font-style: italic; font-size: 1.15rem; }
 #countdown.over .cd-grid { display: none; }
@@ -326,7 +339,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .bismillah { font-family: var(--arabic); font-size: 1.6rem; color: var(--emerald-800); line-height: 1.6; }
 .salam { margin: 6px 0 22px; font-style: italic; color: var(--ink-soft); }
-.body-text { font-size: 1.12rem; line-height: 1.55; color: var(--ink-soft); }
+.body-text { font-size: 1.15rem; line-height: 1.6; color: var(--ink-soft); }
 .body-text em { color: var(--ink); }
 .host {
   margin: 12px 0 4px;
@@ -354,15 +367,24 @@ p.amp-sm + .couple-full { margin-top: 0; }
 .details > div { padding: 16px 0; border-bottom: 1px solid rgba(201, 164, 92, .35); }
 .details > div:last-child { border-bottom: 0; }
 .details dt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   font-family: var(--sans);
-  font-size: .6rem;
+  font-size: .66rem;
   font-weight: 600;
   letter-spacing: .3em;
   text-transform: uppercase;
   color: var(--gold-700);
 }
 .details dd { margin-top: 6px; font-size: 1.3rem; color: var(--ink); }
-.details small { display: block; margin-top: 4px; font-size: .95rem; color: var(--ink-soft); }
+.dt-icon { width: 14px; height: 14px; fill: none; stroke: var(--gold-700); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.divider-sm { width: 70px; margin: 18px auto; }
+/* Card buttons: equal width, more presence */
+.panel .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.panel .btn-row .btn { padding: 1.05rem .4rem; font-size: .66rem; letter-spacing: .12em; white-space: nowrap; }
+.details small { display: block; margin-top: 4px; font-size: 1rem; color: var(--ink-soft); }
 
 /* Itinerary */
 .timeline { list-style: none; position: relative; max-width: 340px; margin: 34px auto 0; text-align: left; }
@@ -432,7 +454,11 @@ p.amp-sm + .couple-full { margin-top: 0; }
 }
 .polaroid img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .polaroid p { padding: 10px 0 14px; font-family: var(--script); font-size: 1.6rem; color: var(--ink); text-align: center; }
-.swipe-hint { font-family: var(--sans); font-size: .6rem; letter-spacing: .3em; color: rgba(248, 242, 228, .45); }
+.swipe-hint { display: none; }
+/* Memories carousel position dots */
+.gallery-dots { display: flex; justify-content: center; gap: 7px; min-height: 7px; }
+.gallery-dots i { width: 7px; height: 7px; border-radius: 4px; background: rgba(201, 164, 92, .35); transition: width .3s var(--ease), background-color .3s; }
+.gallery-dots i.on { width: 20px; background: var(--gold); }
 
 .polaroid.zoomable { cursor: zoom-in; }
 
@@ -746,8 +772,8 @@ body.scrolling-down .nav {
   gap: 5px;
   padding: 6px 0;
   font-family: var(--sans);
-  font-size: .56rem;
-  letter-spacing: .06em;
+  font-size: .6rem;
+  letter-spacing: .04em;
   text-transform: uppercase;
   color: var(--ivory);
 }
@@ -784,8 +810,9 @@ body.scrolling-down .music-player {
   background: #0d3328;
 }
 .lang-toggle button {
-  min-width: 40px;
-  padding: 8px 10px;
+  min-width: 46px;
+  min-height: 38px;
+  padding: 10px 12px;
   border-radius: 999px;
   font-family: var(--sans);
   font-size: .62rem;
@@ -806,8 +833,8 @@ body.scrolling-down .music-player {
   align-items: center;
   gap: 8px;
   max-width: 240px;
-  height: 46px;
-  padding: 4px 6px 4px 4px;
+  height: 50px;
+  padding: 5px 6px 5px 5px;
   border-radius: 999px;
   border: 1px solid rgba(201, 164, 92, .55);
   background: #0d3328;
@@ -816,7 +843,7 @@ body.scrolling-down .music-player {
   transition: transform .35s var(--ease), opacity .35s, max-width .45s var(--ease), gap .45s, padding .45s;
 }
 /* Collapsed: just the spinning record; tap it to expand */
-.music-player.collapsed { max-width: 48px; gap: 0; padding-right: 4px; }
+.music-player.collapsed { max-width: 52px; gap: 0; padding-right: 5px; }
 .music-player .mp-title, .music-player .mp-next, .music-player .mp-collapse { transition: opacity .25s; }
 .music-player.collapsed .mp-title,
 .music-player.collapsed .mp-next,
@@ -826,8 +853,8 @@ body.scrolling-down .music-player {
   flex: none;
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 32px;
+  width: 30px;
+  height: 38px;
   margin-left: -4px;
 }
 .mp-collapse svg { width: 14px; height: 14px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -836,8 +863,8 @@ body.scrolling-down .music-player {
   flex: none;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
 }
 /* Vinyl record with a gold label; spins only while playing (icons stay upright) */
@@ -882,8 +909,8 @@ body.scrolling-down .music-player {
   flex: none;
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   border: 1px solid rgba(201, 164, 92, .45);
 }
@@ -1080,15 +1107,18 @@ body.scrolling-down .music-player {
 .cover .arch-outline { margin-bottom: 70px; }
 
 /* Invitation card corners: L-shaped peony & orchid arrangement */
-.panel { padding-top: 96px; padding-bottom: 96px; }
-.fl-corner-tl { width: 46%; left: -4%; top: -3%; transform-origin: 0 0; animation-duration: 8s; }
-.fl-corner-br { width: 46%; right: -4%; bottom: -3%; transform: rotate(180deg); transform-origin: 50% 50%; animation-duration: 8s; animation-delay: -3s; }
+.panel { padding-top: 96px; padding-bottom: 150px; }
+.fl-corner-tl { width: 46%; left: -16px; top: -14px; transform-origin: 0 0; animation-duration: 8s; }
+.fl-corner-br { width: 40%; right: -16px; bottom: -14px; transform: rotate(180deg); transform-origin: 50% 50%; animation-duration: 8s; animation-delay: -3s; }
 
-/* Round cluster bouquet above section titles */
+/* Round cluster bouquet above section titles (kept behind the title text) */
+.title-bloom + .section-title { position: relative; z-index: 2; }
 .title-bloom {
+  position: relative;
+  z-index: 1;
   display: block;
-  width: 118px;
-  margin: 0 auto -2px;
+  width: 108px;
+  margin: 0 auto 6px;
   transform-origin: 50% 90%;
   animation: sway 6s ease-in-out infinite alternate;
 }
@@ -1114,7 +1144,7 @@ body.scrolling-down .music-player {
   border-radius: 85% 10% 85% 10%;
   background: radial-gradient(circle at 30% 30%, #ffd1e1, #e0407e 55%, #a3124a);
   box-shadow: inset -2px -2px 4px rgba(0, 0, 0, .18);
-  opacity: .9;
+  opacity: .72;
   animation: petalFall var(--d) linear var(--delay) infinite;
 }
 @keyframes petalFall {
@@ -1140,6 +1170,10 @@ body.scrolling-down .music-player {
 }
 .envelope-screen::before { content: ""; position: absolute; inset: 0; background: var(--pattern); pointer-events: none; }
 .envelope-screen.gone { opacity: 0; transform: scale(1.08); pointer-events: none; }
+/* Content appears only once fonts and the invitation details are ready (no flash of plain text) */
+.envelope-screen > * { transition: opacity .6s ease; }
+html:not(.booted) .envelope-screen > *,
+html:not(.fonts-ready) .envelope-screen > * { opacity: 0; }
 .envelope-screen > .eyebrow, .envelope-screen > .hint { position: relative; }
 .env-to { position: relative; text-align: center; }
 .env-to small {
@@ -1151,7 +1185,7 @@ body.scrolling-down .music-player {
   text-transform: uppercase;
   color: var(--gold);
 }
-.env-to b { font-family: "Great Vibes", var(--script); font-weight: 400; font-size: 2.3rem; line-height: 1.2; color: var(--gold-200); }
+.env-to b { font-family: var(--script); font-weight: 400; font-size: 2.3rem; line-height: 1.2; color: var(--gold-200); }
 
 .envelope {
   --ew: min(84vw, 340px);
@@ -1185,7 +1219,7 @@ body.scrolling-down .music-player {
   transition: transform 1s var(--ease);
 }
 .env-letter-eyebrow { font-family: var(--sans); font-size: .5rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold-700); }
-.env-letter-names { font-family: "Great Vibes", var(--script); font-size: 1.9rem; color: var(--emerald-800); }
+.env-letter-names { font-family: var(--script); font-size: 1.9rem; color: var(--emerald-800); }
 .env-front {
   position: absolute;
   inset: 0;
@@ -1229,7 +1263,7 @@ body.scrolling-down .music-player {
 }
 .env-seal::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 1px solid rgba(255, 220, 232, .35); }
 .seal-mono {
-  font-family: "Great Vibes", var(--script);
+  font-family: var(--script);
   font-size: 1.5rem;
   color: rgba(255, 228, 238, .92);
   text-shadow: 0 -1px 0 rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 255, 255, .2);
@@ -1271,7 +1305,7 @@ body.scrolling-down .music-player {
 }
 
 /* ---------- Typography ---------- */
-.names-script { font-family: "Great Vibes", var(--script); }
+.names-script { font-family: var(--script); }
 .bismillah {
   font-family: "Aref Ruqaa", var(--arabic);
   font-size: 2rem;
@@ -1289,8 +1323,8 @@ body.scrolling-down .music-player {
 .verse-ref { margin-top: 6px; font-family: var(--sans); font-size: .6rem; letter-spacing: .25em; text-transform: uppercase; color: var(--gold); }
 
 /* ---------- Countdown moments ---------- */
-.cd-note { margin-top: 10px; font-family: "Great Vibes", var(--script); font-size: 2rem; color: var(--gold-200); }
-.cd-today { margin-top: 16px; font-family: "Great Vibes", var(--script); font-size: 1.9rem; line-height: 1.3; color: var(--gold-200); }
+.cd-note { margin-top: 10px; font-family: var(--script); font-size: 2rem; color: var(--gold-200); }
+.cd-today { margin-top: 16px; font-family: var(--script); font-size: 1.9rem; line-height: 1.3; color: var(--gold-200); }
 #countdown.today .cd-grid { display: none; }
 
 /* ---------- Wishes wall ---------- */
@@ -1321,7 +1355,7 @@ body.scrolling-down .music-player {
 .wish-card::after { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(201, 164, 92, .55); border-radius: 3px; pointer-events: none; }
 .wish-card.out { opacity: 0; transform: rotate(1.5deg) translateY(10px); }
 .wish-card blockquote { margin: 0; font-style: italic; font-size: 1.15rem; line-height: 1.6; max-height: 9.6em; overflow: hidden; }
-.wish-card figcaption { margin-top: 12px; font-family: "Great Vibes", var(--script); font-size: 1.8rem; color: var(--emerald-800); }
+.wish-card figcaption { margin-top: 12px; font-family: var(--script); font-size: 1.8rem; color: var(--emerald-800); }
 .wish-dots { font-family: var(--sans); font-size: .6rem; letter-spacing: .3em; color: var(--gold-200); }
 
 /* Florals grow a little more as they bloom in */

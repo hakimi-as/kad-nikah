@@ -18,9 +18,9 @@ window.CONFIG = {
 
   // Pengantin
   groom: "Ikhmal",
-  bride: "Tasha",
-  groomFull: "Muhammad Ikhmal bin Rahman",
-  brideFull: "Nur Tasha binti Kamal",
+  bride: "Natasha",
+  groomFull: "Mohamad Nur Ikhmal bin Asmadi",
+  brideFull: "Nurul Natasha binti Mohammad Khairani",
 
   // Tuan rumah (ibu bapa yang menjemput)
   hostFather: "Rahman bin Yusof",
@@ -29,18 +29,18 @@ window.CONFIG = {
   childLabel: { en: "our son", ms: "putera kami" },
 
   // Tarikh & masa (ISO, waktu Malaysia +08:00) — used by countdown & calendar
-  start: "2027-03-13T11:00:00+08:00",
-  end: "2027-03-13T16:00:00+08:00",
+  start: "2027-06-12T11:00:00+08:00",
+  end: "2027-06-12T16:00:00+08:00",
   // Teks paparan
   dayText: { en: "Saturday", ms: "Sabtu" },
-  dateText: { en: "13 March 2027", ms: "13 Mac 2027" },
-  dateShort: "13 . 03 . 2027",
+  dateText: { en: "12 June 2027", ms: "12 Jun 2027" },
+  dateShort: "12 . 06 . 2027",
   timeText: { en: "11:00 AM – 4:00 PM", ms: "11:00 pagi – 4:00 petang" },
   // Phone calendar file — if the date/time/venue changes, update this file too
   calendarFile: "assets/walimatul-urus.ics",
 
   // Lokasi
-  venue: "Dewan Seri Melati",
+  venue: "Astana Fartisha",
   address: "Jalan Kenanga 7/2, Seksyen 7, 40000 Shah Alam, Selangor",
   mapsQuery: "", // optional: exact place name or "lat,lng". Blank = venue + address
 
