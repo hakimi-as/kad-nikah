@@ -483,9 +483,11 @@ p.amp-sm + .couple-full { margin-top: 0; }
 .hashtag { margin-top: 18px; font-family: var(--sans); font-size: .7rem; letter-spacing: .2em; color: var(--gold); }
 
 /* ---------- Bottom nav ---------- */
-/* Floating pill: hovers above the bottom edge so iOS Safari's toolbar
-   resizing (which can leave a gap under bottom:0 bars) still looks intentional */
+/* Floating pill. On iOS, bottom:0 is unreliable when the browser toolbar
+   collapses, so with visualViewport support (.vv) JS feeds the real visible
+   bottom edge into --vv-bottom and the bar is anchored to that instead. */
 .nav {
+  --ny: 0%;
   position: fixed;
   left: 50%;
   bottom: calc(10px + env(safe-area-inset-bottom));
@@ -501,8 +503,20 @@ p.amp-sm + .couple-full { margin-top: 0; }
   backdrop-filter: blur(12px);
   border: 1px solid rgba(201, 164, 92, .35);
   box-shadow: 0 12px 34px rgba(0, 0, 0, .4);
-  transform: translateX(-50%);
-  animation: navIn .6s .6s var(--ease) both;
+  transform: translate(-50%, var(--ny));
+  transition: transform .35s var(--ease), opacity .35s;
+  animation: navIn .6s .6s var(--ease) backwards;
+}
+.vv .nav {
+  --ny: -100%;
+  top: calc(var(--vv-bottom) - 10px - env(safe-area-inset-bottom));
+  bottom: auto;
+}
+/* Out of the way while reading; back on scroll up or at the end */
+body.scrolling-down .nav {
+  transform: translate(-50%, calc(var(--ny) + 160%));
+  opacity: 0;
+  pointer-events: none;
 }
 .nav button {
   display: flex;
@@ -525,11 +539,11 @@ p.amp-sm + .couple-full { margin-top: 0; }
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-@keyframes navIn { from { transform: translate(-50%, 160%); } }
+@keyframes navIn { from { transform: translate(-50%, 200%); opacity: 0; } }
 
-/* Top buttons tuck away while scrolling down, return on scroll up */
+/* Language switch only near the top; music button tucks away while scrolling down */
 .lang-toggle, .music-btn { transition: transform .35s var(--ease), opacity .35s; }
-body.scrolling-down .lang-toggle,
+body.past-top .lang-toggle,
 body.scrolling-down .music-btn {
   transform: translateY(-160%);
   opacity: 0;

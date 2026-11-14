@@ -360,12 +360,36 @@
   var timer = setInterval(tick, 1000);
   tick();
 
-  /* ---------- Tuck top buttons away while scrolling down ---------- */
+  /* ---------- Floating controls ---------- */
+  // Anchor the bottom bar to the visible viewport (iOS misplaces bottom:0)
+  var vv = window.visualViewport;
+  if (vv) {
+    var root = document.documentElement;
+    root.classList.add("vv");
+    var placeQueued = false;
+    var placeNav = function () {
+      placeQueued = false;
+      root.style.setProperty("--vv-bottom", (vv.offsetTop + vv.height) + "px");
+    };
+    var queuePlace = function () {
+      if (!placeQueued) { placeQueued = true; requestAnimationFrame(placeNav); }
+    };
+    placeNav();
+    vv.addEventListener("resize", queuePlace);
+    vv.addEventListener("scroll", queuePlace);
+    window.addEventListener("scroll", queuePlace, { passive: true });
+  }
+
+  // Hide bar + music button while scrolling down; language switch only near the top
   var lastY = window.pageYOffset;
   window.addEventListener("scroll", function () {
     var y = window.pageYOffset;
+    var body = document.body;
+    body.classList.toggle("past-top", y > 80);
+    var atEnd = window.innerHeight + y >= document.documentElement.scrollHeight - 60;
+    if (atEnd) { body.classList.remove("scrolling-down"); lastY = y; return; }
     if (Math.abs(y - lastY) < 8) return;
-    document.body.classList.toggle("scrolling-down", y > lastY && y > 120);
+    body.classList.toggle("scrolling-down", y > lastY && y > 120);
     lastY = y;
   }, { passive: true });
 
