@@ -43,7 +43,7 @@
     $$("[data-src]", root).forEach(function (el) { el.src = LINKS[el.dataset.src]; });
   }
   bind(document);
-  document.title = title;
+  document.title = "Walimatul Urus · " + C.groom + " & " + C.bride;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
