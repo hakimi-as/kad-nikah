@@ -560,17 +560,17 @@ p.amp-sm + .couple-full { margin-top: 0; }
 .pp-item[data-state="failed"]::after { content: "!"; background: #a33a2c; }
 .pp-item[data-state="failed"] img { filter: grayscale(1); }
 
-/* Full-screen guest photo page */
+/* Guest photo page: replaces the invitation as the normal scrolling page
+   (a fixed full-screen overlay gets misplaced under iOS's toolbar) */
 .photos-view {
-  position: fixed;
-  inset: 0;
-  z-index: 55;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
+  min-height: 100vh;
   background: var(--emerald-900) var(--pattern);
   color: var(--ivory);
 }
+body.photos-mode .app,
+body.photos-mode .nav,
+body.photos-mode .lang-toggle,
+body.photos-mode .music-btn { display: none; }
 .pv-head {
   position: sticky;
   top: 0;

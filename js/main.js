@@ -544,9 +544,9 @@
     });
     $(".sheet-close", sheet).focus({ preventScroll: true });
   }
-  // Page scroll stays locked while any overlay (sheet, photo page, lightbox) is open
+  // Page scroll stays locked while an overlay (sheet, lightbox) is open
   function syncScrollLock() {
-    var locked = sheet.classList.contains("open") || !lightbox.hidden || !photosView.hidden;
+    var locked = sheet.classList.contains("open") || !lightbox.hidden;
     document.body.classList.toggle("sheet-open", locked);
   }
 
@@ -591,7 +591,7 @@
     if (e.key !== "Escape") return;
     if (!lightbox.hidden) closeLightbox();
     else if (sheet.classList.contains("open")) closeSheet();
-    else if (!photosView.hidden) closePhotos();
+    else if (!photosView.hidden) closePhotos(false);
   });
 
   /* ---------- Photos from Supabase ---------- */
@@ -682,22 +682,40 @@
     }).catch(function (e) { console.error(e); })
       .then(function () { pvLoading = false; pvMore.disabled = false; });
   }
-  function openPhotos() {
+  // The photo page swaps in as the normal page (not a fixed overlay, which iOS
+  // misplaces under its toolbar), and joins browser history so Back returns.
+  var savedY = 0;
+  function openPhotos(fromHistory) {
+    if (!photosView.hidden) return;
+    savedY = window.pageYOffset;
+    document.body.classList.add("photos-mode");
     photosView.hidden = false;
-    photosView.scrollTop = 0;
+    window.scrollTo(0, 0);
     loadPhotoPage(true);
-    syncScrollLock();
+    if (!fromHistory) history.pushState({ kadnikahPhotos: true }, "", "#photos");
   }
-  function closePhotos() {
+  function closePhotos(fromHistory) {
+    if (photosView.hidden) return;
+    // Our own entry is on top: go back, and popstate finishes the close
+    if (!fromHistory && history.state && history.state.kadnikahPhotos) { history.back(); return; }
     photosView.hidden = true;
-    syncScrollLock();
+    document.body.classList.remove("photos-mode");
+    window.scrollTo(0, savedY);
   }
+  window.addEventListener("popstate", function () {
+    if (history.state && history.state.kadnikahPhotos) openPhotos(true);
+    else closePhotos(true);
+  });
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  // A reload on #photos starts from the invitation
+  if (location.hash === "#photos") history.replaceState(null, "", location.pathname + location.search);
+
   function loadGuestPhotos() {
     loadGuestStrip();
     if (!photosView.hidden) loadPhotoPage(true);
   }
-  $$("[data-photos]").forEach(function (b) { b.addEventListener("click", openPhotos); });
-  $("#pvClose").addEventListener("click", closePhotos);
+  $$("[data-photos]").forEach(function (b) { b.addEventListener("click", function () { openPhotos(false); }); });
+  $("#pvClose").addEventListener("click", function () { closePhotos(false); });
   pvMore.addEventListener("click", function () { loadPhotoPage(false); });
 
   if (hasDB) {
