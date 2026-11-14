@@ -325,7 +325,7 @@
         wa.href = "https://wa.me/" + c.phone;
         wa.target = "_blank";
         wa.rel = "noopener";
-        var call = el("a", "btn btn-outline", "Panggil");
+        var call = el("a", "btn btn-outline", "Telefon");
         call.href = "tel:+" + c.phone;
         li.appendChild(who);
         li.appendChild(wa);
