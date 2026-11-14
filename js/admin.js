@@ -270,26 +270,47 @@
     if (bad) { fail(bad.error); loadMemories(); }
   }
 
-  $("#memFiles").addEventListener("change", async function (e) {
-    var input = e.target;
-    var files = Array.prototype.slice.call(input.files || []);
+  // Choose → preview (remove any) → upload
+  var memUpload = $("#memUpload");
+  var memPicker = DB.makePicker($("#memFiles"), $("#memPreview"), {
+    max: 30,
+    onChange: function (n) {
+      $("#memPickLabel").textContent = n ? "+ Add more photos" : "+ Add photos from this device";
+      memUpload.hidden = n === 0;
+      memUpload.textContent = "Upload " + n + " photo" + (n === 1 ? "" : "s");
+      $("#memStatus").textContent = "";
+    }
+  });
+
+  memUpload.addEventListener("click", async function () {
+    var files = memPicker.files();
     if (!files.length) return;
     var status = $("#memStatus");
-    input.disabled = true;
+    memUpload.disabled = true;
+    memPicker.setBusy(true);
     var nextSort = memories.reduce(function (m, p) { return Math.max(m, p.sort); }, -1) + 1;
     var failed = 0;
     for (var i = 0; i < files.length; i++) {
       status.textContent = "Uploading " + (i + 1) + " of " + files.length + "…";
+      memPicker.mark(i, "uploading");
       try {
         await DB.uploadPhoto(files[i], "memory", { sort: nextSort++ });
+        memPicker.mark(i, "done");
       } catch (err) {
         console.error(err);
+        memPicker.mark(i, "failed");
         failed++;
       }
     }
-    status.textContent = failed ? failed + " photo(s) failed to upload." : "Done!";
-    input.disabled = false;
-    input.value = "";
+    memPicker.setBusy(false);
+    memUpload.disabled = false;
+    if (failed) {
+      memPicker.dropDone();
+      status.textContent = failed + " photo(s) failed to upload (marked !). Tap Upload to retry, or remove them.";
+    } else {
+      memPicker.clear();
+      status.textContent = "Done! Add captions below.";
+    }
     loadMemories();
   });
 

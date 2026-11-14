@@ -84,10 +84,95 @@
     return res.data || [];
   }
 
+  async function countPhotos(kind) {
+    if (!client) return 0;
+    var res = await client.from("photos").select("id", { count: "exact", head: true }).eq("kind", kind);
+    if (res.error) throw res.error;
+    return res.count || 0;
+  }
+
+  /* Photo picker with thumbnails: choose (in several rounds), preview, remove, then upload.
+     opts: { max, onChange(count), removeLabel } */
+  function makePicker(input, preview, opts) {
+    opts = opts || {};
+    var max = opts.max || 20;
+    var files = [], urls = [], states = [], items = [];
+
+    function render() {
+      preview.innerHTML = "";
+      items = files.map(function (f, i) {
+        var item = document.createElement("div");
+        item.className = "pp-item";
+        if (states[i]) item.setAttribute("data-state", states[i]);
+        var img = document.createElement("img");
+        img.src = urls[i];
+        img.alt = "";
+        var x = document.createElement("button");
+        x.type = "button";
+        x.className = "pp-remove";
+        x.textContent = "×";
+        x.setAttribute("aria-label", opts.removeLabel || "Remove");
+        x.addEventListener("click", function () {
+          URL.revokeObjectURL(urls[i]);
+          files.splice(i, 1);
+          urls.splice(i, 1);
+          states.splice(i, 1);
+          render();
+        });
+        item.appendChild(img);
+        item.appendChild(x);
+        preview.appendChild(item);
+        return item;
+      });
+      preview.hidden = files.length === 0;
+      if (opts.onChange) opts.onChange(files.length);
+    }
+
+    input.addEventListener("change", function () {
+      Array.prototype.forEach.call(input.files || [], function (f) {
+        // Some phones report an empty type for HEIC; let the upload step decide
+        if (files.length < max && (!f.type || /^image\//.test(f.type))) {
+          files.push(f);
+          urls.push(URL.createObjectURL(f));
+          states.push("");
+        }
+      });
+      input.value = ""; // allow picking the same photo again after removing it
+      render();
+    });
+
+    return {
+      files: function () { return files.slice(); },
+      // state: "uploading" | "done" | "failed"
+      mark: function (i, state) {
+        states[i] = state;
+        if (items[i]) items[i].setAttribute("data-state", state);
+      },
+      setBusy: function (busy) { preview.classList.toggle("busy", busy); input.disabled = busy; },
+      // After a partly failed upload: keep only the failed ones, so a retry doesn't duplicate
+      dropDone: function () {
+        for (var i = files.length - 1; i >= 0; i--) {
+          if (states[i] === "done") {
+            URL.revokeObjectURL(urls[i]);
+            files.splice(i, 1); urls.splice(i, 1); states.splice(i, 1);
+          }
+        }
+        render();
+      },
+      clear: function () {
+        urls.forEach(function (u) { URL.revokeObjectURL(u); });
+        files = []; urls = []; states = [];
+        render();
+      }
+    };
+  }
+
   window.DB = {
     client: client,
     publicUrl: publicUrl,
     uploadPhoto: uploadPhoto,
-    listPhotos: listPhotos
+    listPhotos: listPhotos,
+    countPhotos: countPhotos,
+    makePicker: makePicker
   };
 })();

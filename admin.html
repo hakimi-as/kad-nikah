@@ -78,10 +78,12 @@
       <!-- Memories -->
       <div class="ad-panel" id="tab-memories" hidden>
         <p class="ad-help">These photos appear in the <b>Memories</b> section of the invitation, in this order.</p>
+        <div class="pick-preview" id="memPreview" hidden></div>
         <label class="file-pick">
           <input type="file" id="memFiles" accept="image/*" multiple>
-          <span>+ Add photos from this device</span>
+          <span id="memPickLabel">+ Add photos from this device</span>
         </label>
+        <button class="btn btn-dark btn-block" id="memUpload" type="button" hidden>Upload</button>
         <p class="upload-status" id="memStatus" aria-live="polite"></p>
         <ul class="ad-mem" id="memList"></ul>
         <p class="ad-empty" id="memEmpty" hidden>No photos yet. Until you add some, the invitation shows placeholders.</p>

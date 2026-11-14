@@ -124,6 +124,7 @@
     lang = next;
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage blocked */ }
     renderAll();
+    if (hasDB) renderSeeAll();
     if (!revealed && foilReady) paintFoil();
   }
   $$(".lang-toggle button").forEach(function (b) {
@@ -462,42 +463,50 @@
     },
     upload: function (root) {
       var form = $("#uploadForm", root);
-      var input = $("input[type=file]", root);
       var pickLabel = $(".file-pick span", root);
       var status = $("#uploadStatus", root);
       var submit = $("button[type=submit]", form);
 
-      input.addEventListener("change", function () {
-        var n = input.files ? input.files.length : 0;
-        pickLabel.textContent = n ? fmt(t("nSelected"), { n: n }) : t("choosePhotos");
-        status.textContent = "";
+      var picker = DB.makePicker($("input[type=file]", root), $("#pickPreview", root), {
+        max: 20,
+        removeLabel: t("remove"),
+        onChange: function (n) {
+          pickLabel.textContent = n ? t("addMore") : t("choosePhotos");
+          submit.textContent = n ? fmt(t("uploadN"), { n: n }) : t("upload");
+          status.textContent = n ? fmt(t("nSelected"), { n: n }) : "";
+        }
       });
 
       form.addEventListener("submit", async function (e) {
         e.preventDefault();
-        var files = Array.prototype.slice.call(input.files || [], 0, 20);
+        var files = picker.files();
         if (!files.length) { status.textContent = t("noFiles"); return; }
         submit.disabled = true;
-        input.disabled = true;
+        picker.setBusy(true);
         var uploader = form.uploader.value.trim() || null;
         var ok = 0, failed = 0;
         for (var i = 0; i < files.length; i++) {
           status.textContent = fmt(t("uploading"), { i: i + 1, n: files.length });
+          picker.mark(i, "uploading");
           try {
             await DB.uploadPhoto(files[i], "guest", { uploader: uploader });
+            picker.mark(i, "done");
             ok++;
           } catch (err) {
             console.error(err);
+            picker.mark(i, "failed");
             failed++;
           }
         }
+        picker.setBusy(false);
+        submit.disabled = false;
+        if (ok) {
+          if (failed) picker.dropDone(); else picker.clear();
+          loadGuestPhotos();
+          confetti();
+        }
         status.textContent = (ok ? fmt(t("uploadDone"), { n: ok }) : "") +
           (failed ? " " + fmt(t("uploadFailed"), { n: failed }) : "");
-        submit.disabled = false;
-        input.disabled = false;
-        input.value = "";
-        pickLabel.textContent = t("choosePhotos");
-        if (ok) loadGuestPhotos();
       });
     },
     hubungi: function (root) {
@@ -599,14 +608,56 @@
     return tile;
   }
 
-  // Invitation page: one swipeable row of the latest photos
+  // Invitation page: the latest photos as a fanned stack of prints
+  var guestCount = 0;
+  function renderSeeAll() {
+    var link = $("#seeAll");
+    link.hidden = !guestCount;
+    link.textContent = fmt(t("viewAllN"), { n: guestCount });
+  }
   function loadGuestStrip() {
-    DB.listPhotos("guest", 8).then(function (rows) {
-      var strip = $("#guestStrip");
-      strip.innerHTML = "";
-      rows.forEach(function (p) { strip.appendChild(guestTile(p)); });
-      strip.hidden = rows.length === 0;
+    Promise.all([DB.listPhotos("guest", 5), DB.countPhotos("guest")]).then(function (res) {
+      var rows = res[0];
+      guestCount = res[1];
+      var stack = $("#guestStack");
+      stack.innerHTML = "";
+      stack.classList.remove("fanned");
+      // Fan layout per position, 0 = newest (front, centre)
+      var FAN = [
+        { x: 0, y: 0, r: -2 },
+        { x: -82, y: 12, r: -10 },
+        { x: 80, y: 8, r: 9 },
+        { x: -44, y: -10, r: 4 },
+        { x: 46, y: -8, r: -6 }
+      ];
+      // Oldest of the five at the back, newest on top
+      rows.slice().reverse().forEach(function (p, i, all) {
+        var pos = all.length - 1 - i;
+        var card = el("figure", "print");
+        card.style.setProperty("--i", String(pos));
+        card.style.setProperty("--x", FAN[pos].x + "px");
+        card.style.setProperty("--y", FAN[pos].y + "px");
+        card.style.setProperty("--r", FAN[pos].r + "deg");
+        var img = el("img");
+        img.src = DB.publicUrl(p.thumb_path || p.path);
+        img.alt = "";
+        img.loading = "lazy";
+        card.appendChild(img);
+        if (p.uploader) card.appendChild(el("figcaption", "", p.uploader));
+        stack.appendChild(card);
+      });
+      stack.hidden = rows.length === 0;
       $("#guestEmpty").hidden = rows.length > 0;
+      renderSeeAll();
+      // Fan out when it scrolls into view
+      if ("IntersectionObserver" in window) {
+        var fanIO = new IntersectionObserver(function (entries) {
+          if (entries[0].isIntersecting) { stack.classList.add("fanned"); fanIO.disconnect(); }
+        }, { threshold: .4 });
+        fanIO.observe(stack);
+      } else {
+        stack.classList.add("fanned");
+      }
     }).catch(function (e) { console.error(e); });
   }
 

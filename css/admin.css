@@ -112,6 +112,8 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .85em; backgro
 }
 
 /* Memories */
+.ad-panel .pick-preview { margin-bottom: 12px; }
+#memUpload { margin-top: 12px; }
 .ad-mem { list-style: none; margin-top: 16px; display: grid; gap: 10px; }
 .ad-mem-item {
   display: flex;

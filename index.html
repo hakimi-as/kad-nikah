@@ -160,12 +160,12 @@
     <section class="section" id="guestSection" hidden>
       <h2 class="section-title reveal" data-t="guestPhotos"></h2>
       <p class="body-light reveal" data-t="guestPhotosNote"></p>
-      <div class="guest-strip" id="guestStrip"></div>
+      <button class="photo-stack" id="guestStack" type="button" data-photos data-t-aria="viewAll" hidden></button>
       <p class="guest-empty" id="guestEmpty" data-t="guestEmpty" hidden></p>
       <div class="btn-row reveal">
         <button class="btn btn-gold" data-open="upload" data-t="sharePhotos"></button>
-        <button class="btn btn-outline-light" data-photos data-t="viewAll"></button>
       </div>
+      <button class="text-link" id="seeAll" type="button" data-photos hidden></button>
     </section>
 
     <!-- Doa -->
@@ -244,6 +244,7 @@
     <p class="sheet-sub" data-t="uploadNote"></p>
     <form class="form" id="uploadForm" novalidate>
       <label class="field"><span data-t="yourName"></span><input name="uploader" type="text" maxlength="80" autocomplete="name" data-t-ph="optional"></label>
+      <div class="pick-preview" id="pickPreview" hidden></div>
       <label class="file-pick">
         <input type="file" name="files" accept="image/*" multiple>
         <span data-t="choosePhotos"></span>
