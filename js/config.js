@@ -1,8 +1,15 @@
 /* ============================================================
    KAD NIKAH — semua maklumat majlis di sini.
    Edit this file only; the page reads everything from it.
+
+   Fields written as { en: "...", ms: "..." } change with the
+   EN | BM switch. Plain strings are the same in both languages.
    ============================================================ */
 window.CONFIG = {
+  // Default language: "en" or "ms". Guests can switch with the EN | BM button.
+  // A link ending in ?lang=ms always opens in Malay (handy for older relatives).
+  defaultLang: "en",
+
   // Pengantin
   groom: "Ikhmal",
   bride: "Tasha",
@@ -12,17 +19,17 @@ window.CONFIG = {
   // Tuan rumah (ibu bapa yang menjemput)
   hostFather: "Rahman bin Yusof",
   hostMother: "Halimah binti Ahmad",
-  hostSide: "Keluarga Pengantin Lelaki",
-  childLabel: "putera kami",
+  hostSide: { en: "Family of the Groom", ms: "Keluarga Pengantin Lelaki" },
+  childLabel: { en: "our son", ms: "putera kami" },
 
   // Tarikh & masa (ISO, waktu Malaysia +08:00) — used by countdown & calendar
   start: "2027-03-13T11:00:00+08:00",
   end: "2027-03-13T16:00:00+08:00",
   // Teks paparan
-  dayText: "Sabtu",
-  dateText: "13 Mac 2027",
+  dayText: { en: "Saturday", ms: "Sabtu" },
+  dateText: { en: "13 March 2027", ms: "13 Mac 2027" },
   dateShort: "13 . 03 . 2027",
-  timeText: "11:00 pagi – 4:00 petang",
+  timeText: { en: "11:00 AM – 4:00 PM", ms: "11:00 pagi – 4:00 petang" },
 
   // Lokasi
   venue: "Dewan Seri Melati",
@@ -31,30 +38,47 @@ window.CONFIG = {
 
   // Aturcara
   itinerary: [
-    { time: "11:00 pagi", title: "Ketibaan tetamu", note: "Jamuan makan bermula" },
-    { time: "12:30 tgh", title: "Ketibaan pengantin", note: "Diiringi paluan kompang" },
-    { time: "1:00 ptg", title: "Sesi bergambar" },
-    { time: "4:00 ptg", title: "Majlis bersurai" }
+    {
+      time: { en: "11:00 AM", ms: "11:00 pagi" },
+      title: { en: "Guests arrive", ms: "Ketibaan tetamu" },
+      note: { en: "Lunch is served", ms: "Jamuan makan bermula" }
+    },
+    {
+      time: { en: "12:30 PM", ms: "12:30 tgh" },
+      title: { en: "Arrival of the bride & groom", ms: "Ketibaan pengantin" },
+      note: { en: "Accompanied by kompang", ms: "Diiringi paluan kompang" }
+    },
+    {
+      time: { en: "1:00 PM", ms: "1:00 ptg" },
+      title: { en: "Photo session", ms: "Sesi bergambar" }
+    },
+    {
+      time: { en: "4:00 PM", ms: "4:00 ptg" },
+      title: { en: "End of reception", ms: "Majlis bersurai" }
+    }
   ],
 
   // Galeri — put photos in /assets and set src, e.g. "assets/photo1.jpg".
   // Empty src shows a placeholder.
   gallery: [
-    { src: "", caption: "Pertemuan" },
-    { src: "", caption: "Bertunang" },
-    { src: "", caption: "Akad Nikah" },
-    { src: "", caption: "Selamanya" }
+    { src: "", caption: { en: "First Meeting", ms: "Pertemuan" } },
+    { src: "", caption: { en: "Engagement", ms: "Bertunang" } },
+    { src: "", caption: { en: "Akad Nikah", ms: "Akad Nikah" } },
+    { src: "", caption: { en: "Forever", ms: "Selamanya" } }
   ],
 
   // RSVP dihantar melalui WhatsApp ke nombor ini (format 60xxxxxxxxx)
   rsvpWhatsApp: "60123456789",
-  rsvpNote: "Mohon maklumkan kehadiran sebelum 27 Februari 2027",
+  rsvpNote: {
+    en: "Kindly let us know by 27 February 2027",
+    ms: "Mohon maklumkan kehadiran sebelum 27 Februari 2027"
+  },
 
   // Hubungi
   contacts: [
-    { name: "Rahman", role: "Bapa", phone: "60123456789" },
-    { name: "Halimah", role: "Ibu", phone: "60129876543" },
-    { name: "Aiman", role: "Abang", phone: "60131112222" }
+    { name: "Rahman", role: { en: "Father", ms: "Bapa" }, phone: "60123456789" },
+    { name: "Halimah", role: { en: "Mother", ms: "Ibu" }, phone: "60129876543" },
+    { name: "Aiman", role: { en: "Brother", ms: "Abang" }, phone: "60131112222" }
   ],
 
   hashtag: "#IkhmalTashaBersatu",

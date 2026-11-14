@@ -1,8 +1,29 @@
 (function () {
   var C = window.CONFIG;
+  var I18N = window.I18N;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var enc = encodeURIComponent;
+
+  /* ---------- Language ---------- */
+  var LANG_KEY = "kadnikah-lang";
+  function pickLang() {
+    var m = /[?&]lang=(en|ms)\b/.exec(location.search);
+    if (m) return m[1];
+    try {
+      var saved = localStorage.getItem(LANG_KEY);
+      if (saved === "en" || saved === "ms") return saved;
+    } catch (e) { /* storage blocked */ }
+    return C.defaultLang === "ms" ? "ms" : "en";
+  }
+  var lang = pickLang();
+
+  // Config values may be plain strings or { en, ms }
+  function tr(v) {
+    if (v && typeof v === "object" && !Array.isArray(v)) return v[lang] || v.en || "";
+    return v == null ? "" : v;
+  }
+  function t(key) { return I18N[lang][key] || I18N.en[key] || ""; }
 
   var start = new Date(C.start);
   var end = new Date(C.end);
@@ -31,19 +52,19 @@
     gcal: "https://calendar.google.com/calendar/render?action=TEMPLATE" +
       "&text=" + enc(title) +
       "&dates=" + toUTC(start) + "/" + toUTC(end) +
-      "&location=" + enc(C.venue + ", " + C.address) +
-      "&details=" + enc("Dengan segala hormatnya, anda dijemput ke majlis kami."),
+      "&location=" + enc(C.venue + ", " + C.address),
     ics: "data:text/calendar;charset=utf-8," + enc(ics)
   };
 
-  /* ---------- Fill content from config ---------- */
+  /* ---------- Fill content ---------- */
   function bind(root) {
-    $$("[data-c]", root).forEach(function (el) { el.textContent = C[el.dataset.c] || ""; });
-    $$("[data-href]", root).forEach(function (el) { el.href = LINKS[el.dataset.href]; });
-    $$("[data-src]", root).forEach(function (el) { el.src = LINKS[el.dataset.src]; });
+    $$("[data-c]", root).forEach(function (n) { n.textContent = tr(C[n.dataset.c]); });
+    $$("[data-t]", root).forEach(function (n) { n.textContent = t(n.dataset.t); });
+    $$("[data-t-ph]", root).forEach(function (n) { n.placeholder = t(n.dataset.tPh); });
+    $$("[data-t-aria]", root).forEach(function (n) { n.setAttribute("aria-label", t(n.dataset.tAria)); });
+    $$("[data-href]", root).forEach(function (n) { n.href = LINKS[n.dataset.href]; });
+    $$("[data-src]", root).forEach(function (n) { if (!n.src) n.src = LINKS[n.dataset.src]; });
   }
-  bind(document);
-  document.title = "Walimatul Urus · " + C.groom + " & " + C.bride;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -52,40 +73,71 @@
     return n;
   }
 
-  var tl = $("#itinerary");
-  C.itinerary.forEach(function (item) {
-    var li = el("li");
-    li.appendChild(el("div", "tl-time", item.time));
-    var body = el("div");
-    body.appendChild(el("div", "tl-title", item.title));
-    if (item.note) body.appendChild(el("div", "tl-note", item.note));
-    li.appendChild(body);
-    tl.appendChild(li);
+  function renderItinerary() {
+    var tl = $("#itinerary");
+    tl.innerHTML = "";
+    C.itinerary.forEach(function (item) {
+      var li = el("li");
+      li.appendChild(el("div", "tl-time", tr(item.time)));
+      var body = el("div");
+      body.appendChild(el("div", "tl-title", tr(item.title)));
+      if (item.note) body.appendChild(el("div", "tl-note", tr(item.note)));
+      li.appendChild(body);
+      tl.appendChild(li);
+    });
+  }
+
+  function renderGallery() {
+    var gal = $("#gallery");
+    var tilts = [-3, 2.5, -1.5, 3, -2.5];
+    gal.innerHTML = "";
+    C.gallery.forEach(function (g, i) {
+      var card = el("figure", "polaroid");
+      card.style.setProperty("--r", tilts[i % tilts.length] + "deg");
+      var ph = el("div", "ph", g.src ? "" : t("photo") + " " + (i + 1));
+      if (g.src) {
+        var img = el("img");
+        img.src = g.src;
+        img.alt = tr(g.caption);
+        img.loading = "lazy";
+        ph.appendChild(img);
+      }
+      card.appendChild(ph);
+      card.appendChild(el("p", "", tr(g.caption)));
+      gal.appendChild(card);
+    });
+  }
+
+  function renderAll() {
+    document.documentElement.lang = lang;
+    document.title = "Walimatul Urus · " + C.groom + " & " + C.bride;
+    bind(document);
+    renderItinerary();
+    renderGallery();
+    $$(".lang-toggle button").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+    });
+  }
+
+  function setLang(next) {
+    if (next === lang) return;
+    lang = next;
+    try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage blocked */ }
+    renderAll();
+    if (!revealed && foilReady) paintFoil();
+  }
+  $$(".lang-toggle button").forEach(function (b) {
+    b.addEventListener("click", function () { setLang(b.dataset.lang); });
   });
 
-  var gal = $("#gallery");
-  var tilts = [-3, 2.5, -1.5, 3, -2.5];
-  C.gallery.forEach(function (g, i) {
-    var card = el("figure", "polaroid");
-    card.style.setProperty("--r", tilts[i % tilts.length] + "deg");
-    var ph = el("div", "ph", g.src ? "" : "Gambar " + (i + 1));
-    if (g.src) {
-      var img = el("img");
-      img.src = g.src;
-      img.alt = g.caption || "";
-      img.loading = "lazy";
-      ph.appendChild(img);
-    }
-    card.appendChild(ph);
-    card.appendChild(el("p", "", g.caption));
-    gal.appendChild(card);
-  });
+  renderAll();
 
   /* ---------- Scratch card ---------- */
   var card = $("#scratchCard");
   var canvas = $("#scratch");
   var ctx = canvas.getContext("2d", { willReadFrequently: true });
-  var cw = 0, ch = 0, dpr = 1, drawing = false, last = null, moves = 0, revealed = false;
+  var cw = 0, ch = 0, dpr = 1, drawing = false, last = null, moves = 0;
+  var revealed = false, foilReady = false;
 
   function paintFoil() {
     var r = card.getBoundingClientRect();
@@ -125,9 +177,10 @@
     ctx.fillText(C.groom.charAt(0) + " & " + C.bride.charAt(0), cw / 2, ch * .46);
     ctx.fillStyle = "rgba(70, 50, 14, .75)";
     ctx.font = "600 11px Montserrat, sans-serif";
-    ctx.fillText("G O R E S   D I   S I N I", cw / 2, ch * .64);
+    ctx.fillText(t("scratchFoil"), cw / 2, ch * .64);
 
     canvas.style.background = "none";
+    foilReady = true;
   }
 
   function pos(e) {
@@ -179,8 +232,8 @@
     last = p;
     if (++moves % 8 === 0) check();
   });
-  ["pointerup", "pointercancel"].forEach(function (t) {
-    canvas.addEventListener(t, function () { drawing = false; check(); });
+  ["pointerup", "pointercancel"].forEach(function (type) {
+    canvas.addEventListener(type, function () { drawing = false; check(); });
   });
 
   function reveal() {
@@ -296,22 +349,22 @@
       var form = $("#rsvpForm", root);
       var pax = $("#paxField", root);
       $$("input[name=hadir]", root).forEach(function (r) {
-        r.addEventListener("change", function () { pax.hidden = form.hadir.value !== "Hadir"; });
+        r.addEventListener("change", function () { pax.hidden = form.hadir.value !== "yes"; });
       });
       form.addEventListener("submit", function (e) {
         e.preventDefault();
         var nama = form.nama.value.trim();
         $("#rsvpError", root).hidden = !!nama;
         if (!nama) { form.nama.focus(); return; }
-        var hadir = form.hadir.value;
+        var yes = form.hadir.value === "yes";
         var lines = [
-          "Assalamualaikum. RSVP " + title,
+          t("waGreeting") + " " + title,
           "",
-          "Nama: " + nama,
-          "Kehadiran: " + hadir + (hadir === "Hadir" ? " (" + form.pax.value + " orang)" : "")
+          t("waName") + ": " + nama,
+          t("waAttendance") + ": " + (yes ? t("attending") + " (" + form.pax.value + " " + t("waPeople") + ")" : t("notAttending"))
         ];
         var ucapan = form.ucapan.value.trim();
-        if (ucapan) lines.push("Ucapan: " + ucapan);
+        if (ucapan) lines.push(t("waWishes") + ": " + ucapan);
         window.location.href = "https://wa.me/" + C.rsvpWhatsApp + "?text=" + enc(lines.join("\n"));
       });
     },
@@ -320,12 +373,12 @@
       C.contacts.forEach(function (c) {
         var li = el("li");
         var who = el("div", "who", c.name);
-        who.appendChild(el("small", "", c.role));
+        who.appendChild(el("small", "", tr(c.role)));
         var wa = el("a", "btn btn-dark", "WhatsApp");
         wa.href = "https://wa.me/" + c.phone;
         wa.target = "_blank";
         wa.rel = "noopener";
-        var call = el("a", "btn btn-outline", "Telefon");
+        var call = el("a", "btn btn-outline", t("call"));
         call.href = "tel:+" + c.phone;
         li.appendChild(who);
         li.appendChild(wa);

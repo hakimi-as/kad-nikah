@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ms">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0b2a21">
   <title>Walimatul Urus · Ikhmal &amp; Tasha</title>
-  <meta name="description" content="Dengan segala hormatnya, anda dijemput ke majlis perkahwinan kami.">
+  <meta name="description" content="With great honour, you are invited to our wedding reception.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3b2e'/%3E%3Cpath d='M18 54V28a14 14 0 0 1 28 0v26z' fill='none' stroke='%23c9a45c' stroke-width='3'/%3E%3Cpath d='M32 30l5 6-5 6-5-6z' fill='%23e8d39f'/%3E%3C/svg%3E">
 
   <!-- Link preview (WhatsApp, Telegram, Facebook). Crawlers don't run JS, so keep these in sync with config.js -->
@@ -13,12 +13,13 @@
   <meta property="og:site_name" content="Kad Nikah">
   <meta property="og:url" content="https://kadnikah.netlify.app/">
   <meta property="og:title" content="Walimatul Urus · Ikhmal &amp; Tasha">
-  <meta property="og:description" content="Dengan segala hormatnya, anda dijemput ke majlis perkahwinan kami. Gores untuk buka jemputan.">
+  <meta property="og:description" content="With great honour, you are invited to our wedding reception. Scratch to open the invitation.">
   <meta property="og:image" content="https://kadnikah.netlify.app/assets/og.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Walimatul Urus Ikhmal &amp; Tasha">
   <meta name="twitter:card" content="summary_large_image">
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
@@ -43,6 +44,12 @@
     </symbol>
   </svg>
 
+  <!-- Language switch -->
+  <div class="lang-toggle" role="group" aria-label="Language / Bahasa">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="ms" aria-pressed="false">BM</button>
+  </div>
+
   <!-- ============ OPENING: scratch to reveal ============ -->
   <div class="gate" id="gate">
     <p class="eyebrow">Walimatul Urus</p>
@@ -50,7 +57,7 @@
     <div class="arch" id="scratchCard">
       <div class="arch-content">
         <svg class="divider"><use href="#divider"/></svg>
-        <p class="eyebrow eyebrow-dark">Kami akan berkahwin</p>
+        <p class="eyebrow eyebrow-dark" data-t="gettingMarried"></p>
         <h1 class="names-script">
           <span data-c="groom"></span>
           <span class="amp">&amp;</span>
@@ -62,9 +69,9 @@
       <canvas id="scratch" aria-hidden="true"></canvas>
     </div>
 
-    <p class="hint" id="scratchHint">Gores untuk buka</p>
-    <button class="btn btn-gold" id="openBtn" hidden>Buka Jemputan</button>
-    <button class="link-btn" id="skipBtn">Langkau</button>
+    <p class="hint" id="scratchHint" data-t="scratchHint"></p>
+    <button class="btn btn-gold" id="openBtn" data-t="openInvite" hidden></button>
+    <button class="link-btn" id="skipBtn" data-t="skip"></button>
   </div>
 
   <!-- ============ MAIN INVITATION ============ -->
@@ -83,19 +90,19 @@
         <p class="cover-date"><span data-c="dayText"></span> · <span data-c="dateText"></span></p>
         <p class="cover-venue" data-c="venue"></p>
       </div>
-      <div class="scroll-cue" aria-hidden="true">Skrol ke bawah<span></span></div>
+      <div class="scroll-cue" aria-hidden="true"><b data-t="scrollDown"></b><span></span></div>
     </section>
 
     <!-- Countdown -->
     <section class="section" id="countdown">
-      <p class="eyebrow reveal">Menghitung Hari</p>
+      <p class="eyebrow reveal" data-t="countdown"></p>
       <div class="cd-grid reveal">
-        <div class="cd-box"><b id="cdD">0</b><span>Hari</span></div>
-        <div class="cd-box"><b id="cdH">0</b><span>Jam</span></div>
-        <div class="cd-box"><b id="cdM">0</b><span>Minit</span></div>
-        <div class="cd-box"><b id="cdS">0</b><span>Saat</span></div>
+        <div class="cd-box"><b id="cdD">0</b><span data-t="days"></span></div>
+        <div class="cd-box"><b id="cdH">0</b><span data-t="hours"></span></div>
+        <div class="cd-box"><b id="cdM">0</b><span data-t="minutes"></span></div>
+        <div class="cd-box"><b id="cdS">0</b><span data-t="seconds"></span></div>
       </div>
-      <p class="cd-over">Alhamdulillah, majlis telah berlangsung. Terima kasih atas doa anda.</p>
+      <p class="cd-over" data-t="countdownOver"></p>
     </section>
 
     <!-- Invitation -->
@@ -109,28 +116,28 @@
         <p class="bismillah" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
         <p class="salam">Assalamualaikum w.b.t.</p>
 
-        <p class="body-text">Dengan segala hormatnya, kami</p>
+        <p class="body-text" data-t="hostLead"></p>
         <p class="host"><span data-c="hostFather"></span><br><span class="amp-sm">&amp;</span><br><span data-c="hostMother"></span></p>
         <p class="eyebrow eyebrow-dark small" data-c="hostSide"></p>
 
-        <p class="body-text">dengan penuh kesyukuran menjemput<br>
-          <em>Dato' · Datin · Tuan · Puan · Encik · Cik</em><br>
-          seisi keluarga ke majlis perkahwinan <span data-c="childLabel"></span></p>
+        <p class="body-text"><span data-t="inviteLead"></span><br>
+          <em data-t="honorifics"></em><br>
+          <span data-t="inviteTail"></span> <span data-c="childLabel"></span></p>
 
         <p class="couple-full" data-c="groomFull"></p>
-        <p class="amp-sm">dengan pasangannya</p>
+        <p class="amp-sm" data-t="withSpouse"></p>
         <p class="couple-full" data-c="brideFull"></p>
 
         <svg class="divider divider-gold"><use href="#divider"/></svg>
 
         <dl class="details">
-          <div><dt>Tarikh</dt><dd><span data-c="dayText"></span>, <span data-c="dateText"></span></dd></div>
-          <div><dt>Masa</dt><dd data-c="timeText"></dd></div>
-          <div><dt>Tempat</dt><dd><span data-c="venue"></span><small data-c="address"></small></dd></div>
+          <div><dt data-t="date"></dt><dd><span data-c="dayText"></span>, <span data-c="dateText"></span></dd></div>
+          <div><dt data-t="time"></dt><dd data-c="timeText"></dd></div>
+          <div><dt data-t="venue"></dt><dd><span data-c="venue"></span><small data-c="address"></small></dd></div>
         </dl>
 
         <div class="btn-row">
-          <button class="btn btn-dark" data-open="kalendar">Simpan Tarikh</button>
+          <button class="btn btn-dark" data-open="kalendar" data-t="saveDate"></button>
           <button class="btn btn-outline" data-open="rsvp">RSVP</button>
         </div>
       </div>
@@ -138,15 +145,15 @@
 
     <!-- Itinerary -->
     <section class="section">
-      <h2 class="section-title reveal">Aturcara</h2>
+      <h2 class="section-title reveal" data-t="itinerary"></h2>
       <ol class="timeline reveal" id="itinerary"></ol>
     </section>
 
     <!-- Gallery -->
     <section class="section section-gallery">
-      <h2 class="section-title reveal">Kenangan</h2>
+      <h2 class="section-title reveal" data-t="memories"></h2>
       <div class="gallery reveal" id="gallery"></div>
-      <p class="swipe-hint">← sapu ke tepi →</p>
+      <p class="swipe-hint" data-t="swipe"></p>
     </section>
 
     <!-- Doa -->
@@ -154,28 +161,28 @@
       <div class="doa reveal">
         <svg class="divider"><use href="#divider"/></svg>
         <p class="doa-ar" lang="ar">بَارَكَ اللَّهُ لَكُمَا، وَبَارَكَ عَلَيْكُمَا، وَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ</p>
-        <p class="doa-ms">“Semoga Allah memberkati kedua-dua mempelai dalam susah dan senang, serta menyatukan mereka dalam kebaikan.”</p>
+        <p class="doa-ms" data-t="doa"></p>
         <svg class="divider"><use href="#divider"/></svg>
       </div>
     </section>
 
     <footer class="footer reveal">
-      <p class="section-title">Terima Kasih</p>
-      <p class="body-light">Kehadiran dan doa restu anda amat kami hargai.</p>
+      <p class="section-title" data-t="thanks"></p>
+      <p class="body-light" data-t="thanksNote"></p>
       <p class="hashtag" data-c="hashtag"></p>
     </footer>
   </div>
 
   <!-- Bottom navigation -->
   <nav class="nav" id="nav" hidden>
-    <button data-open="rsvp"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>RSVP</button>
-    <button data-open="hubungi"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Hubungi</button>
-    <button data-open="lokasi"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Lokasi</button>
-    <button data-open="kalendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Kalendar</button>
+    <button data-open="rsvp"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>RSVP</span></button>
+    <button data-open="hubungi"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="contact"></span></button>
+    <button data-open="lokasi"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-t="location"></span></button>
+    <button data-open="kalendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t="calendar"></span></button>
   </nav>
 
   <!-- Music -->
-  <button class="music-btn" id="musicBtn" aria-label="Muzik" hidden>
+  <button class="music-btn" id="musicBtn" data-t-aria="music" hidden>
     <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
   </button>
   <audio id="bgm" loop preload="none"></audio>
@@ -184,7 +191,7 @@
   <div class="sheet" id="sheet" hidden>
     <div class="sheet-backdrop" data-close></div>
     <div class="sheet-panel" role="dialog" aria-modal="true">
-      <button class="sheet-close" data-close aria-label="Tutup">✕</button>
+      <button class="sheet-close" data-close data-t-aria="close">✕</button>
       <div id="sheetBody"></div>
     </div>
   </div>
@@ -194,32 +201,32 @@
     <h2 class="sheet-title">RSVP</h2>
     <p class="sheet-sub" data-c="rsvpNote"></p>
     <form class="form" id="rsvpForm" novalidate>
-      <label class="field"><span>Nama</span><input name="nama" type="text" autocomplete="name" required placeholder="Nama penuh"></label>
-      <div class="field"><span>Kehadiran</span>
+      <label class="field"><span data-t="name"></span><input name="nama" type="text" autocomplete="name" required data-t-ph="fullName"></label>
+      <div class="field"><span data-t="attendance"></span>
         <div class="choice">
-          <label class="pill"><input type="radio" name="hadir" value="Hadir" checked><span>Hadir</span></label>
-          <label class="pill"><input type="radio" name="hadir" value="Tidak Hadir"><span>Tidak Hadir</span></label>
+          <label class="pill"><input type="radio" name="hadir" value="yes" checked><span data-t="attending"></span></label>
+          <label class="pill"><input type="radio" name="hadir" value="no"><span data-t="notAttending"></span></label>
         </div>
       </div>
-      <label class="field" id="paxField"><span>Bilangan orang</span>
+      <label class="field" id="paxField"><span data-t="guests"></span>
         <select name="pax"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
       </label>
-      <label class="field"><span>Ucapan (pilihan)</span><textarea name="ucapan" rows="3" placeholder="Doa & ucapan untuk pengantin"></textarea></label>
-      <p class="form-error" id="rsvpError" hidden>Sila isi nama anda.</p>
-      <button class="btn btn-dark btn-block" type="submit">Hantar melalui WhatsApp</button>
+      <label class="field"><span data-t="wishes"></span><textarea name="ucapan" rows="3" data-t-ph="wishesPh"></textarea></label>
+      <p class="form-error" id="rsvpError" data-t="nameError" hidden></p>
+      <button class="btn btn-dark btn-block" type="submit" data-t="sendWa"></button>
     </form>
   </template>
 
   <template id="tpl-hubungi">
-    <h2 class="sheet-title">Hubungi</h2>
+    <h2 class="sheet-title" data-t="contact"></h2>
     <ul class="contacts" id="contactList"></ul>
   </template>
 
   <template id="tpl-lokasi">
-    <h2 class="sheet-title">Lokasi</h2>
+    <h2 class="sheet-title" data-t="location"></h2>
     <p class="loc-venue" data-c="venue"></p>
     <p class="sheet-sub" data-c="address"></p>
-    <iframe class="map" data-src="mapEmbed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Peta"></iframe>
+    <iframe class="map" data-src="mapEmbed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Map"></iframe>
     <div class="btn-row">
       <a class="btn btn-dark" data-href="maps" target="_blank" rel="noopener">Google Maps</a>
       <a class="btn btn-outline" data-href="waze" target="_blank" rel="noopener">Waze</a>
@@ -227,7 +234,7 @@
   </template>
 
   <template id="tpl-kalendar">
-    <h2 class="sheet-title">Simpan Tarikh</h2>
+    <h2 class="sheet-title" data-t="saveDateTitle"></h2>
     <p class="loc-venue"><span data-c="dayText"></span>, <span data-c="dateText"></span></p>
     <p class="sheet-sub" data-c="timeText"></p>
     <div class="btn-col">
@@ -239,6 +246,7 @@
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
   <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
