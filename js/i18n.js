@@ -67,6 +67,10 @@ window.I18N = {
     alsoWa: "Also let us know on WhatsApp",
     rsvpAgain: "Submit another response",
 
+    photos: "Photos",
+    viewAll: "See all",
+    loadMore: "Load more",
+    share: "Share",
     guestPhotos: "Guest Photos",
     guestPhotosNote: "Took photos at the wedding? Share them here for everyone to see.",
     sharePhotos: "Share Your Photos",
@@ -150,6 +154,10 @@ window.I18N = {
     alsoWa: "Maklumkan juga melalui WhatsApp",
     rsvpAgain: "Hantar maklum balas lain",
 
+    photos: "Gambar",
+    viewAll: "Lihat semua",
+    loadMore: "Muat lagi",
+    share: "Kongsi",
     guestPhotos: "Gambar Tetamu",
     guestPhotosNote: "Ada gambar sewaktu majlis? Kongsikan di sini untuk tatapan semua.",
     sharePhotos: "Kongsi Gambar Anda",

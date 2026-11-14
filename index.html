@@ -160,11 +160,12 @@
     <section class="section" id="guestSection" hidden>
       <h2 class="section-title reveal" data-t="guestPhotos"></h2>
       <p class="body-light reveal" data-t="guestPhotosNote"></p>
+      <div class="guest-strip" id="guestStrip"></div>
+      <p class="guest-empty" id="guestEmpty" data-t="guestEmpty" hidden></p>
       <div class="btn-row reveal">
         <button class="btn btn-gold" data-open="upload" data-t="sharePhotos"></button>
+        <button class="btn btn-outline-light" data-photos data-t="viewAll"></button>
       </div>
-      <div class="guest-grid" id="guestGrid"></div>
-      <p class="guest-empty" id="guestEmpty" data-t="guestEmpty" hidden></p>
     </section>
 
     <!-- Doa -->
@@ -188,6 +189,7 @@
   <nav class="nav" id="nav" hidden>
     <button data-open="rsvp"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>RSVP</span></button>
     <button data-open="hubungi"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg><span data-t="contact"></span></button>
+    <button data-photos id="navPhotos" hidden><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/></svg><span data-t="photos"></span></button>
     <button data-open="lokasi"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span data-t="location"></span></button>
     <button data-open="kalendar"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-t="calendar"></span></button>
   </nav>
@@ -277,6 +279,20 @@
     </div>
     <p class="sheet-note" data-t="calNote"></p>
   </template>
+
+  <!-- Full-screen guest photo page -->
+  <div class="photos-view" id="photosView" role="dialog" aria-modal="true" hidden>
+    <header class="pv-head">
+      <button class="pv-back" id="pvClose" data-t-aria="close">←</button>
+      <h2 class="pv-title" data-t="guestPhotos"></h2>
+      <button class="btn btn-gold pv-share" data-open="upload" data-t="share"></button>
+    </header>
+    <div class="pv-body">
+      <p class="guest-empty" id="pvEmpty" data-t="guestEmpty" hidden></p>
+      <div class="guest-grid" id="pvGrid"></div>
+      <div class="btn-row"><button class="btn btn-outline-light" id="pvMore" data-t="loadMore" hidden></button></div>
+    </div>
+  </div>
 
   <div class="lightbox" id="lightbox" hidden>
     <img alt="">

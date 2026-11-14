@@ -67,13 +67,13 @@
     return row;
   }
 
-  async function listPhotos(kind, limit) {
+  async function listPhotos(kind, limit, offset) {
     if (!client) return [];
     var q = client.from("photos").select("*").eq("kind", kind);
     q = kind === "memory"
       ? q.order("sort", { ascending: true }).order("created_at", { ascending: true })
-      : q.order("created_at", { ascending: false });
-    if (limit) q = q.limit(limit);
+      : q.order("created_at", { ascending: false }).order("id", { ascending: true });
+    if (limit) q = q.range(offset || 0, (offset || 0) + limit - 1);
     var res = await q;
     if (res.error) throw res.error;
     return res.data || [];

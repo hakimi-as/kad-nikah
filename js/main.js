@@ -538,9 +538,15 @@
     });
     $(".sheet-close", sheet).focus({ preventScroll: true });
   }
+  // Page scroll stays locked while any overlay (sheet, photo page, lightbox) is open
+  function syncScrollLock() {
+    var locked = sheet.classList.contains("open") || !lightbox.hidden || !photosView.hidden;
+    document.body.classList.toggle("sheet-open", locked);
+  }
+
   function closeSheet() {
     sheet.classList.remove("open");
-    document.body.classList.remove("sheet-open");
+    syncScrollLock();
     setTimeout(function () { sheet.hidden = true; sheetBody.innerHTML = ""; }, 400);
     if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
@@ -571,40 +577,84 @@
   function closeLightbox() {
     lightbox.hidden = true;
     $("img", lightbox).removeAttribute("src");
-    if (sheet.hidden) document.body.classList.remove("sheet-open");
+    syncScrollLock();
   }
   lightbox.addEventListener("click", closeLightbox);
 
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     if (!lightbox.hidden) closeLightbox();
-    else if (!sheet.hidden) closeSheet();
+    else if (sheet.classList.contains("open")) closeSheet();
+    else if (!photosView.hidden) closePhotos();
   });
 
   /* ---------- Photos from Supabase ---------- */
-  function renderGuestPhotos(rows) {
-    var grid = $("#guestGrid");
-    grid.innerHTML = "";
-    $("#guestEmpty").hidden = rows.length > 0;
-    rows.forEach(function (p) {
-      var tile = el("button", "guest-tile");
-      tile.type = "button";
-      var img = el("img");
-      img.src = DB.publicUrl(p.thumb_path || p.path);
-      img.alt = p.uploader || "";
-      img.loading = "lazy";
-      tile.appendChild(img);
-      if (p.uploader) tile.appendChild(el("span", "", p.uploader));
-      tile.addEventListener("click", function () { openLightbox(DB.publicUrl(p.path), p.uploader || ""); });
-      grid.appendChild(tile);
-    });
+  function guestTile(p) {
+    var tile = el("button", "guest-tile");
+    tile.type = "button";
+    var img = el("img");
+    img.src = DB.publicUrl(p.thumb_path || p.path);
+    img.alt = p.uploader || "";
+    img.loading = "lazy";
+    tile.appendChild(img);
+    if (p.uploader) tile.appendChild(el("span", "", p.uploader));
+    tile.addEventListener("click", function () { openLightbox(DB.publicUrl(p.path), p.uploader || ""); });
+    return tile;
+  }
+
+  // Invitation page: one swipeable row of the latest photos
+  function loadGuestStrip() {
+    DB.listPhotos("guest", 8).then(function (rows) {
+      var strip = $("#guestStrip");
+      strip.innerHTML = "";
+      rows.forEach(function (p) { strip.appendChild(guestTile(p)); });
+      strip.hidden = rows.length === 0;
+      $("#guestEmpty").hidden = rows.length > 0;
+    }).catch(function (e) { console.error(e); });
+  }
+
+  // Full-screen photo page, loaded a page at a time
+  var PAGE = 60;
+  var photosView = $("#photosView");
+  var pvGrid = $("#pvGrid");
+  var pvMore = $("#pvMore");
+  var pvCount = 0;
+  var pvLoading = false;
+
+  function loadPhotoPage(reset) {
+    if (pvLoading) return;
+    if (reset) { pvGrid.innerHTML = ""; pvCount = 0; }
+    pvLoading = true;
+    pvMore.disabled = true;
+    DB.listPhotos("guest", PAGE, pvCount).then(function (rows) {
+      rows.forEach(function (p) { pvGrid.appendChild(guestTile(p)); });
+      pvCount += rows.length;
+      pvMore.hidden = rows.length < PAGE;
+      $("#pvEmpty").hidden = pvCount > 0;
+    }).catch(function (e) { console.error(e); })
+      .then(function () { pvLoading = false; pvMore.disabled = false; });
+  }
+  function openPhotos() {
+    photosView.hidden = false;
+    photosView.scrollTop = 0;
+    loadPhotoPage(true);
+    syncScrollLock();
+  }
+  function closePhotos() {
+    photosView.hidden = true;
+    syncScrollLock();
   }
   function loadGuestPhotos() {
-    DB.listPhotos("guest", 120).then(renderGuestPhotos).catch(function (e) { console.error(e); });
+    loadGuestStrip();
+    if (!photosView.hidden) loadPhotoPage(true);
   }
+  $$("[data-photos]").forEach(function (b) { b.addEventListener("click", openPhotos); });
+  $("#pvClose").addEventListener("click", closePhotos);
+  pvMore.addEventListener("click", function () { loadPhotoPage(false); });
 
   if (hasDB) {
     $("#guestSection").hidden = false;
+    $("#navPhotos").hidden = false;
     DB.listPhotos("memory")
       .then(function (rows) { memories = rows; renderGallery(); })
       .catch(function (e) { console.error(e); });
