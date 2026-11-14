@@ -1,0 +1,191 @@
+/* ============================================================
+   Wow layer (see js/wow.js): tilt foil, gatefold card, hand-written
+   names, touch petals, time-of-day light, countdown finale, footer bloom.
+   ============================================================ */
+:root { --tilt-x: 0; --tilt-y: 0; }
+
+/* ---------- Tilt: cards lean towards the light, foil glints ---------- */
+.tilt .arch-outline,
+.tilt .panel,
+.tilt .cd-box {
+  transform: perspective(900px) rotateX(calc(var(--tilt-y) * -4deg)) rotateY(calc(var(--tilt-x) * 5deg));
+  transition: opacity 1s ease; /* the tilt itself is smoothed in JS; don't lag it with a transition */
+}
+/* Foil follows the tilt instead of shimmering on a timer */
+.tilt .shimmer,
+.tilt .section-title,
+.tilt .bismillah {
+  animation: none;
+  background-size: 250% 100%;
+  background-position: calc(50% + var(--tilt-x) * 48%) 0;
+}
+/* A soft sheen glides across the cards as they tilt */
+.tilt .arch-outline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 250, 230, .28) 50%, transparent 65%) no-repeat;
+  background-size: 300% 100%;
+  background-position: calc(50% - var(--tilt-x) * 60%) 0;
+  mix-blend-mode: soft-light;
+}
+
+.tilt-chip {
+  margin-top: 26px;
+  padding: 10px 16px;
+  border: 1px solid rgba(201, 164, 92, .5);
+  border-radius: 999px;
+  background: rgba(11, 42, 33, .6);
+  font-family: var(--sans);
+  font-size: .62rem;
+  letter-spacing: .1em;
+  color: var(--gold-200);
+}
+
+/* ---------- Gatefold: two paper doors over the invitation card ---------- */
+.panel { perspective: 1600px; }
+.panel .fl { z-index: 7; } /* real flowers rest on top of the closed card */
+.fold {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 6;
+  width: 50%;
+  background: var(--grain), var(--paper-warm);
+  background-blend-mode: multiply;
+  transition: transform 1.5s cubic-bezier(.55, .05, .25, 1) .35s, opacity .5s ease 1.25s, visibility 0s 1.9s;
+}
+.fold::before { /* gold rule on each door's outer edges */
+  content: "";
+  position: absolute;
+  inset: 14px;
+  border: 1px solid rgba(176, 138, 60, .7);
+  pointer-events: none;
+}
+.fold-l { left: 0; transform-origin: 0 50%; box-shadow: inset -14px 0 18px -12px rgba(0, 0, 0, .28); }
+.fold-l::before { border-right: 0; }
+.fold-r { right: 0; transform-origin: 100% 50%; box-shadow: inset 14px 0 18px -12px rgba(0, 0, 0, .28); }
+.fold-r::before { border-left: 0; }
+/* Wax seal across the seam */
+.fold-seal {
+  position: absolute;
+  top: 50%;
+  left: -30px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin-top: -30px;
+  border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+  background:
+    radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .38), transparent 26%),
+    radial-gradient(circle, #b51a52 0%, #8a0f3c 62%, #5e0828 100%);
+  box-shadow: 1px 2px 2px rgba(0, 0, 0, .35), 4px 8px 12px rgba(0, 0, 0, .3), inset 0 -3px 5px rgba(0, 0, 0, .35);
+  font-family: var(--script);
+  font-size: 1.3rem;
+  color: #a3164a;
+  text-shadow: -1px -1px 0 rgba(0, 0, 0, .45), 1px 1px 0 rgba(255, 170, 200, .45);
+  transition: transform .35s ease, opacity .3s ease;
+}
+.panel.unfolded .fold-seal { transform: scale(1.3); opacity: 0; }
+.panel.unfolded .fold-l { transform: rotateY(-165deg); opacity: 0; visibility: hidden; }
+.panel.unfolded .fold-r { transform: rotateY(165deg); opacity: 0; visibility: hidden; }
+
+/* ---------- Hand-written names ---------- */
+.hw-pending [data-c],
+.hw-writing [data-c] { position: relative; }
+.hw-pending [data-c] { visibility: hidden; }
+.hw-writing [data-c] { -webkit-text-fill-color: transparent; }
+.hw-writing { background-image: none !important; } /* hide the live foil text while the pen writes */
+svg.hw {
+  position: absolute;
+  left: 50%;
+  top: 52%;
+  max-width: 100%;
+  height: auto;
+  transform: translate(-50%, -50%);
+  overflow: visible;
+  visibility: visible;
+}
+svg.hw path { stroke-dasharray: 1; stroke-dashoffset: 1; fill-opacity: 0; }
+svg.hw.go path {
+  animation:
+    hwStroke var(--hw-dur) cubic-bezier(.45, 0, .3, 1) var(--hw-delay) forwards,
+    hwFill .9s ease calc(var(--hw-delay) + var(--hw-dur) * .7) forwards;
+}
+@keyframes hwStroke { to { stroke-dashoffset: 0; } }
+@keyframes hwFill { to { fill-opacity: 1; stroke-opacity: .35; } }
+/* The "&" appears between the two names, as the pen moves on */
+.hw-writing .amp { animation: ampIn .8s ease 1.9s both; }
+@keyframes ampIn { from { opacity: 0; } }
+.hw-done svg.hw { opacity: 0; transition: opacity .9s ease; }
+.hw-done [data-c] { -webkit-text-fill-color: initial; }
+.hw-done { background-image: var(--foil-deep) !important; }
+
+/* ---------- Petals released by a touch ---------- */
+.petals .petal-burst {
+  position: absolute;
+  width: var(--s);
+  height: calc(var(--s) * .78);
+  margin: calc(var(--s) * -.4) 0 0 calc(var(--s) * -.5);
+  border-radius: 85% 10% 85% 10%;
+  background: radial-gradient(circle at 30% 30%, #ffd1e1, #e0407e 55%, #a3124a);
+  box-shadow: inset -2px -2px 4px rgba(0, 0, 0, .18);
+  animation: petalBurst 2.6s cubic-bezier(.2, .6, .35, 1) forwards;
+}
+@keyframes petalBurst {
+  0% { transform: translate(0, 0) scale(.4) rotate(0); opacity: 0; }
+  12% { opacity: .95; }
+  35% { transform: translate(var(--bx), var(--by)) scale(1) rotate(calc(var(--rot) * .3)); }
+  100% { transform: translate(calc(var(--bx) * 1.3), calc(var(--by) + var(--fall))) scale(.9) rotate(var(--rot)); opacity: 0; }
+}
+
+/* ---------- Light that follows the time of day ----------
+   A fixed full-screen tint (no blend modes: cheap to composite while scrolling) */
+.daylight { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
+.tod-morning .daylight { background: radial-gradient(ellipse 90% 70% at 15% 0%, rgba(255, 214, 150, .14), transparent 65%); }
+.tod-day .daylight { background: radial-gradient(ellipse 90% 70% at 20% 0%, rgba(255, 248, 225, .07), transparent 65%); }
+.tod-evening .daylight { background: radial-gradient(ellipse 100% 80% at 80% 0%, rgba(255, 170, 110, .12), transparent 65%); }
+.tod-night .daylight {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 100%, rgba(255, 170, 80, .12), transparent 70%),
+    radial-gradient(ellipse 140% 100% at 50% 40%, transparent 50%, rgba(0, 0, 0, .28));
+  animation: candle 3.2s ease-in-out infinite alternate;
+}
+@keyframes candle {
+  0% { opacity: .85; } 20% { opacity: 1; } 35% { opacity: .9; } 60% { opacity: 1; } 80% { opacity: .88; } 100% { opacity: .97; }
+}
+
+/* ---------- Countdown finale: tiles flip away, greeting appears ---------- */
+#countdown.finale .cd-box { animation: tileFlip .75s cubic-bezier(.5, 0, .75, 0) forwards; }
+#countdown.finale .cd-box:nth-child(2) { animation-delay: .12s; }
+#countdown.finale .cd-box:nth-child(3) { animation-delay: .24s; }
+#countdown.finale .cd-box:nth-child(4) { animation-delay: .36s; }
+@keyframes tileFlip { to { transform: perspective(400px) rotateX(-95deg) translateY(12px); opacity: 0; } }
+.cd-finale { margin-top: 14px; font-family: var(--script); font-size: 2.4rem; line-height: 1.2; animation: rise .9s var(--ease) both; }
+.cd-finale.shimmer { background-image: var(--foil-light); }
+.cd-finale-sub { margin-top: 6px; font-style: italic; font-size: 1.1rem; color: rgba(248, 242, 228, .85); animation: rise .9s var(--ease) .3s both; }
+
+/* ---------- Footer: garland unfurls from the centre, last line fades in ---------- */
+.footer-bouquet { clip-path: inset(0 50% 0 50%); transition: clip-path 1.9s cubic-bezier(.3, .7, .2, 1); }
+.footer.bloomed .footer-bouquet { clip-path: inset(-25% -25% -25% -25%); }
+.footer-final {
+  margin-top: 14px;
+  font-family: var(--script);
+  font-size: 1.7rem;
+  color: var(--gold-200);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 1.2s ease 1.4s, transform 1.2s var(--ease) 1.4s;
+}
+.footer.bloomed .footer-final { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .fold, .tilt-chip, .daylight { display: none; }
+  .footer-bouquet { clip-path: none; }
+  .footer-final { opacity: 1; transform: none; }
+}

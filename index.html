@@ -27,6 +27,7 @@
   <link rel="stylesheet" href="css/style.css">
   <!-- Design v2: realistic stationery (paper, foil, letterpress). Remove this line to fall back to v1 styling -->
   <link rel="stylesheet" href="css/stationery.css">
+  <link rel="stylesheet" href="css/wow.css">
 </head>
 <body class="locked">
 
@@ -129,6 +130,7 @@
         <img class="fl fl-crown" src="assets/florals/v2-garland.webp" alt="">
         <img class="fl fl-garland" src="assets/florals/v2-garland.webp" alt="">
       </div>
+      <button class="tilt-chip" id="tiltChip" type="button" data-t="tiltHint" hidden></button>
       <div class="scroll-cue" aria-hidden="true"><b data-t="scrollDown"></b><span></span></div>
     </section>
 
@@ -143,12 +145,17 @@
         <div class="cd-box"><b id="cdS">0</b><span data-t="seconds"></span></div>
       </div>
       <p class="cd-over" data-t="countdownOver"></p>
-      <p class="cd-today" id="cdToday" hidden></p>
+      <div class="cd-today" id="cdToday" hidden>
+        <p class="cd-finale shimmer" data-t="finaleTitle"></p>
+        <p class="cd-finale-sub" id="cdTodaySub"></p>
+      </div>
     </section>
 
     <!-- Invitation -->
     <section class="section section-tight">
       <div class="panel reveal">
+        <div class="fold fold-l" aria-hidden="true"></div>
+        <div class="fold fold-r" aria-hidden="true"><span class="fold-seal" id="foldSeal"></span></div>
         <img class="fl fl-corner-tl" src="assets/florals/v2-corner-tl.webp" alt="" loading="lazy">
         <svg class="corner tr"><use href="#corner"/></svg>
         <svg class="corner bl"><use href="#corner"/></svg>
@@ -251,6 +258,7 @@
       <p class="section-title shimmer" data-t="thanks"></p>
       <p class="body-light" data-t="thanksNote"></p>
       <p class="hashtag" data-c="hashtag"></p>
+      <p class="footer-final" data-t="footerFinal"></p>
     </footer>
   </div>
 

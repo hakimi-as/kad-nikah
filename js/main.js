@@ -27,9 +27,16 @@
   function fmt(s, vals) { return s.replace(/\{(\w+)\}/g, function (_, k) { return vals[k]; }); }
   var hasDB = !!(window.DB && DB.client);
   var scroller = document.getElementById("scroller"); // the page scrolls here, not the document
+  // Key moments are announced as events; js/wow.js reacts (sound, tilt, handwriting…)
+  function emit(name, detail) { document.dispatchEvent(new CustomEvent(name, { detail: detail })); }
 
   var start = new Date(C.start);
   var end = new Date(C.end);
+  // Add #preview-finale to the link to rehearse the countdown finale (reaches zero in 6 s)
+  if (location.hash === "#preview-finale") {
+    start = new Date(Date.now() + 6000);
+    end = new Date(Date.now() + 3600e3);
+  }
   var title = "Walimatul Urus " + C.groom + " & " + C.bride;
   var place = C.mapsQuery || C.venue + ", " + C.address;
 
@@ -290,6 +297,7 @@
     if (!drawing) return;
     var p = pos(e);
     scratchLine(last, p);
+    emit("kn:scratch", Math.hypot(p.x - last.x, p.y - last.y));
     last = p;
     check();
   });
@@ -306,6 +314,7 @@
     $("#skipBtn").hidden = true;
     $("#openBtn").hidden = false; // tap to go now; otherwise it opens by itself
     confetti();
+    emit("kn:reveal");
     if (navigator.vibrate) navigator.vibrate(40);
     setTimeout(openInvitation, 1600);
   }
@@ -486,6 +495,7 @@
   $("#envSeal").addEventListener("click", function () {
     envelope.classList.add("opening");
     buzz([18, 40, 18]);
+    emit("kn:seal"); // first, while still inside the tap: sound + motion permission need it
     playMusic(); // a tap is needed to start audio on phones; the seal is that tap
     // Timing: flowers glide aside (0–0.7s) → flap lifts (0.5–1.3s) → card slides out (1.1–2.1s)
     setTimeout(function () { envelope.classList.add("flap-back"); }, 900); // flap swings behind the card
@@ -507,6 +517,7 @@
     if (!player.hidden) openFor(5000); // show the song title once the invitation is visible
     setTimeout(function () { gate.remove(); }, 1100);
     if (isWeddingDay()) setTimeout(confetti, 1200); // the big day!
+    emit("kn:open");
   }
   $("#openBtn").addEventListener("click", openInvitation);
 
@@ -515,6 +526,7 @@
   function pad(n) { return n < 10 ? "0" + n : String(n); }
   // Calendar day in Malaysia (UTC+8), e.g. "2027-03-13"
   function dayMY(d) { return new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10); }
+  var lastTickWasCounting = false; // true once we've shown a live countdown (for the finale)
   function isWeddingDay() { var now = new Date(); return dayMY(now) === dayMY(start) && now < end; }
 
   // Countdown that changes with the moment: "7 days to go" → "Tomorrow!" → "Today!" → happening now → thank you
@@ -530,12 +542,21 @@
       return;
     }
     if (ms <= 0) {
-      box.classList.add("today");
-      today.textContent = t("todayNow");
-      today.hidden = false;
+      $("#cdTodaySub").textContent = t("todayNow");
       note.hidden = true;
+      if (box.classList.contains("today") || box.classList.contains("finale")) return;
+      // Watching it hit zero: the tiles flip away like paper, then the greeting appears.
+      // Opening the invitation later the same day: the greeting shows straight away.
+      var live = lastTickWasCounting;
+      box.classList.add(live ? "finale" : "today");
+      setTimeout(function () {
+        box.classList.add("today");
+        today.hidden = false;
+        emit("kn:finale");
+      }, live ? 1300 : 0);
       return;
     }
+    lastTickWasCounting = true;
     var s = Math.floor(ms / 1000);
     cd.d.textContent = Math.floor(s / 86400);
     cd.h.textContent = pad(Math.floor((s % 86400) / 3600));

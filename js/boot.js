@@ -22,6 +22,12 @@
     started = true;
     var s = document.createElement("script");
     s.src = mainSrc;
+    // The wow layer (sound, tilt, handwriting…) loads once the invitation itself is running
+    s.onload = function () {
+      var w = document.createElement("script");
+      w.src = mainSrc.replace(/main\.js$/, "wow.js");
+      document.body.appendChild(w);
+    };
     document.body.appendChild(s);
   }
 

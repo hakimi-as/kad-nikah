@@ -3,6 +3,9 @@ window.I18N = {
   en: {
     gettingMarried: "We're getting married",
     dearLabel: "Specially for",
+    tiltHint: "✨ Tilt your phone to see the gold shine",
+    finaleTitle: "Selamat Pengantin Baru!",
+    footerFinal: "We look forward to celebrating with you.",
     tapSeal: "Tap the seal to open",
     openEnvelope: "Open the envelope",
 
@@ -117,6 +120,9 @@ window.I18N = {
   ms: {
     gettingMarried: "Kami akan berkahwin",
     dearLabel: "Istimewa buat",
+    tiltHint: "✨ Condongkan telefon untuk lihat kilauan emas",
+    finaleTitle: "Selamat Pengantin Baru!",
+    footerFinal: "Kami menantikan kehadiran anda.",
     tapSeal: "Sentuh mohor untuk buka",
     openEnvelope: "Buka sampul",
 
