@@ -380,13 +380,13 @@
     lastY = y;
     document.body.classList.toggle("past-top", y > 80);
 
-    if (y < 120) { travel = 0; setTucked(false); return; }
+    if (y <= 0) { travel = 0; setTucked(false); return; }
     if (y > max - 30) return; // end-of-page bounce zone: leave the bar as it is
     if (dy === 0) return;
     if ((dy > 0) !== (travel > 0)) travel = 0; // direction changed: start counting again
     travel += dy;
-    if (travel > 40) setTucked(true);
-    else if (travel < -40) setTucked(false);
+    if (travel > 10) setTucked(true);
+    else if (travel < -30) setTucked(false);
   }, { passive: true });
 
   /* ---------- Scroll reveal ---------- */
