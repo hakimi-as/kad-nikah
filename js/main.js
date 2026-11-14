@@ -342,15 +342,42 @@
   var audio = $("#bgm");
   var musicBtn = $("#musicBtn");
 
-  function playMusic() {
-    if (!C.music) return;
-    if (!audio.src) audio.src = C.music;
+  // Songs from /admin (C.playlist: [{url, name}]); older single-song setting as fallback
+  var tracks = (C.playlist || []).map(function (t) { return typeof t === "string" ? t : t.url; }).filter(Boolean);
+  if (!tracks.length && C.music) tracks = [C.music];
+  audio.loop = tracks.length === 1;
+
+  // Shuffle bag: every song plays once before any repeats, never the same twice in a row
+  var bag = [], current = null, failures = 0;
+  function nextTrack() {
+    if (!bag.length) {
+      bag = tracks.slice();
+      for (var i = bag.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1)), tmp = bag[i]; bag[i] = bag[j]; bag[j] = tmp;
+      }
+      if (bag.length > 1 && bag[bag.length - 1] === current) bag.unshift(bag.pop());
+    }
+    current = bag.pop();
+    return current;
+  }
+  function startTrack() {
+    audio.src = nextTrack();
     var p = audio.play();
     if (p && p.then) {
-      p.then(function () { musicBtn.hidden = false; musicBtn.classList.add("playing"); })
-        .catch(function () { /* no file or blocked: keep button hidden */ });
+      p.then(function () { failures = 0; musicBtn.hidden = false; musicBtn.classList.add("playing"); })
+        .catch(function (e) {
+          // Autoplay blocked: give up quietly. Broken file: try the next song (once round the list)
+          if (e && e.name === "NotAllowedError") return;
+          if (++failures < tracks.length) startTrack();
+        });
     }
   }
+  function playMusic() {
+    if (!tracks.length) return;
+    if (!audio.src) startTrack();
+    else audio.play();
+  }
+  audio.addEventListener("ended", function () { if (tracks.length > 1) startTrack(); });
   musicBtn.addEventListener("click", function () {
     if (audio.paused) { audio.play(); musicBtn.classList.add("playing"); }
     else { audio.pause(); musicBtn.classList.remove("playing"); }

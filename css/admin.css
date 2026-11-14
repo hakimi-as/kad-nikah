@@ -194,6 +194,7 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .85em; backgro
 .org-row-actions .org-del { margin-left: auto; }
 .org-add { justify-self: start; padding: .7rem 1rem; font-size: .62rem; }
 .org-group audio { width: 100%; }
+.org-song-name { font-size: 1.1rem; color: var(--emerald-800); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Pinned to the TOP: iOS misplaces bottom-pinned bars when its toolbar collapses */
 .org-savebar {
   position: sticky;

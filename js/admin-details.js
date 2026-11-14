@@ -6,12 +6,13 @@
   var sb = null;
   var data = null;   // working copy of the details
   var dirty = false;
+  var removedFiles = []; // storage paths of removed songs, deleted once the save succeeds
 
   // Keys organizers can edit (everything except Supabase connection and gallery placeholders)
   var KEYS = ["groom", "bride", "groomFull", "brideFull", "hostFather", "hostMother", "hostSide", "childLabel",
     "start", "end", "dayText", "dateText", "dateShort", "timeText", "calendarFile",
     "venue", "address", "mapsQuery", "mapsUrl", "wazeUrl", "itinerary",
-    "rsvpWhatsApp", "rsvpNote", "rsvpMaxPax", "contacts", "hashtag", "music", "defaultLang"];
+    "rsvpWhatsApp", "rsvpNote", "rsvpMaxPax", "contacts", "hashtag", "music", "playlist", "defaultLang"];
 
   var DAYS = {
     en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
@@ -61,6 +62,10 @@
     return m ? { date: m[1], time: m[2] } : { date: "", time: "" };
   }
   function filesUrl(path) { return C.supabaseUrl.replace(/\/$/, "") + "/storage/v1/object/public/files/" + path; }
+  function storagePath(url) {
+    var m = /\/storage\/v1\/object\/public\/files\/([^?#]+)/.exec(url || "");
+    return m ? decodeURIComponent(m[1]) : null;
+  }
 
   /* ---------- Field builders ---------- */
   function group(form, title, hint) {
@@ -222,35 +227,66 @@
       card.appendChild(roles);
     }, function () { return { name: "", role: { en: "", ms: "" }, phone: "" }; }, "+ Add contact");
 
-    g = group(form, "Music", "Plays softly after guests open the invitation. MP3 or M4A, up to 15 MB.");
-    var player = el("audio"); player.controls = true; player.preload = "none";
+    g = group(form, "Music", "Songs play in random order after guests open the invitation. MP3 or M4A, up to 15 MB each.");
+    // Older single-song setting becomes the first song of the playlist
+    if (!Array.isArray(data.playlist)) data.playlist = [];
+    if (!data.playlist.length && data.music) data.playlist.push({ url: data.music, name: "Song" });
+    data.music = "";
+
+    var songList = el("div", "org-rows");
     var status = el("p", "org-hint");
-    function showMusic() {
-      player.hidden = !data.music;
-      if (data.music) player.src = data.music;
-      status.textContent = data.music ? "" : "No music.";
+    function renderSongs() {
+      songList.innerHTML = "";
+      data.playlist.forEach(function (song, i) {
+        var card = el("div", "org-row org-song");
+        card.appendChild(el("b", "org-song-name", song.name || "Song " + (i + 1)));
+        var player = el("audio"); player.controls = true; player.preload = "none"; player.src = song.url;
+        card.appendChild(player);
+        var actions = el("div", "org-row-actions");
+        var del = el("button", "org-del", "Remove"); del.type = "button";
+        del.addEventListener("click", function () {
+          var path = storagePath(song.url);
+          if (path) removedFiles.push(path); // deleted from storage after a successful save
+          data.playlist.splice(i, 1);
+          markDirty();
+          renderSongs();
+        });
+        actions.appendChild(del);
+        card.appendChild(actions);
+        songList.appendChild(card);
+      });
+      status.textContent = data.playlist.length
+        ? data.playlist.length + (data.playlist.length === 1 ? " song (plays on repeat)." : " songs, played in random order.")
+        : "No music.";
     }
+
     var pick = el("label", "file-pick");
-    var fileIn = el("input"); fileIn.type = "file"; fileIn.accept = "audio/mpeg,audio/mp4,audio/aac,audio/x-m4a,.mp3,.m4a";
-    pick.appendChild(fileIn); pick.appendChild(el("span", "", "Upload a song"));
+    var fileIn = el("input"); fileIn.type = "file"; fileIn.multiple = true;
+    fileIn.accept = "audio/mpeg,audio/mp4,audio/aac,audio/x-m4a,.mp3,.m4a";
+    pick.appendChild(fileIn); pick.appendChild(el("span", "", "+ Upload songs"));
     fileIn.addEventListener("change", async function () {
-      var f = fileIn.files && fileIn.files[0];
-      if (!f) return;
-      status.textContent = "Uploading…";
-      var ext = /\.m4a$/i.test(f.name) ? "m4a" : "mp3";
-      var path = "music/song-" + Date.now() + "." + ext;
-      var res = await sb.storage.from("files").upload(path, f, { contentType: f.type || (ext === "mp3" ? "audio/mpeg" : "audio/mp4"), upsert: false });
+      var files = Array.prototype.slice.call(fileIn.files || []);
       fileIn.value = "";
-      if (res.error) { status.textContent = "Upload failed: " + res.error.message; return; }
-      data.music = filesUrl(path);
+      if (!files.length) return;
+      fileIn.disabled = true;
+      var failed = 0;
+      for (var i = 0; i < files.length; i++) {
+        var f = files[i];
+        status.textContent = "Uploading " + (i + 1) + " of " + files.length + "…";
+        var ext = /\.m4a$/i.test(f.name) ? "m4a" : "mp3";
+        var path = "music/song-" + Date.now() + "-" + i + "." + ext;
+        var res = await sb.storage.from("files").upload(path, f,
+          { contentType: f.type || (ext === "mp3" ? "audio/mpeg" : "audio/mp4"), upsert: false });
+        if (res.error) { failed++; console.error(res.error); continue; }
+        data.playlist.push({ url: filesUrl(path), name: f.name.replace(/\.[^.]+$/, "") });
+      }
+      fileIn.disabled = false;
       markDirty();
-      showMusic();
-      status.textContent = "Uploaded — press Save changes to use it.";
+      renderSongs();
+      status.textContent += failed ? " " + failed + " upload(s) failed." : " Press Save changes to use them.";
     });
-    var removeBtn = el("button", "org-del", "Remove music"); removeBtn.type = "button";
-    removeBtn.addEventListener("click", function () { data.music = ""; markDirty(); showMusic(); });
-    g.appendChild(player); g.appendChild(status); g.appendChild(pick); g.appendChild(removeBtn);
-    showMusic();
+    g.appendChild(songList); g.appendChild(status); g.appendChild(pick);
+    renderSongs();
 
     g = group(form, "Language");
     var langWrap = el("label", "field");
@@ -335,6 +371,11 @@
       if (res.error) throw res.error;
       dirty = false;
       state.textContent = "Saved ✓ — live for guests now.";
+      // Removed songs are no longer referenced; free their storage
+      if (removedFiles.length) {
+        var gone = removedFiles.splice(0);
+        sb.storage.from("files").remove(gone).then(function (r) { if (r.error) console.error(r.error); });
+      }
     } catch (e) {
       console.error(e);
       state.textContent = "Couldn't save: " + (e.message || e);
