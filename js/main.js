@@ -364,7 +364,8 @@
   // Hide bar + music button while scrolling down; language switch only near the top.
   // This also sidesteps the iOS bug where bottom:0 bars float when the browser
   // toolbar collapses: the toolbar only collapses while scrolling down, when the bar is hidden.
-  // Needs a deliberate ~40px move in one direction, so momentum/bounce can't flicker it.
+  // Hides after ~10px down (before the toolbar has collapsed); shows after ~30px up,
+  // and overscroll bounce is ignored, so momentum can't make it flicker.
   var lastY = window.pageYOffset;
   var travel = 0;
   var tucked = false;
