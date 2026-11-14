@@ -4,7 +4,7 @@
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  $("#adTitle").textContent = "Walimatul Urus · " + C.groom + " & " + C.bride;
+  $("#orgTitle").textContent = "Walimatul Urus · " + C.groom + " & " + C.bride;
 
   function el(tag, cls, text) {
     var n = document.createElement(tag);
@@ -87,10 +87,10 @@
   });
 
   /* ---------- Tabs ---------- */
-  $$(".ad-tabs button").forEach(function (b) {
+  $$(".org-tabs button").forEach(function (b) {
     b.addEventListener("click", function () {
-      $$(".ad-tabs button").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
-      $$(".ad-panel").forEach(function (p) { p.hidden = p.id !== "tab-" + b.dataset.tab; });
+      $$(".org-tabs button").forEach(function (x) { x.setAttribute("aria-selected", String(x === b)); });
+      $$(".org-panel").forEach(function (p) { p.hidden = p.id !== "tab-" + b.dataset.tab; });
     });
   });
 
@@ -119,16 +119,16 @@
     list.innerHTML = "";
     $("#rsvpEmpty").hidden = rows.length > 0;
     rows.forEach(function (r) {
-      var li = el("li", "ad-rsvp");
-      var head = el("div", "ad-rsvp-head");
+      var li = el("li", "org-rsvp");
+      var head = el("div", "org-rsvp-head");
       head.appendChild(el("b", "", r.name));
-      head.appendChild(el("span", "ad-badge " + (r.attending ? "yes" : "no"),
+      head.appendChild(el("span", "org-badge " + (r.attending ? "yes" : "no"),
         r.attending ? "Attending · " + r.pax : "Not attending"));
       li.appendChild(head);
-      if (r.wishes) li.appendChild(el("p", "ad-wish", "“" + r.wishes + "”"));
-      var foot = el("div", "ad-rsvp-foot");
+      if (r.wishes) li.appendChild(el("p", "org-wish", "“" + r.wishes + "”"));
+      var foot = el("div", "org-rsvp-foot");
       foot.appendChild(el("small", "", fmtDate(r.created_at) + (r.lang ? " · " + r.lang.toUpperCase() : "")));
-      var del = el("button", "ad-del", "Delete");
+      var del = el("button", "org-del", "Delete");
       del.addEventListener("click", async function () {
         if (!confirm("Delete the RSVP from " + r.name + "?")) return;
         var res = await sb.from("rsvps").delete().eq("id", r.id);
@@ -199,13 +199,13 @@
     list.innerHTML = "";
     $("#memEmpty").hidden = memories.length > 0;
     memories.forEach(function (p, i) {
-      var li = el("li", "ad-mem-item");
+      var li = el("li", "org-mem-item");
       var img = el("img");
       img.src = DB.publicUrl(p.thumb_path || p.path);
       img.alt = "";
       li.appendChild(img);
 
-      var body = el("div", "ad-mem-body");
+      var body = el("div", "org-mem-body");
       var cap = el("input");
       cap.type = "text";
       cap.maxLength = 200;
@@ -220,16 +220,16 @@
       });
       body.appendChild(cap);
 
-      var actions = el("div", "ad-mem-actions");
-      var up = el("button", "ad-icon", "↑");
+      var actions = el("div", "org-mem-actions");
+      var up = el("button", "org-icon", "↑");
       up.disabled = i === 0;
       up.setAttribute("aria-label", "Move up");
       up.addEventListener("click", function () { move(i, -1); });
-      var down = el("button", "ad-icon", "↓");
+      var down = el("button", "org-icon", "↓");
       down.disabled = i === memories.length - 1;
       down.setAttribute("aria-label", "Move down");
       down.addEventListener("click", function () { move(i, 1); });
-      var del = el("button", "ad-del", "Delete");
+      var del = el("button", "org-del", "Delete");
       del.addEventListener("click", async function () {
         if (!confirm("Delete this photo from Memories?")) return;
         try {
@@ -322,7 +322,7 @@
       grid.innerHTML = "";
       $("#guestEmpty").hidden = rows.length > 0;
       rows.forEach(function (p) {
-        var fig = el("figure", "ad-guest");
+        var fig = el("figure", "org-guest");
         var a = el("a");
         a.href = DB.publicUrl(p.path);
         a.target = "_blank";
@@ -335,7 +335,7 @@
         fig.appendChild(a);
         var cap = el("figcaption");
         cap.appendChild(el("span", "", (p.uploader || "Anonymous") + " · " + fmtDate(p.created_at)));
-        var del = el("button", "ad-del", "Delete");
+        var del = el("button", "org-del", "Delete");
         del.addEventListener("click", async function () {
           if (!confirm("Delete this guest photo?")) return;
           try { await deletePhoto(p); fig.remove(); } catch (e) { fail(e); }
