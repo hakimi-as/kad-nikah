@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b2a21">
+  <title>Organizer · Kad Nikah</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3b2e'/%3E%3Cpath d='M18 54V28a14 14 0 0 1 28 0v26z' fill='none' stroke='%23c9a45c' stroke-width='3'/%3E%3Cpath d='M32 30l5 6-5 6-5-6z' fill='%23e8d39f'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <header class="ad-header">
+    <div>
+      <p class="eyebrow">Organizer</p>
+      <h1 class="ad-title" id="adTitle">Walimatul Urus</h1>
+    </div>
+    <div class="ad-header-actions">
+      <a class="ad-link" href="./" target="_blank" rel="noopener">View invitation ↗</a>
+      <button class="ad-link" id="signOut" hidden>Sign out</button>
+    </div>
+  </header>
+
+  <main class="ad-main">
+    <!-- Not configured -->
+    <section class="ad-card" id="viewSetup" hidden>
+      <h2>Supabase isn't connected yet</h2>
+      <p>Add <code>supabaseUrl</code> and <code>supabaseKey</code> in <code>js/config.js</code>, then reload.</p>
+    </section>
+
+    <!-- Login -->
+    <section class="ad-card ad-login" id="viewLogin" hidden>
+      <h2>Sign in</h2>
+      <form class="form" id="loginForm">
+        <label class="field"><span>Email</span><input type="text" name="email" inputmode="email" autocomplete="username" required></label>
+        <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
+        <p class="form-error" id="loginError" hidden></p>
+        <button class="btn btn-dark btn-block" type="submit">Sign in</button>
+      </form>
+    </section>
+
+    <!-- Signed in but not an organizer -->
+    <section class="ad-card" id="viewDenied" hidden>
+      <h2>No access</h2>
+      <p>This account isn't on the organizer list. Ask the person who set up Supabase to add you with <code>supabase/add-organizer.sql</code>.</p>
+    </section>
+
+    <!-- Dashboard -->
+    <section id="viewApp" hidden>
+      <nav class="ad-tabs" role="tablist">
+        <button role="tab" data-tab="rsvp" aria-selected="true">RSVP</button>
+        <button role="tab" data-tab="memories" aria-selected="false">Memories</button>
+        <button role="tab" data-tab="guests" aria-selected="false">Guest Photos</button>
+      </nav>
+
+      <!-- RSVP -->
+      <div class="ad-panel" id="tab-rsvp">
+        <div class="ad-stats">
+          <div><b id="stAttendPax">0</b><span>Guests coming</span></div>
+          <div><b id="stAttend">0</b><span>Attending replies</span></div>
+          <div><b id="stDecline">0</b><span>Not attending</span></div>
+        </div>
+        <div class="ad-toolbar">
+          <input type="search" id="rsvpSearch" placeholder="Search name or wishes…">
+          <button class="btn btn-outline" id="rsvpRefresh">Refresh</button>
+          <button class="btn btn-dark" id="rsvpExport">Download Excel</button>
+        </div>
+        <ul class="ad-list" id="rsvpList"></ul>
+        <p class="ad-empty" id="rsvpEmpty" hidden>No RSVPs yet.</p>
+      </div>
+
+      <!-- Memories -->
+      <div class="ad-panel" id="tab-memories" hidden>
+        <p class="ad-help">These photos appear in the <b>Memories</b> section of the invitation, in this order.</p>
+        <label class="file-pick">
+          <input type="file" id="memFiles" accept="image/*" multiple>
+          <span>+ Add photos from this device</span>
+        </label>
+        <p class="upload-status" id="memStatus" aria-live="polite"></p>
+        <ul class="ad-mem" id="memList"></ul>
+        <p class="ad-empty" id="memEmpty" hidden>No photos yet. Until you add some, the invitation shows placeholders.</p>
+      </div>
+
+      <!-- Guest photos -->
+      <div class="ad-panel" id="tab-guests" hidden>
+        <p class="ad-help">Photos uploaded by guests. Delete anything you don't want shown.</p>
+        <div class="ad-toolbar"><button class="btn btn-outline" id="guestRefresh">Refresh</button></div>
+        <div class="ad-guests" id="guestList"></div>
+        <p class="ad-empty" id="guestEmpty" hidden>No guest photos yet.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.113.0/dist/umd/supabase.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/db.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

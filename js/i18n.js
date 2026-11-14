@@ -58,7 +58,29 @@ window.I18N = {
     waName: "Name",
     waAttendance: "Attendance",
     waPeople: "people",
-    waWishes: "Wishes"
+    waWishes: "Wishes",
+
+    sendRsvp: "Send RSVP",
+    saveFailed: "Couldn't send. Please check your connection and try again.",
+    sending: "Sending…",
+    rsvpSaved: "Your RSVP has been received. We can't wait to celebrate with you.",
+    alsoWa: "Also let us know on WhatsApp",
+    rsvpAgain: "Submit another response",
+
+    guestPhotos: "Guest Photos",
+    guestPhotosNote: "Took photos at the wedding? Share them here for everyone to see.",
+    sharePhotos: "Share Your Photos",
+    guestEmpty: "No photos yet — be the first to share!",
+    uploadNote: "Photos are shrunk on your phone before uploading, so it's quick.",
+    yourName: "Your name",
+    optional: "Optional",
+    choosePhotos: "Choose photos",
+    nSelected: "{n} photo(s) selected",
+    upload: "Upload",
+    noFiles: "Please choose at least one photo.",
+    uploading: "Uploading {i} of {n}…",
+    uploadDone: "Thank you! {n} photo(s) shared.",
+    uploadFailed: "{n} photo(s) couldn't be uploaded. Please try again."
   },
 
   ms: {
@@ -119,6 +141,28 @@ window.I18N = {
     waName: "Nama",
     waAttendance: "Kehadiran",
     waPeople: "orang",
-    waWishes: "Ucapan"
+    waWishes: "Ucapan",
+
+    sendRsvp: "Hantar RSVP",
+    saveFailed: "Gagal dihantar. Sila semak sambungan internet dan cuba lagi.",
+    sending: "Menghantar…",
+    rsvpSaved: "Maklum balas anda telah diterima. Kami tidak sabar untuk meraikan bersama anda.",
+    alsoWa: "Maklumkan juga melalui WhatsApp",
+    rsvpAgain: "Hantar maklum balas lain",
+
+    guestPhotos: "Gambar Tetamu",
+    guestPhotosNote: "Ada gambar sewaktu majlis? Kongsikan di sini untuk tatapan semua.",
+    sharePhotos: "Kongsi Gambar Anda",
+    guestEmpty: "Belum ada gambar — jadilah yang pertama berkongsi!",
+    uploadNote: "Gambar dikecilkan di telefon anda sebelum dimuat naik, jadi ia pantas.",
+    yourName: "Nama anda",
+    optional: "Pilihan",
+    choosePhotos: "Pilih gambar",
+    nSelected: "{n} gambar dipilih",
+    upload: "Muat Naik",
+    noFiles: "Sila pilih sekurang-kurangnya satu gambar.",
+    uploading: "Memuat naik {i} daripada {n}…",
+    uploadDone: "Terima kasih! {n} gambar telah dikongsi.",
+    uploadFailed: "{n} gambar gagal dimuat naik. Sila cuba lagi."
   }
 };

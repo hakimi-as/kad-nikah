@@ -156,6 +156,17 @@
       <p class="swipe-hint" data-t="swipe"></p>
     </section>
 
+    <!-- Guest photo wall (needs Supabase) -->
+    <section class="section" id="guestSection" hidden>
+      <h2 class="section-title reveal" data-t="guestPhotos"></h2>
+      <p class="body-light reveal" data-t="guestPhotosNote"></p>
+      <div class="btn-row reveal">
+        <button class="btn btn-gold" data-open="upload" data-t="sharePhotos"></button>
+      </div>
+      <div class="guest-grid" id="guestGrid"></div>
+      <p class="guest-empty" id="guestEmpty" data-t="guestEmpty" hidden></p>
+    </section>
+
     <!-- Doa -->
     <section class="section">
       <div class="doa reveal">
@@ -217,6 +228,29 @@
     </form>
   </template>
 
+  <template id="tpl-rsvp-done">
+    <h2 class="sheet-title" data-t="thanks"></h2>
+    <p class="sheet-sub" data-t="rsvpSaved"></p>
+    <div class="btn-col">
+      <a class="btn btn-dark btn-block" id="rsvpWaBtn" target="_blank" rel="noopener" data-t="alsoWa" hidden></a>
+      <button class="btn btn-outline btn-block" id="rsvpAgain" type="button" data-t="rsvpAgain"></button>
+    </div>
+  </template>
+
+  <template id="tpl-upload">
+    <h2 class="sheet-title" data-t="sharePhotos"></h2>
+    <p class="sheet-sub" data-t="uploadNote"></p>
+    <form class="form" id="uploadForm" novalidate>
+      <label class="field"><span data-t="yourName"></span><input name="uploader" type="text" maxlength="80" autocomplete="name" data-t-ph="optional"></label>
+      <label class="file-pick">
+        <input type="file" name="files" accept="image/*" multiple>
+        <span data-t="choosePhotos"></span>
+      </label>
+      <p class="upload-status" id="uploadStatus" aria-live="polite"></p>
+      <button class="btn btn-dark btn-block" type="submit" data-t="upload"></button>
+    </form>
+  </template>
+
   <template id="tpl-hubungi">
     <h2 class="sheet-title" data-t="contact"></h2>
     <ul class="contacts" id="contactList"></ul>
@@ -244,10 +278,17 @@
     <p class="sheet-note" data-t="calNote"></p>
   </template>
 
+  <div class="lightbox" id="lightbox" hidden>
+    <img alt="">
+    <p class="lightbox-cap"></p>
+  </div>
+
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.113.0/dist/umd/supabase.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/i18n.js"></script>
+  <script src="js/db.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

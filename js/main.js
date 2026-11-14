@@ -24,6 +24,8 @@
     return v == null ? "" : v;
   }
   function t(key) { return I18N[lang][key] || I18N.en[key] || ""; }
+  function fmt(s, vals) { return s.replace(/\{(\w+)\}/g, function (_, k) { return vals[k]; }); }
+  var hasDB = !!(window.DB && DB.client);
 
   var start = new Date(C.start);
   var end = new Date(C.end);
@@ -76,23 +78,32 @@
     });
   }
 
+  var memories = []; // from Supabase; while empty, config placeholders show
   function renderGallery() {
     var gal = $("#gallery");
     var tilts = [-3, 2.5, -1.5, 3, -2.5];
     gal.innerHTML = "";
-    C.gallery.forEach(function (g, i) {
+    var items = memories.length
+      ? memories.map(function (m) {
+          return { src: DB.publicUrl(m.thumb_path || m.path), full: DB.publicUrl(m.path), caption: m.caption || "" };
+        })
+      : C.gallery.map(function (g) { return { src: g.src, full: g.src, caption: tr(g.caption) }; });
+
+    items.forEach(function (g, i) {
       var card = el("figure", "polaroid");
       card.style.setProperty("--r", tilts[i % tilts.length] + "deg");
       var ph = el("div", "ph", g.src ? "" : t("photo") + " " + (i + 1));
       if (g.src) {
         var img = el("img");
         img.src = g.src;
-        img.alt = tr(g.caption);
+        img.alt = g.caption;
         img.loading = "lazy";
         ph.appendChild(img);
+        card.classList.add("zoomable");
+        card.addEventListener("click", function () { openLightbox(g.full, g.caption); });
       }
       card.appendChild(ph);
-      card.appendChild(el("p", "", tr(g.caption)));
+      if (g.caption) card.appendChild(el("p", "", g.caption));
       gal.appendChild(card);
     });
   }
@@ -373,21 +384,90 @@
       $$("input[name=hadir]", root).forEach(function (r) {
         r.addEventListener("change", function () { pax.hidden = form.hadir.value !== "yes"; });
       });
+      var submit = $("button[type=submit]", form);
+      if (hasDB) submit.dataset.t = "sendRsvp";
+      submit.textContent = t(submit.dataset.t);
+
       form.addEventListener("submit", function (e) {
         e.preventDefault();
+        var errorEl = $("#rsvpError", root);
         var nama = form.nama.value.trim();
-        $("#rsvpError", root).hidden = !!nama;
+        errorEl.textContent = t("nameError");
+        errorEl.hidden = !!nama;
         if (!nama) { form.nama.focus(); return; }
+
         var yes = form.hadir.value === "yes";
+        var pax = yes ? Number(form.pax.value) : 0;
+        var ucapan = form.ucapan.value.trim();
         var lines = [
           t("waGreeting") + " " + title,
           "",
           t("waName") + ": " + nama,
-          t("waAttendance") + ": " + (yes ? t("attending") + " (" + form.pax.value + " " + t("waPeople") + ")" : t("notAttending"))
+          t("waAttendance") + ": " + (yes ? t("attending") + " (" + pax + " " + t("waPeople") + ")" : t("notAttending"))
         ];
-        var ucapan = form.ucapan.value.trim();
         if (ucapan) lines.push(t("waWishes") + ": " + ucapan);
-        window.location.href = "https://wa.me/" + C.rsvpWhatsApp + "?text=" + enc(lines.join("\n"));
+        var waUrl = C.rsvpWhatsApp ? "https://wa.me/" + C.rsvpWhatsApp + "?text=" + enc(lines.join("\n")) : "";
+
+        if (!hasDB) { if (waUrl) window.location.href = waUrl; return; }
+
+        submit.disabled = true;
+        submit.textContent = t("sending");
+        DB.client.from("rsvps")
+          .insert({ name: nama, attending: yes, pax: pax, wishes: ucapan || null, lang: lang })
+          .then(function (res) {
+            if (res.error) throw res.error;
+            try { localStorage.setItem("kadnikah-rsvp", "1"); } catch (err) { /* storage blocked */ }
+            showRsvpDone(waUrl);
+          })
+          .catch(function (err) {
+            console.error(err);
+            submit.disabled = false;
+            submit.textContent = t("sendRsvp");
+            // Don't lose the RSVP: fall back to WhatsApp
+            if (waUrl) { window.location.href = waUrl; return; }
+            errorEl.textContent = t("saveFailed");
+            errorEl.hidden = false;
+          });
+      });
+    },
+    upload: function (root) {
+      var form = $("#uploadForm", root);
+      var input = $("input[type=file]", root);
+      var pickLabel = $(".file-pick span", root);
+      var status = $("#uploadStatus", root);
+      var submit = $("button[type=submit]", form);
+
+      input.addEventListener("change", function () {
+        var n = input.files ? input.files.length : 0;
+        pickLabel.textContent = n ? fmt(t("nSelected"), { n: n }) : t("choosePhotos");
+        status.textContent = "";
+      });
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        var files = Array.prototype.slice.call(input.files || [], 0, 20);
+        if (!files.length) { status.textContent = t("noFiles"); return; }
+        submit.disabled = true;
+        input.disabled = true;
+        var uploader = form.uploader.value.trim() || null;
+        var ok = 0, failed = 0;
+        for (var i = 0; i < files.length; i++) {
+          status.textContent = fmt(t("uploading"), { i: i + 1, n: files.length });
+          try {
+            await DB.uploadPhoto(files[i], "guest", { uploader: uploader });
+            ok++;
+          } catch (err) {
+            console.error(err);
+            failed++;
+          }
+        }
+        status.textContent = (ok ? fmt(t("uploadDone"), { n: ok }) : "") +
+          (failed ? " " + fmt(t("uploadFailed"), { n: failed }) : "");
+        submit.disabled = false;
+        input.disabled = false;
+        input.value = "";
+        pickLabel.textContent = t("choosePhotos");
+        if (ok) loadGuestPhotos();
       });
     },
     hubungi: function (root) {
@@ -432,11 +512,69 @@
     if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
 
+  function showRsvpDone(waUrl) {
+    sheetBody.innerHTML = "";
+    sheetBody.appendChild($("#tpl-rsvp-done").content.cloneNode(true));
+    bind(sheetBody);
+    var wa = $("#rsvpWaBtn", sheetBody);
+    if (waUrl) { wa.href = waUrl; wa.hidden = false; }
+    $("#rsvpAgain", sheetBody).addEventListener("click", function () { openSheet("rsvp"); });
+    confetti();
+  }
+
   $$("[data-open]").forEach(function (b) {
     b.addEventListener("click", function () { openSheet(b.dataset.open); });
   });
   $$("[data-close]", sheet).forEach(function (b) { b.addEventListener("click", closeSheet); });
+
+  /* ---------- Lightbox ---------- */
+  var lightbox = $("#lightbox");
+  function openLightbox(src, caption) {
+    $("img", lightbox).src = src;
+    $(".lightbox-cap", lightbox).textContent = caption || "";
+    lightbox.hidden = false;
+    document.body.classList.add("sheet-open");
+  }
+  function closeLightbox() {
+    lightbox.hidden = true;
+    $("img", lightbox).removeAttribute("src");
+    if (sheet.hidden) document.body.classList.remove("sheet-open");
+  }
+  lightbox.addEventListener("click", closeLightbox);
+
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && !sheet.hidden) closeSheet();
+    if (e.key !== "Escape") return;
+    if (!lightbox.hidden) closeLightbox();
+    else if (!sheet.hidden) closeSheet();
   });
+
+  /* ---------- Photos from Supabase ---------- */
+  function renderGuestPhotos(rows) {
+    var grid = $("#guestGrid");
+    grid.innerHTML = "";
+    $("#guestEmpty").hidden = rows.length > 0;
+    rows.forEach(function (p) {
+      var tile = el("button", "guest-tile");
+      tile.type = "button";
+      var img = el("img");
+      img.src = DB.publicUrl(p.thumb_path || p.path);
+      img.alt = p.uploader || "";
+      img.loading = "lazy";
+      tile.appendChild(img);
+      if (p.uploader) tile.appendChild(el("span", "", p.uploader));
+      tile.addEventListener("click", function () { openLightbox(DB.publicUrl(p.path), p.uploader || ""); });
+      grid.appendChild(tile);
+    });
+  }
+  function loadGuestPhotos() {
+    DB.listPhotos("guest", 120).then(renderGuestPhotos).catch(function (e) { console.error(e); });
+  }
+
+  if (hasDB) {
+    $("#guestSection").hidden = false;
+    DB.listPhotos("memory")
+      .then(function (rows) { memories = rows; renderGallery(); })
+      .catch(function (e) { console.error(e); });
+    loadGuestPhotos();
+  }
 })();

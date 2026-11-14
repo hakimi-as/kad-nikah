@@ -6,6 +6,12 @@
    EN | BM switch. Plain strings are the same in both languages.
    ============================================================ */
 window.CONFIG = {
+  // Supabase (RSVP log, photos). Dashboard → Project Settings → API Keys.
+  // Use the PUBLISHABLE key (sb_publishable_...) — never the secret key.
+  // Leave blank to run without Supabase (RSVP falls back to WhatsApp only).
+  supabaseUrl: "",
+  supabaseKey: "",
+
   // Default language: "en" or "ms". Guests can switch with the EN | BM button.
   // A link ending in ?lang=ms always opens in Malay (handy for older relatives).
   defaultLang: "en",
@@ -60,8 +66,8 @@ window.CONFIG = {
     }
   ],
 
-  // Galeri — put photos in /assets and set src, e.g. "assets/photo1.jpg".
-  // Empty src shows a placeholder.
+  // Galeri — organizers manage photos at /admin. These placeholders only show
+  // until the first photo is uploaded there.
   gallery: [
     { src: "", caption: { en: "First Meeting", ms: "Pertemuan" } },
     { src: "", caption: { en: "Engagement", ms: "Bertunang" } },
@@ -69,7 +75,8 @@ window.CONFIG = {
     { src: "", caption: { en: "Forever", ms: "Selamanya" } }
   ],
 
-  // RSVP dihantar melalui WhatsApp ke nombor ini (format 60xxxxxxxxx)
+  // RSVP is saved to Supabase. After saving, guests can optionally also
+  // notify this WhatsApp number (format 60xxxxxxxxx). "" hides that button.
   rsvpWhatsApp: "60175130347",
   rsvpNote: {
     en: "Kindly let us know by 27 February 2027",
