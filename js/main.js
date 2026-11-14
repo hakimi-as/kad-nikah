@@ -360,6 +360,15 @@
   var timer = setInterval(tick, 1000);
   tick();
 
+  /* ---------- Tuck top buttons away while scrolling down ---------- */
+  var lastY = window.pageYOffset;
+  window.addEventListener("scroll", function () {
+    var y = window.pageYOffset;
+    if (Math.abs(y - lastY) < 8) return;
+    document.body.classList.toggle("scrolling-down", y > lastY && y > 120);
+    lastY = y;
+  }, { passive: true });
+
   /* ---------- Scroll reveal ---------- */
   if ("IntersectionObserver" in window) {
     var io = new IntersectionObserver(function (entries) {
