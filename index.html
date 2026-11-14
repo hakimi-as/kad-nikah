@@ -295,9 +295,17 @@
     </div>
   </div>
 
-  <div class="lightbox" id="lightbox" hidden>
-    <img alt="">
-    <p class="lightbox-cap"></p>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" hidden>
+    <button class="lb-close" type="button" data-t-aria="close">×</button>
+    <div class="lb-stage">
+      <button class="lb-nav lb-prev" type="button" aria-label="‹">‹</button>
+      <figure class="lb-print">
+        <img alt="">
+        <figcaption class="lb-cap"></figcaption>
+      </figure>
+      <button class="lb-nav lb-next" type="button" aria-label="›">›</button>
+    </div>
+    <p class="lb-count"></p>
   </div>
 
   <div class="confetti" id="confetti" aria-hidden="true"></div>

@@ -89,6 +89,7 @@
         })
       : C.gallery.map(function (g) { return { src: g.src, full: g.src, caption: tr(g.caption) }; });
 
+    var lbList = [];
     items.forEach(function (g, i) {
       var card = el("figure", "polaroid");
       card.style.setProperty("--r", tilts[i % tilts.length] + "deg");
@@ -99,8 +100,10 @@
         img.alt = g.caption;
         img.loading = "lazy";
         ph.appendChild(img);
+        var idx = lbList.length;
+        lbList.push({ thumb: g.src, full: g.full, caption: g.caption });
         card.classList.add("zoomable");
-        card.addEventListener("click", function () { openLightbox(g.full, g.caption); });
+        card.addEventListener("click", function () { openLightbox(lbList, idx); });
       }
       card.appendChild(ph);
       if (g.caption) card.appendChild(el("p", "", g.caption));
@@ -572,22 +575,69 @@
   });
   $$("[data-close]", sheet).forEach(function (b) { b.addEventListener("click", closeSheet); });
 
-  /* ---------- Lightbox ---------- */
+  /* ---------- Lightbox: items are { thumb, full, caption } ---------- */
   var lightbox = $("#lightbox");
-  function openLightbox(src, caption) {
-    $("img", lightbox).src = src;
-    $(".lightbox-cap", lightbox).textContent = caption || "";
+  var lbImg = $(".lb-print img", lightbox);
+  var lbItems = [];
+  var lbIndex = 0;
+
+  function showLightboxItem() {
+    var it = lbItems[lbIndex];
+    // Thumbnail first (already cached, instant), then swap in the full-size photo
+    lbImg.src = it.thumb || it.full;
+    if (it.thumb && it.thumb !== it.full) {
+      var pre = new Image();
+      pre.onload = function () { if (lbItems[lbIndex] === it) lbImg.src = it.full; };
+      pre.src = it.full;
+    }
+    $(".lb-cap", lightbox).textContent = it.caption || "";
+    var many = lbItems.length > 1;
+    $(".lb-count", lightbox).textContent = many ? (lbIndex + 1) + " / " + lbItems.length : "";
+    $(".lb-prev", lightbox).hidden = !many;
+    $(".lb-next", lightbox).hidden = !many;
+  }
+  function openLightbox(items, index) {
+    lbItems = items;
+    lbIndex = index || 0;
+    showLightboxItem();
     lightbox.hidden = false;
-    document.body.classList.add("sheet-open");
+    syncScrollLock();
+  }
+  function stepLightbox(dir) {
+    if (lbItems.length < 2) return;
+    lbIndex = (lbIndex + dir + lbItems.length) % lbItems.length;
+    showLightboxItem();
   }
   function closeLightbox() {
     lightbox.hidden = true;
-    $("img", lightbox).removeAttribute("src");
+    lbImg.removeAttribute("src");
     syncScrollLock();
   }
-  lightbox.addEventListener("click", closeLightbox);
+
+  $(".lb-close", lightbox).addEventListener("click", closeLightbox);
+  $(".lb-prev", lightbox).addEventListener("click", function () { stepLightbox(-1); });
+  $(".lb-next", lightbox).addEventListener("click", function () { stepLightbox(1); });
+  // Tap outside the photo closes
+  lightbox.addEventListener("click", function (e) {
+    if (e.target === lightbox || e.target.classList.contains("lb-stage")) closeLightbox();
+  });
+  // Swipe between photos
+  var touchX = null, touchY = null;
+  lightbox.addEventListener("touchstart", function (e) {
+    touchX = e.touches[0].clientX;
+    touchY = e.touches[0].clientY;
+  }, { passive: true });
+  lightbox.addEventListener("touchend", function (e) {
+    if (touchX === null) return;
+    var dx = e.changedTouches[0].clientX - touchX;
+    var dy = e.changedTouches[0].clientY - touchY;
+    touchX = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) stepLightbox(dx < 0 ? 1 : -1);
+  });
 
   document.addEventListener("keydown", function (e) {
+    if (!lightbox.hidden && e.key === "ArrowLeft") return stepLightbox(-1);
+    if (!lightbox.hidden && e.key === "ArrowRight") return stepLightbox(1);
     if (e.key !== "Escape") return;
     if (!lightbox.hidden) closeLightbox();
     else if (sheet.classList.contains("open")) closeSheet();
@@ -595,7 +645,14 @@
   });
 
   /* ---------- Photos from Supabase ---------- */
-  function guestTile(p) {
+  function lightboxItem(p) {
+    return {
+      thumb: DB.publicUrl(p.thumb_path || p.path),
+      full: DB.publicUrl(p.path),
+      caption: p.uploader ? fmt(t("sharedBy"), { name: p.uploader }) : ""
+    };
+  }
+  function guestTile(p, onOpen) {
     var tile = el("button", "guest-tile");
     tile.type = "button";
     var img = el("img");
@@ -604,7 +661,7 @@
     img.loading = "lazy";
     tile.appendChild(img);
     if (p.uploader) tile.appendChild(el("span", "", p.uploader));
-    tile.addEventListener("click", function () { openLightbox(DB.publicUrl(p.path), p.uploader || ""); });
+    tile.addEventListener("click", onOpen);
     return tile;
   }
 
@@ -668,14 +725,20 @@
   var pvMore = $("#pvMore");
   var pvCount = 0;
   var pvLoading = false;
+  var pvItems = []; // shared with the lightbox, so swiping reaches newly loaded pages too
 
   function loadPhotoPage(reset) {
     if (pvLoading) return;
-    if (reset) { pvGrid.innerHTML = ""; pvCount = 0; }
+    if (reset) { pvGrid.innerHTML = ""; pvCount = 0; pvItems = []; }
     pvLoading = true;
     pvMore.disabled = true;
     DB.listPhotos("guest", PAGE, pvCount).then(function (rows) {
-      rows.forEach(function (p) { pvGrid.appendChild(guestTile(p)); });
+      var items = pvItems;
+      rows.forEach(function (p) {
+        var idx = items.length;
+        items.push(lightboxItem(p));
+        pvGrid.appendChild(guestTile(p, function () { openLightbox(items, idx); }));
+      });
       pvCount += rows.length;
       pvMore.hidden = rows.length < PAGE;
       $("#pvEmpty").hidden = pvCount > 0;
