@@ -167,6 +167,28 @@
     };
   }
 
+  /* iOS 26: after the on-screen keyboard closes, WebKit can keep a shrunken
+     viewport, so fixed elements sit too high and the page scrolls past its end.
+     Nudging the scroll position by 1px makes it recalculate. Shared by both pages. */
+  (function () {
+    function isField(n) { return n && /^(INPUT|TEXTAREA|SELECT)$/.test(n.tagName); }
+    var timer = null;
+    function resync() {
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        if (isField(document.activeElement)) return; // keyboard still up
+        var x = window.pageXOffset, y = window.pageYOffset;
+        window.scrollTo(x, y + 1);
+        requestAnimationFrame(function () { window.scrollTo(x, y); });
+      }, 120);
+    }
+    document.addEventListener("focusout", function (e) { if (isField(e.target)) resync(); });
+    // Viewport resizes also happen on every toolbar collapse while scrolling; only
+    // act on the bug's signature (visible area stuck offset from the top)
+    var vv = window.visualViewport;
+    if (vv) vv.addEventListener("resize", function () { if (vv.offsetTop > 0) resync(); });
+  })();
+
   window.DB = {
     client: client,
     publicUrl: publicUrl,
