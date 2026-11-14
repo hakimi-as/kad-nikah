@@ -712,15 +712,19 @@ body.photos-mode .music-btn { display: none; }
   border: 1px solid rgba(201, 164, 92, .35);
   box-shadow: 0 12px 34px rgba(0, 0, 0, .4);
   transform: translate(-50%, 0);
-  transition: transform .35s var(--ease), opacity .35s;
+  transition: transform .35s var(--ease), opacity .35s, visibility 0s;
   will-change: transform, opacity;
   animation: navIn .6s .6s var(--ease) backwards;
 }
-/* Out of the way while reading; back on scroll up or at the end */
+/* Out of the way while reading. It fades and sinks only slightly, staying
+   inside the screen: iOS counts fixed elements pushed below the screen as
+   scrollable space, which made the page scroll on into empty space. */
 body.scrolling-down .nav {
-  transform: translate(-50%, 160%);
+  transform: translate(-50%, 24px);
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
+  transition: transform .35s var(--ease), opacity .35s, visibility 0s .35s;
 }
 .nav button {
   display: flex;
@@ -743,7 +747,7 @@ body.scrolling-down .nav {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-@keyframes navIn { from { transform: translate(-50%, 200%); opacity: 0; } }
+@keyframes navIn { from { transform: translate(-50%, 24px); opacity: 0; } }
 
 /* Language switch only near the top; music button tucks away while scrolling down */
 .lang-toggle, .music-btn { transition: transform .35s var(--ease), opacity .35s; }
@@ -808,17 +812,15 @@ body.scrolling-down .music-btn {
   opacity: 0;
   transition: opacity .3s;
 }
-/* Extends 30vh below the screen (with matching padding) so that if iOS
-   misplaces the bottom edge, the panel still reaches the real bottom */
 .sheet-panel {
   position: absolute;
   left: 50%;
-  bottom: -30vh;
+  bottom: 0;
   width: 100%;
   max-width: 480px;
-  max-height: calc(88vh + 30vh);
+  max-height: 88vh;
   overflow-y: auto;
-  padding: 34px 24px calc(28px + env(safe-area-inset-bottom) + 30vh);
+  padding: 34px 24px calc(28px + env(safe-area-inset-bottom));
   border-radius: 26px 26px 0 0;
   background: var(--ivory);
   color: var(--ink);
@@ -839,6 +841,11 @@ body.scrolling-down .music-btn {
 }
 .sheet.open .sheet-backdrop { opacity: 1; }
 .sheet.open .sheet-panel { transform: translate(-50%, 0); }
+/* On phones, paint cream below the panel in case iOS misplaces the bottom edge.
+   A box-shadow, not an element: shadows never add scrollable space on iOS. */
+@media (max-width: 520px) {
+  .sheet-panel { box-shadow: 0 40vh 0 40vh var(--ivory); }
+}
 .sheet-close {
   position: absolute;
   top: 14px;
