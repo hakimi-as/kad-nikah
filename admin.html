@@ -24,6 +24,10 @@
   </header>
 
   <main class="ad-main">
+    <section class="ad-card" id="viewLoading">
+      <p>Loading…</p>
+    </section>
+
     <!-- Not configured -->
     <section class="ad-card" id="viewSetup" hidden>
       <h2>Supabase isn't connected yet</h2>
@@ -94,6 +98,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.113.0/dist/umd/supabase.min.js"></script>
+  <script>window.KADNIKAH_ADMIN = true;</script>
   <script src="js/config.js"></script>
   <script src="js/db.js"></script>
   <script src="js/admin.js"></script>

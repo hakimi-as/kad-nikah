@@ -13,7 +13,7 @@
     return n;
   }
   function show(id) {
-    ["viewSetup", "viewLogin", "viewDenied", "viewApp"].forEach(function (v) { $("#" + v).hidden = v !== id; });
+    ["viewLoading", "viewSetup", "viewLogin", "viewDenied", "viewApp"].forEach(function (v) { $("#" + v).hidden = v !== id; });
     $("#signOut").hidden = id === "viewLogin" || id === "viewSetup";
   }
   function fmtDate(iso) {
@@ -24,32 +24,61 @@
     alert("Something went wrong: " + (err && err.message ? err.message : err));
   }
 
-  if (!sb) { show("viewSetup"); return; }
+  if (!sb) {
+    show(window.supabase ? "viewSetup" : "viewLogin");
+    if (!window.supabase) loginError("Couldn't load the Supabase library. Check your connection and reload.");
+    return;
+  }
 
   /* ---------- Auth ---------- */
+  function withTimeout(promise, ms) {
+    return Promise.race([promise, new Promise(function (_, reject) {
+      setTimeout(function () { reject(new Error("Supabase took too long to respond")); }, ms);
+    })]);
+  }
+  function loginError(msg) {
+    var err = $("#loginError");
+    err.textContent = msg;
+    err.hidden = !msg;
+  }
+
   async function route() {
-    var s = await sb.auth.getSession();
-    if (!s.data.session) { show("viewLogin"); return; }
-    var org = await sb.from("organizers").select("user_id").eq("user_id", s.data.session.user.id).maybeSingle();
-    if (org.error || !org.data) { show("viewDenied"); return; }
-    show("viewApp");
-    loadRsvps();
-    loadMemories();
-    loadGuests();
+    try {
+      var s = await withTimeout(sb.auth.getSession(), 8000);
+      if (s.error) throw s.error;
+      if (!s.data.session) { show("viewLogin"); return; }
+      var org = await withTimeout(
+        sb.from("organizers").select("user_id").eq("user_id", s.data.session.user.id).maybeSingle(), 8000);
+      if (org.error) throw org.error;
+      if (!org.data) { show("viewDenied"); return; }
+      show("viewApp");
+      loadRsvps();
+      loadMemories();
+      loadGuests();
+    } catch (e) {
+      console.error(e);
+      show("viewLogin");
+      loginError("Couldn't check your sign-in: " + (e.message || e) + ". Try signing in again.");
+    }
   }
 
   $("#loginForm").addEventListener("submit", async function (e) {
     e.preventDefault();
     var f = e.target;
-    var err = $("#loginError");
     var btn = $("button[type=submit]", f);
-    err.hidden = true;
+    loginError("");
     btn.disabled = true;
-    var res = await sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value });
-    btn.disabled = false;
-    if (res.error) { err.textContent = res.error.message; err.hidden = false; return; }
-    f.password.value = "";
-    route();
+    try {
+      var res = await withTimeout(
+        sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }), 15000);
+      if (res.error) throw res.error;
+      f.password.value = "";
+      route();
+    } catch (err) {
+      loginError(err.message || String(err));
+    } finally {
+      btn.disabled = false;
+    }
   });
 
   $("#signOut").addEventListener("click", async function () {

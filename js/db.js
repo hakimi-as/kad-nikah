@@ -3,7 +3,12 @@
   var C = window.CONFIG;
   var client = null;
   if (C.supabaseUrl && C.supabaseKey && window.supabase) {
-    client = window.supabase.createClient(C.supabaseUrl, C.supabaseKey);
+    var auth = window.KADNIKAH_ADMIN
+      // Admin keeps a login session, but without navigator.locks (can hang in Safari)
+      ? { persistSession: true, autoRefreshToken: true, lock: function (name, timeout, fn) { return fn(); } }
+      // Guests never sign in
+      : { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false };
+    client = window.supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: auth });
   }
 
   var BUCKET = "photos";
