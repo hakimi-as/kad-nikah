@@ -33,6 +33,19 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 body.locked, body.sheet-open { overflow: hidden; }
+
+/* Invitation page: the document never scrolls; #scroller does (see index.html) */
+html.invite, html.invite body { height: 100%; overflow: hidden; }
+html.invite body { min-height: 0; }
+.scroller {
+  position: relative;
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: none;
+}
+body.locked .scroller, body.sheet-open .scroller { overflow-y: hidden; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 
 /* ---------- Shared type ---------- */
@@ -205,7 +218,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   position: relative;
   max-width: 480px;
   margin: 0 auto;
-  min-height: 100vh;
+  min-height: 100%;
   background: var(--emerald-800) var(--pattern);
   color: var(--ivory);
   box-shadow: 0 0 80px rgba(0, 0, 0, .45);
@@ -564,7 +577,7 @@ p.amp-sm + .couple-full { margin-top: 0; }
 /* Guest photo page: replaces the invitation as the normal scrolling page
    (a fixed full-screen overlay gets misplaced under iOS's toolbar) */
 .photos-view {
-  min-height: 100vh;
+  min-height: 100%;
   background: var(--emerald-900) var(--pattern);
   color: var(--ivory);
 }

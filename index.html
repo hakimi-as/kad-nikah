@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="invite">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -73,6 +73,11 @@
     <button class="btn btn-gold" id="openBtn" data-t="openInvite" hidden></button>
     <button class="link-btn" id="skipBtn" data-t="skip"></button>
   </div>
+
+  <!-- The page scrolls inside this box, not the document: iOS miscalculates the
+       viewport while the document scrolls (blank space past the end, misplaced
+       fixed elements). The box is exactly screen-height, so scrolling stops at the end. -->
+  <div class="scroller" id="scroller">
 
   <!-- ============ MAIN INVITATION ============ -->
   <div class="app">
@@ -185,6 +190,22 @@
     </footer>
   </div>
 
+  <!-- Guest photo page: swaps in for the invitation inside the same scroll box -->
+  <div class="photos-view" id="photosView" hidden>
+    <header class="pv-head">
+      <button class="pv-back" id="pvClose" data-t-aria="close">←</button>
+      <h2 class="pv-title" data-t="guestPhotos"></h2>
+      <button class="btn btn-gold pv-share" data-open="upload" data-t="share"></button>
+    </header>
+    <div class="pv-body">
+      <p class="guest-empty" id="pvEmpty" data-t="guestEmpty" hidden></p>
+      <div class="guest-grid" id="pvGrid"></div>
+      <div class="btn-row"><button class="btn btn-outline-light" id="pvMore" data-t="loadMore" hidden></button></div>
+    </div>
+  </div>
+
+  </div><!-- /scroller -->
+
   <!-- Bottom navigation -->
   <nav class="nav" id="nav" hidden>
     <button data-open="rsvp"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>RSVP</span></button>
@@ -280,20 +301,6 @@
     </div>
     <p class="sheet-note" data-t="calNote"></p>
   </template>
-
-  <!-- Full-screen guest photo page -->
-  <div class="photos-view" id="photosView" role="dialog" aria-modal="true" hidden>
-    <header class="pv-head">
-      <button class="pv-back" id="pvClose" data-t-aria="close">←</button>
-      <h2 class="pv-title" data-t="guestPhotos"></h2>
-      <button class="btn btn-gold pv-share" data-open="upload" data-t="share"></button>
-    </header>
-    <div class="pv-body">
-      <p class="guest-empty" id="pvEmpty" data-t="guestEmpty" hidden></p>
-      <div class="guest-grid" id="pvGrid"></div>
-      <div class="btn-row"><button class="btn btn-outline-light" id="pvMore" data-t="loadMore" hidden></button></div>
-    </div>
-  </div>
 
   <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" hidden>
     <button class="lb-close" type="button" data-t-aria="close">×</button>

@@ -26,6 +26,7 @@
   function t(key) { return I18N[lang][key] || I18N.en[key] || ""; }
   function fmt(s, vals) { return s.replace(/\{(\w+)\}/g, function (_, k) { return vals[k]; }); }
   var hasDB = !!(window.DB && DB.client);
+  var scroller = document.getElementById("scroller"); // the page scrolls here, not the document
 
   var start = new Date(C.start);
   var end = new Date(C.end);
@@ -337,7 +338,7 @@
 
   $("#openBtn").addEventListener("click", function () {
     var gate = $("#gate");
-    window.scrollTo(0, 0);
+    scroller.scrollTop = 0;
     gate.classList.add("gone");
     document.body.classList.remove("locked");
     $("#nav").hidden = false;
@@ -364,13 +365,23 @@
   var timer = setInterval(tick, 1000);
   tick();
 
+  // After typing, iOS can leave the document shifted where the keyboard was. The
+  // document should never be scrolled here (only #scroller is), so reset it to 0.
+  document.addEventListener("focusout", function () {
+    setTimeout(function () {
+      var a = document.activeElement;
+      if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; // moved to another field
+      if (window.pageYOffset !== 0 || window.pageXOffset !== 0) window.scrollTo(0, 0);
+    }, 100);
+  });
+
   /* ---------- Floating controls ---------- */
   // Hide bar + music button while scrolling down; language switch only near the top.
   // This also sidesteps the iOS bug where bottom:0 bars float when the browser
   // toolbar collapses: the toolbar only collapses while scrolling down, when the bar is hidden.
   // Hides after ~10px down (before the toolbar has collapsed); shows after ~30px up,
   // and overscroll bounce is ignored, so momentum can't make it flicker.
-  var lastY = window.pageYOffset;
+  var lastY = scroller.scrollTop;
   var travel = 0;
   var tucked = false;
   function setTucked(v) {
@@ -378,9 +389,9 @@
     tucked = v;
     document.body.classList.toggle("scrolling-down", v);
   }
-  window.addEventListener("scroll", function () {
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    var y = Math.min(Math.max(window.pageYOffset, 0), max); // ignore iOS overscroll bounce
+  scroller.addEventListener("scroll", function () {
+    var max = scroller.scrollHeight - scroller.clientHeight;
+    var y = Math.min(Math.max(scroller.scrollTop, 0), max); // ignore overscroll bounce
     var dy = y - lastY;
     lastY = y;
     document.body.classList.toggle("past-top", y > 80);
@@ -750,10 +761,10 @@
   var savedY = 0;
   function openPhotos(fromHistory) {
     if (!photosView.hidden) return;
-    savedY = window.pageYOffset;
+    savedY = scroller.scrollTop;
     document.body.classList.add("photos-mode");
     photosView.hidden = false;
-    window.scrollTo(0, 0);
+    scroller.scrollTop = 0;
     loadPhotoPage(true);
     if (!fromHistory) history.pushState({ kadnikahPhotos: true }, "", "#photos");
   }
@@ -763,7 +774,7 @@
     if (!fromHistory && history.state && history.state.kadnikahPhotos) { history.back(); return; }
     photosView.hidden = true;
     document.body.classList.remove("photos-mode");
-    window.scrollTo(0, savedY);
+    scroller.scrollTop = savedY;
   }
   window.addEventListener("popstate", function () {
     if (history.state && history.state.kadnikahPhotos) openPhotos(true);
