@@ -40,6 +40,10 @@ window.I18N = {
     location: "Location",
     calendar: "Calendar",
     music: "Music",
+    nowPlaying: "Now playing",
+    pauseMusic: "Pause music",
+    playMusic: "Play music",
+    nextSong: "Next song",
     close: "Close",
 
     name: "Name",
@@ -132,6 +136,10 @@ window.I18N = {
     location: "Lokasi",
     calendar: "Kalendar",
     music: "Muzik",
+    nowPlaying: "Sedang dimainkan",
+    pauseMusic: "Jeda muzik",
+    playMusic: "Main muzik",
+    nextSong: "Lagu seterusnya",
     close: "Tutup",
 
     name: "Nama",

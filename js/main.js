@@ -340,12 +340,20 @@
 
   /* ---------- Open invitation ---------- */
   var audio = $("#bgm");
-  var musicBtn = $("#musicBtn");
+  var player = $("#musicPlayer");
+  var mpName = $("#mpName");
 
   // Songs from /admin (C.playlist: [{url, name}]); older single-song setting as fallback
-  var tracks = (C.playlist || []).map(function (t) { return typeof t === "string" ? t : t.url; }).filter(Boolean);
-  if (!tracks.length && C.music) tracks = [C.music];
+  function songName(url) {
+    var file = decodeURIComponent((url.split("/").pop() || "").split("?")[0]);
+    return file.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+  }
+  var tracks = (C.playlist || []).map(function (s) {
+    return typeof s === "string" ? { url: s, name: "" } : s;
+  }).filter(function (s) { return s && s.url; });
+  if (!tracks.length && C.music) tracks = [{ url: C.music, name: "" }];
   audio.loop = tracks.length === 1;
+  $("#mpNext").hidden = tracks.length < 2;
 
   // Shuffle bag: every song plays once before any repeats, never the same twice in a row
   var bag = [], current = null, failures = 0;
@@ -360,28 +368,55 @@
     current = bag.pop();
     return current;
   }
-  function startTrack() {
-    audio.src = nextTrack();
-    var p = audio.play();
-    if (p && p.then) {
-      p.then(function () { failures = 0; musicBtn.hidden = false; musicBtn.classList.add("playing"); })
-        .catch(function (e) {
-          // Autoplay blocked: give up quietly. Broken file: try the next song (once round the list)
-          if (e && e.name === "NotAllowedError") return;
-          if (++failures < tracks.length) startTrack();
-        });
+
+  function showSongName() {
+    mpName.textContent = current.name || songName(current.url);
+    mpName.classList.remove("marquee");
+    if (player.hidden) return; // no width yet; measured again when the pill appears
+    // Reading the widths forces layout, so this is accurate straight away
+    var overflow = mpName.scrollWidth - mpName.parentNode.clientWidth;
+    if (overflow > 2) {
+      mpName.style.setProperty("--shift", -overflow + "px");
+      mpName.classList.add("marquee");
     }
+  }
+  function startTrack() {
+    audio.src = nextTrack().url;
+    showSongName();
+    var p = audio.play();
+    // Rejections are expected (autoplay blocked, or the song changed before it started);
+    // genuinely broken files are handled by the "error" listener below
+    if (p && p.catch) p.catch(function () {});
   }
   function playMusic() {
     if (!tracks.length) return;
     if (!audio.src) startTrack();
     else audio.play();
   }
+
+  // Keep the pill in sync with the real playback state (also covers lock-screen controls)
+  function syncPlaying() {
+    var playing = !audio.paused;
+    if (playing) {
+      failures = 0;
+      // First appearance: measure the name now that the pill has a width
+      if (player.hidden) { player.hidden = false; showSongName(); }
+    }
+    player.classList.toggle("playing", playing);
+    $("#mpToggle").setAttribute("aria-label", t(playing ? "pauseMusic" : "playMusic"));
+  }
+  audio.addEventListener("play", syncPlaying);
+  audio.addEventListener("pause", syncPlaying);
   audio.addEventListener("ended", function () { if (tracks.length > 1) startTrack(); });
-  musicBtn.addEventListener("click", function () {
-    if (audio.paused) { audio.play(); musicBtn.classList.add("playing"); }
-    else { audio.pause(); musicBtn.classList.remove("playing"); }
+  // A song that can't load: move on to the next (at most once round the list)
+  audio.addEventListener("error", function () {
+    if (tracks.length > 1 && ++failures < tracks.length) startTrack();
   });
+
+  $("#mpToggle").addEventListener("click", function () {
+    if (audio.paused) audio.play(); else audio.pause();
+  });
+  $("#mpNext").addEventListener("click", function () { failures = 0; startTrack(); });
 
   $("#openBtn").addEventListener("click", function () {
     var gate = $("#gate");
