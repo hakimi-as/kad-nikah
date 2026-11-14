@@ -1255,41 +1255,6 @@ body.scrolling-down .music-player {
 .fl-env-r { width: 42%; max-width: 210px; right: -13%; top: -3%; transform: scaleX(-1) rotate(-8deg); }
 .envelope-screen .fl { animation: bloomIn 1.4s var(--ease) both, sway 7s ease-in-out 1.4s infinite alternate; }
 
-/* ---------- Couple's photos inside the cover arch (Ken Burns) ---------- */
-.arch-outline > :not(.fl):not(.arch-photos) { position: relative; z-index: 1; }
-.arch-outline::before { z-index: 2; }
-.arch-photos {
-  position: absolute;
-  inset: 8px;
-  z-index: 0;
-  overflow: hidden;
-  border-radius: calc(var(--aw) / 2 - 8px) calc(var(--aw) / 2 - 8px) 10px 10px;
-  opacity: 0;
-  transition: opacity 1.5s ease;
-}
-.arch-photos.on { opacity: 1; }
-.arch-photos img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 1.8s ease;
-}
-.arch-photos img.active { opacity: 1; animation: kenburns 9s ease-out both; }
-.arch-photos img.leaving { animation: kenburns 9s ease-out both; }
-.arch-photos::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(11, 42, 33, .6), rgba(11, 42, 33, .38) 40%, rgba(11, 42, 33, .88));
-}
-@keyframes kenburns {
-  from { transform: scale(1.18) translate(var(--kx, 2%), var(--ky, 2%)); }
-  to { transform: scale(1.02) translate(0, 0); }
-}
-
 /* ---------- Gold shimmer sweeping across text ---------- */
 .shimmer {
   padding: 0 .15em;

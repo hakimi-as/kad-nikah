@@ -989,33 +989,6 @@
     parallax();
   }
 
-  /* ---------- Couple's photos fading inside the cover arch ---------- */
-  function startArchSlideshow(rows) {
-    var box = $("#archPhotos");
-    if (!rows.length || box.childNodes.length) return;
-    rows.slice(0, 6).forEach(function (m, i) {
-      var img = el("img");
-      img.src = DB.publicUrl(m.path);
-      img.alt = "";
-      img.decoding = "async";
-      img.style.setProperty("--kx", i % 2 ? "-2%" : "2%");
-      img.style.setProperty("--ky", i % 3 ? "2%" : "-2%");
-      box.appendChild(img);
-    });
-    var imgs = box.children, idx = 0;
-    imgs[0].classList.add("active");
-    box.classList.add("on");
-    if (imgs.length < 2) return;
-    setInterval(function () {
-      var prev = imgs[idx];
-      prev.classList.remove("active");
-      prev.classList.add("leaving"); // keeps its zoom running while it fades out
-      setTimeout(function () { prev.classList.remove("leaving"); }, 2000);
-      idx = (idx + 1) % imgs.length;
-      imgs[idx].classList.add("active");
-    }, 6500);
-  }
-
   /* ---------- Wishes wall ---------- */
   var wishes = [], wishIdx = 0, wishTimer = null;
   function showWish(i) {
@@ -1066,7 +1039,7 @@
     $("#guestSection").hidden = false;
     $("#navPhotos").hidden = false;
     DB.listPhotos("memory")
-      .then(function (rows) { memories = rows; renderGallery(); startArchSlideshow(rows); })
+      .then(function (rows) { memories = rows; renderGallery(); })
       .catch(function (e) { console.error(e); });
     loadGuestPhotos();
     loadWishes();
