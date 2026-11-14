@@ -57,6 +57,7 @@
         <button role="tab" data-tab="rsvp" aria-selected="true">RSVP</button>
         <button role="tab" data-tab="memories" aria-selected="false">Memories</button>
         <button role="tab" data-tab="guests" aria-selected="false">Guest Photos</button>
+        <button role="tab" data-tab="details" aria-selected="false">Details</button>
       </nav>
 
       <!-- RSVP -->
@@ -96,6 +97,17 @@
         <div class="org-guests" id="guestList"></div>
         <p class="org-empty" id="guestEmpty" hidden>No guest photos yet.</p>
       </div>
+
+      <!-- Invitation details (built by admin-details.js) -->
+      <div class="org-panel" id="tab-details" hidden>
+        <p class="org-help">Everything shown on the invitation. Changes go live for guests as soon as you save.</p>
+        <p class="form-error" id="detailsSetup" hidden>Run <code>supabase/settings.sql</code> in the Supabase SQL Editor first, then reload this page.</p>
+        <form class="form org-details" id="detailsForm" novalidate></form>
+        <div class="org-savebar">
+          <span class="org-savestate" id="saveState"></span>
+          <button class="btn btn-dark" id="saveDetails" type="button">Save changes</button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -104,6 +116,7 @@
   <script defer src="js/vendor/supabase-2.113.0.min.js"></script>
   <script defer src="js/config.js"></script>
   <script defer src="js/db.js"></script>
+  <script defer src="js/admin-details.js"></script>
   <script defer src="js/admin.js"></script>
 </body>
 </html>

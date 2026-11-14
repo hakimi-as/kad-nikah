@@ -55,6 +55,7 @@
       loadRsvps();
       loadMemories();
       loadGuests();
+      if (window.AdminDetails) AdminDetails.init(sb);
     } catch (e) {
       console.error(e);
       show("viewLogin");

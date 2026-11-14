@@ -37,8 +37,9 @@
   function toUTC(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
 
   var LINKS = {
-    maps: "https://www.google.com/maps/search/?api=1&query=" + enc(place),
-    waze: "https://waze.com/ul?q=" + enc(place) + "&navigate=yes",
+    // Organizers can paste exact Google Maps / Waze links in /admin; otherwise search by place
+    maps: C.mapsUrl || "https://www.google.com/maps/search/?api=1&query=" + enc(place),
+    waze: C.wazeUrl || "https://waze.com/ul?q=" + enc(place) + "&navigate=yes",
     mapEmbed: "https://www.google.com/maps?q=" + enc(place) + "&output=embed",
     gcal: "https://calendar.google.com/calendar/render?action=TEMPLATE" +
       "&text=" + enc(title) +
@@ -292,6 +293,7 @@
     paintFoil();
   }
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupFoil);
+  else if (document.readyState === "complete") setupFoil(); // started late by boot.js
   else window.addEventListener("load", setupFoil);
   window.addEventListener("resize", function () {
     var w = card.getBoundingClientRect().width;

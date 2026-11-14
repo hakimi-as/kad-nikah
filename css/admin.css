@@ -148,6 +148,71 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .85em; backgro
 }
 .org-icon:disabled { opacity: .3; }
 
+/* Details form */
+.org-details { gap: 14px; margin-top: 4px; }
+.org-group {
+  display: grid;
+  gap: 14px;
+  padding: 18px 14px 16px;
+  border: 1px solid #e3d7b8;
+  border-radius: 14px;
+  background: var(--paper);
+}
+.org-group legend {
+  padding: 0 8px;
+  font-family: var(--script);
+  font-size: 1.7rem;
+  color: var(--emerald-800);
+}
+.org-hint { margin-top: -6px; font-size: 1rem; color: var(--ink-soft); }
+.org-bi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.org-tri { grid-template-columns: 1fr 1fr 1fr; }
+.org-bi-cell { display: grid; gap: 4px; min-width: 0; }
+.org-bi-cell small {
+  font-family: var(--sans);
+  font-size: .56rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--gold-700);
+}
+.org-details input:not([type="file"]), .org-details select, .org-details textarea {
+  width: 100%;
+  min-width: 0;
+  padding: .65rem .75rem;
+  font: 1.05rem var(--serif);
+  color: var(--ink);
+  background: #fff;
+  border: 1px solid #d9cba6;
+  border-radius: 10px;
+  outline: none;
+}
+.org-details input:focus, .org-details select:focus, .org-details textarea:focus { border-color: var(--emerald-700); }
+.org-rows { display: grid; gap: 10px; }
+.org-row { display: grid; gap: 8px; padding: 10px; border: 1px solid #e3d7b8; border-radius: 12px; background: var(--ivory); }
+.org-row-actions { display: flex; align-items: center; gap: 6px; }
+.org-row-actions .org-del { margin-left: auto; }
+.org-add { justify-self: start; padding: .7rem 1rem; font-size: .62rem; }
+.org-group audio { width: 100%; }
+.org-savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  margin: 16px -18px -24px;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  background: var(--ivory);
+  border-top: 1px solid #e3d7b8;
+  border-radius: 0 0 18px 18px;
+}
+.org-savestate { margin-right: auto; font-size: 1rem; color: var(--ink-soft); }
+@media (max-width: 420px) {
+  .org-tri { grid-template-columns: 1fr 1fr; }
+}
+
 /* Guest photos */
 .org-guests { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; margin-top: 10px; }
 .org-guest { background: var(--paper); border: 1px solid #e3d7b8; border-radius: 12px; overflow: hidden; }
