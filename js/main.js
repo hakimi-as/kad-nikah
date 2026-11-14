@@ -372,7 +372,8 @@
   function showSongName() {
     mpName.textContent = current.name || songName(current.url);
     mpName.classList.remove("marquee");
-    if (player.hidden) return; // no width yet; measured again when the pill appears
+    // No usable width while hidden or collapsed; measured again when the pill opens
+    if (player.hidden || player.classList.contains("collapsed")) return;
     // Reading the widths forces layout, so this is accurate straight away
     var overflow = mpName.scrollWidth - mpName.parentNode.clientWidth;
     if (overflow > 2) {
@@ -380,9 +381,23 @@
       mpName.classList.add("marquee");
     }
   }
+  // Expanded / collapsed (just the spinning record). Auto-collapses after a while.
+  var collapseTimer = null;
+  function setCollapsed(c) {
+    player.classList.toggle("collapsed", c);
+    syncLabel();
+    if (!c) setTimeout(showSongName, 470); // re-measure the title once the pill has opened
+  }
+  function openFor(ms) {
+    clearTimeout(collapseTimer);
+    if (player.classList.contains("collapsed")) setCollapsed(false);
+    collapseTimer = setTimeout(function () { setCollapsed(true); }, ms);
+  }
+
   function startTrack() {
     audio.src = nextTrack().url;
     showSongName();
+    if (!player.hidden) openFor(4500); // peek at the new song's title
     var p = audio.play();
     // Rejections are expected (autoplay blocked, or the song changed before it started);
     // genuinely broken files are handled by the "error" listener below
@@ -395,15 +410,19 @@
   }
 
   // Keep the pill in sync with the real playback state (also covers lock-screen controls)
+  function syncLabel() {
+    var label = player.classList.contains("collapsed") ? "showPlayer" : audio.paused ? "playMusic" : "pauseMusic";
+    $("#mpToggle").setAttribute("aria-label", t(label));
+  }
   function syncPlaying() {
     var playing = !audio.paused;
     if (playing) {
       failures = 0;
-      // First appearance: measure the name now that the pill has a width
-      if (player.hidden) { player.hidden = false; showSongName(); }
+      // First appearance: show expanded, measure the name, then tuck away
+      if (player.hidden) { player.hidden = false; showSongName(); openFor(5000); }
     }
     player.classList.toggle("playing", playing);
-    $("#mpToggle").setAttribute("aria-label", t(playing ? "pauseMusic" : "playMusic"));
+    syncLabel();
   }
   audio.addEventListener("play", syncPlaying);
   audio.addEventListener("pause", syncPlaying);
@@ -414,9 +433,16 @@
   });
 
   $("#mpToggle").addEventListener("click", function () {
+    // Collapsed: the record just opens the player
+    if (player.classList.contains("collapsed")) { openFor(6000); return; }
     if (audio.paused) audio.play(); else audio.pause();
+    openFor(6000);
   });
-  $("#mpNext").addEventListener("click", function () { failures = 0; startTrack(); });
+  $("#mpNext").addEventListener("click", function () { failures = 0; startTrack(); openFor(6000); });
+  $("#mpCollapse").addEventListener("click", function () {
+    clearTimeout(collapseTimer);
+    setCollapsed(true);
+  });
 
   $("#openBtn").addEventListener("click", function () {
     var gate = $("#gate");

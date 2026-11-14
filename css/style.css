@@ -805,14 +805,32 @@ body.scrolling-down .music-player {
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 220px;
+  max-width: 240px;
   height: 46px;
   padding: 4px 6px 4px 4px;
   border-radius: 999px;
   border: 1px solid rgba(201, 164, 92, .55);
   background: #0d3328;
   box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
+  overflow: hidden;
+  transition: transform .35s var(--ease), opacity .35s, max-width .45s var(--ease), gap .45s, padding .45s;
 }
+/* Collapsed: just the spinning record; tap it to expand */
+.music-player.collapsed { max-width: 48px; gap: 0; padding-right: 4px; }
+.music-player .mp-title, .music-player .mp-next, .music-player .mp-collapse { transition: opacity .25s; }
+.music-player.collapsed .mp-title,
+.music-player.collapsed .mp-next,
+.music-player.collapsed .mp-collapse { opacity: 0; pointer-events: none; }
+.music-player.collapsed .mp-icon { opacity: 0; } /* collapsed record shows no pause/play */
+.mp-collapse {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 32px;
+  margin-left: -4px;
+}
+.mp-collapse svg { width: 14px; height: 14px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .mp-disc {
   position: relative;
   flex: none;

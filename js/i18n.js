@@ -44,6 +44,8 @@ window.I18N = {
     pauseMusic: "Pause music",
     playMusic: "Play music",
     nextSong: "Next song",
+    hidePlayer: "Hide player",
+    showPlayer: "Show music player",
     close: "Close",
 
     name: "Name",
@@ -140,6 +142,8 @@ window.I18N = {
     pauseMusic: "Jeda muzik",
     playMusic: "Main muzik",
     nextSong: "Lagu seterusnya",
+    hidePlayer: "Sembunyikan pemain",
+    showPlayer: "Tunjuk pemain muzik",
     close: "Tutup",
 
     name: "Nama",
