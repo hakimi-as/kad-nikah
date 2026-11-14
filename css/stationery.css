@@ -87,8 +87,11 @@ body,
   text-shadow: -1px -1px 0 rgba(0, 0, 0, .45), 1px 1px 0 rgba(255, 170, 200, .45);
 }
 
-.fl-env-tl { width: 62%; max-width: 300px; left: -14%; top: -4%; }
-.fl-env-br { width: 62%; max-width: 300px; right: -14%; bottom: -4%; transform: rotate(180deg); }
+/* Corner arrangements laid on the envelope's own corners */
+.fl-env-tl, .fl-env-br { z-index: 5; width: 46%; }
+.fl-env-tl { left: -9%; top: -16%; }
+.envelope-screen { gap: 46px; } /* clear space between the title and the envelope's flowers */
+.fl-env-br { right: -9%; bottom: -16%; transform: rotate(180deg); }
 
 /* ---------- Scratch card: thick cotton card ---------- */
 .arch {
@@ -97,8 +100,10 @@ body,
   box-shadow: var(--paper-shadow);
 }
 .arch::before { border-color: rgba(176, 138, 60, .75); }
-.fl-g-tl { width: 62%; left: -22%; top: -5%; }
-.fl-g-br { width: 66%; right: -24%; bottom: -9%; transform: rotate(180deg); }
+/* A garland crown across the arch top (an L-corner can't hug a curve) */
+.fl-crown { width: 96%; left: 2%; top: -5%; transform-origin: 50% 50%; animation-name: swayWide; }
+.gate .fl-crown { animation: bloomIn 1.4s var(--ease) both, swayWide 8s ease-in-out 1.4s infinite alternate; }
+.fl-g-br { width: 56%; right: -16%; bottom: -8%; transform: rotate(180deg); }
 .gate .fl-g-br { animation-delay: .15s, 1.55s; }
 
 /* ---------- Cover: a printed card standing on the linen ---------- */
@@ -116,9 +121,10 @@ body,
 .arch-outline .divider { color: #b08a3c; }
 .arch-outline .cover-date { color: var(--ink); }
 .arch-outline .cover-venue { color: var(--gold-700); }
-.fl-c-tl { width: 60%; left: -20%; top: -7%; }
+.arch-outline .fl-crown { top: -7%; }
 .fl-garland { width: 124%; left: -12%; bottom: -64px; }
-.cover .arch-outline { margin-bottom: 84px; }
+/* Text sits higher so the base garland never covers the venue */
+.cover .arch-outline { margin-bottom: 84px; padding-bottom: 28%; }
 .cover .scroll-cue { margin-top: 18px; }
 
 /* ---------- Countdown: little paper place cards ---------- */
@@ -137,37 +143,26 @@ body,
 .cd-box span { color: var(--gold-700); }
 .cd-box:not(:last-child)::after { color: var(--gold-200); }
 
-/* ---------- Invitation card: deckled cotton paper with a foil rule ---------- */
+/* ---------- Invitation card: heavy cotton card with a double gold rule ----------
+   (A torn-edge mask was tried and dropped: iOS Safari drew only the edges.) */
 .panel {
   isolation: isolate;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-  /* The shadow follows the torn edge because it's drawn from the masked paper */
-  filter: drop-shadow(1px 2px 1.5px rgba(0, 0, 0, .22)) drop-shadow(10px 18px 20px rgba(0, 0, 0, .3));
-}
-.panel::before {
-  inset: 0;
-  z-index: -1;
-  border: 0;
-  border-radius: 0;
+  padding: 120px 40px 132px;
+  border-radius: 3px;
   background: var(--grain), var(--paper);
   background-blend-mode: multiply;
-  -webkit-mask-box-image: url("../assets/paper/deckle.png") 30 round;
-  mask-border: url("../assets/paper/deckle.png") 30 round;
+  box-shadow: var(--paper-shadow);
 }
-.panel::after {
-  content: "";
-  position: absolute;
-  inset: 18px;
-  z-index: -1;
-  border: 1px solid rgba(176, 138, 60, .7);
-  pointer-events: none;
+/* Double rule: a fine outer line and a fainter inner one, with room for the text */
+.panel::before {
+  inset: 14px;
+  border: 1px solid rgba(176, 138, 60, .75);
+  border-radius: 1px;
+  box-shadow: inset 0 0 0 4px var(--paper), inset 0 0 0 5px rgba(176, 138, 60, .4);
 }
-.panel .fl { filter: none; } /* the card's shadow already includes them */
-/* The fuller corner arrangement needs a little more room around the text */
-.panel { padding-top: 132px; }
 .fl-corner-tl, .fl-corner-br { width: 40%; }
+.fl-corner-tl { left: -18px; top: -16px; }
+.fl-corner-br { right: -18px; bottom: -16px; }
 .panel .corner { color: #b08a3c; }
 
 /* Letterpress: ink pressed into the paper (light from the top left) */
@@ -233,5 +228,6 @@ body,
 /* ---------- Panels that slide up (RSVP, upload…) are paper too ---------- */
 .sheet-panel { background: var(--grain), var(--paper); background-blend-mode: multiply; }
 
-/* ---------- Footer ---------- */
-.footer-bouquet { width: 150px; }
+/* ---------- Whole garland swags above titles and in the footer ---------- */
+.title-bloom { width: 230px; max-width: 70%; margin-bottom: 0; }
+.footer-bouquet { width: 300px; max-width: 86%; -webkit-mask-image: none; mask-image: none; }
