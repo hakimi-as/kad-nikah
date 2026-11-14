@@ -56,6 +56,7 @@
       loadMemories();
       loadGuests();
       if (window.AdminDetails) AdminDetails.init(sb);
+      if (window.AdminExtras) AdminExtras.init(sb);
     } catch (e) {
       console.error(e);
       show("viewLogin");

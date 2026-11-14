@@ -1105,7 +1105,7 @@ body.scrolling-down .music-player {
 
 /* Falling petals. Fixed layer with overflow:hidden so petals leaving the
    screen never add scrollable space (iOS counts fixed overflow). */
-.petals { position: fixed; inset: 0; z-index: 41; overflow: hidden; pointer-events: none; }
+.petals { position: fixed; inset: 0; z-index: 44; overflow: hidden; pointer-events: none; }
 .petals i {
   position: absolute;
   top: -30px;
@@ -1122,6 +1122,245 @@ body.scrolling-down .music-player {
   50% { transform: translate3d(calc(var(--dx) * -.4), 55vh, 0) rotate(calc(var(--rot) * .5)); }
   100% { transform: translate3d(var(--dx), 110vh, 0) rotate(var(--rot)); }
 }
+
+/* ---------- Opening envelope (tap the wax seal) ---------- */
+.envelope-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 24px;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, var(--emerald-700), var(--emerald-900) 70%), var(--emerald-900);
+  transition: opacity .8s ease, transform .9s var(--ease);
+}
+.envelope-screen::before { content: ""; position: absolute; inset: 0; background: var(--pattern); pointer-events: none; }
+.envelope-screen.gone { opacity: 0; transform: scale(1.08); pointer-events: none; }
+.envelope-screen > .eyebrow, .envelope-screen > .hint { position: relative; }
+.env-to { position: relative; text-align: center; }
+.env-to small {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--sans);
+  font-size: .62rem;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.env-to b { font-family: "Great Vibes", var(--script); font-weight: 400; font-size: 2.3rem; line-height: 1.2; color: var(--gold-200); }
+
+.envelope {
+  --ew: min(84vw, 340px);
+  position: relative;
+  width: var(--ew);
+  height: calc(var(--ew) * .68);
+  perspective: 1200px;
+}
+.env-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background: linear-gradient(#e2d2ae, #d3be8f);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, .45);
+}
+.env-letter {
+  position: absolute;
+  left: 6%;
+  right: 6%;
+  top: 8%;
+  bottom: 6%;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding-top: 9%;
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .18);
+  transition: transform 1s var(--ease);
+}
+.env-letter-eyebrow { font-family: var(--sans); font-size: .5rem; letter-spacing: .3em; text-transform: uppercase; color: var(--gold-700); }
+.env-letter-names { font-family: "Great Vibes", var(--script); font-size: 1.9rem; color: var(--emerald-800); }
+.env-front {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(165deg, #f8f1df, #e9dbb8);
+  clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+}
+.env-flap {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  height: 58%;
+  transform-origin: 50% 0;
+  background: linear-gradient(#f1e6cb, #dccaa0);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transition: transform .8s var(--ease);
+}
+.env-seal {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  margin: -35px 0 0 -35px;
+  border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+  background: radial-gradient(circle at 35% 30%, #e45588, #a3124a 55%, #6e0a31);
+  box-shadow:
+    0 8px 16px rgba(0, 0, 0, .35),
+    inset 0 -3px 6px rgba(0, 0, 0, .35),
+    inset 0 3px 5px rgba(255, 255, 255, .25),
+    0 0 0 4px rgba(163, 18, 74, .3);
+  cursor: pointer;
+  transition: transform .5s var(--ease), opacity .4s;
+  animation: sealPulse 2.4s ease-in-out infinite;
+}
+.env-seal::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; border: 1px solid rgba(255, 220, 232, .35); }
+.seal-mono {
+  font-family: "Great Vibes", var(--script);
+  font-size: 1.5rem;
+  color: rgba(255, 228, 238, .92);
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, .35), 0 1px 0 rgba(255, 255, 255, .2);
+}
+@keyframes sealPulse { 50% { transform: scale(1.06); } }
+
+/* Opening sequence: seal breaks, flap lifts, card slides out, screen fades */
+.envelope-screen.opening .env-seal { animation: none; transform: scale(1.35) rotate(-14deg); opacity: 0; pointer-events: none; }
+.envelope-screen.opening .env-flap { transform: rotateX(180deg); transition-delay: .25s; }
+.envelope-screen.flap-back .env-flap { z-index: 0; }
+.envelope-screen.opening .env-letter { transform: translateY(-58%); transition-delay: .85s; }
+.envelope-screen.opening .hint { opacity: 0; transition: opacity .3s; }
+
+.fl-env-l {
+  width: 52%;
+  max-width: 260px;
+  left: -16%;
+  bottom: -6%;
+  transform: rotate(14deg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 92%);
+}
+.fl-env-r { width: 42%; max-width: 210px; right: -13%; top: -3%; transform: scaleX(-1) rotate(-8deg); }
+.envelope-screen .fl { animation: bloomIn 1.4s var(--ease) both, sway 7s ease-in-out 1.4s infinite alternate; }
+
+/* ---------- Couple's photos inside the cover arch (Ken Burns) ---------- */
+.arch-outline > :not(.fl):not(.arch-photos) { position: relative; z-index: 1; }
+.arch-outline::before { z-index: 2; }
+.arch-photos {
+  position: absolute;
+  inset: 8px;
+  z-index: 0;
+  overflow: hidden;
+  border-radius: calc(var(--aw) / 2 - 8px) calc(var(--aw) / 2 - 8px) 10px 10px;
+  opacity: 0;
+  transition: opacity 1.5s ease;
+}
+.arch-photos.on { opacity: 1; }
+.arch-photos img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 1.8s ease;
+}
+.arch-photos img.active { opacity: 1; animation: kenburns 9s ease-out both; }
+.arch-photos img.leaving { animation: kenburns 9s ease-out both; }
+.arch-photos::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(11, 42, 33, .6), rgba(11, 42, 33, .38) 40%, rgba(11, 42, 33, .88));
+}
+@keyframes kenburns {
+  from { transform: scale(1.18) translate(var(--kx, 2%), var(--ky, 2%)); }
+  to { transform: scale(1.02) translate(0, 0); }
+}
+
+/* ---------- Gold shimmer sweeping across text ---------- */
+.shimmer {
+  padding: 0 .15em;
+  background: linear-gradient(105deg, #c9a45c 0%, #e8d39f 30%, #fff8e1 45%, #e8d39f 60%, #c9a45c 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 6s ease-in-out infinite;
+}
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  50%, 100% { background-position: 0 0; }
+}
+
+/* ---------- Typography ---------- */
+.names-script { font-family: "Great Vibes", var(--script); }
+.bismillah {
+  font-family: "Aref Ruqaa", var(--arabic);
+  font-size: 2rem;
+  line-height: 1.7;
+  padding: 0 .2em;
+  background: linear-gradient(90deg, #8f6f2f, #c9a45c 40%, #8f6f2f 62%, #b58f45);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.doa-ar { font-family: "Aref Ruqaa", var(--arabic); }
+.verse { display: grid; gap: 4px; }
+.verse-ar { font-family: "Amiri Quran", var(--arabic); font-size: 1.4rem; line-height: 2.4; color: var(--gold-200); direction: rtl; }
+.verse-tr { margin-top: 8px; font-style: italic; font-size: 1.08rem; line-height: 1.6; color: rgba(248, 242, 228, .85); }
+.verse-ref { margin-top: 6px; font-family: var(--sans); font-size: .6rem; letter-spacing: .25em; text-transform: uppercase; color: var(--gold); }
+
+/* ---------- Countdown moments ---------- */
+.cd-note { margin-top: 10px; font-family: "Great Vibes", var(--script); font-size: 2rem; color: var(--gold-200); }
+.cd-today { margin-top: 16px; font-family: "Great Vibes", var(--script); font-size: 1.9rem; line-height: 1.3; color: var(--gold-200); }
+#countdown.today .cd-grid { display: none; }
+
+/* ---------- Wishes wall ---------- */
+.wish-stage { position: relative; max-width: 360px; margin: 28px auto 12px; touch-action: pan-y; }
+.wish-card {
+  position: relative;
+  margin: 0;
+  padding: 38px 26px 22px;
+  border-radius: 6px;
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .35);
+  transform: rotate(-1.2deg);
+  transition: opacity .55s ease, transform .55s var(--ease);
+}
+.wish-card::before {
+  content: "\201C";
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  margin-left: -.25em;
+  font-family: var(--serif);
+  font-size: 4.4rem;
+  line-height: 1;
+  color: var(--gold);
+}
+.wish-card::after { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(201, 164, 92, .55); border-radius: 3px; pointer-events: none; }
+.wish-card.out { opacity: 0; transform: rotate(1.5deg) translateY(10px); }
+.wish-card blockquote { margin: 0; font-style: italic; font-size: 1.15rem; line-height: 1.6; max-height: 9.6em; overflow: hidden; }
+.wish-card figcaption { margin-top: 12px; font-family: "Great Vibes", var(--script); font-size: 1.8rem; color: var(--emerald-800); }
+.wish-dots { font-family: var(--sans); font-size: .6rem; letter-spacing: .3em; color: var(--gold-200); }
+
+/* Florals grow a little more as they bloom in */
+.reveal .fl { scale: .7; }
 
 /* ---------- Scroll reveal ---------- */
 .reveal { opacity: 0; transform: translateY(26px); transition: opacity 1s ease, transform 1s var(--ease); }

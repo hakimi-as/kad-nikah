@@ -57,7 +57,9 @@
         <button role="tab" data-tab="rsvp" aria-selected="true">RSVP</button>
         <button role="tab" data-tab="memories" aria-selected="false">Memories</button>
         <button role="tab" data-tab="guests" aria-selected="false">Guest Photos</button>
+        <button role="tab" data-tab="wishes" aria-selected="false">Wishes</button>
         <button role="tab" data-tab="details" aria-selected="false">Details</button>
+        <button role="tab" data-tab="links" aria-selected="false">Links</button>
       </nav>
 
       <!-- RSVP -->
@@ -98,6 +100,34 @@
         <p class="org-empty" id="guestEmpty" hidden>No guest photos yet.</p>
       </div>
 
+      <!-- Wishes wall moderation (admin-extras.js) -->
+      <div class="org-panel" id="tab-wishes" hidden>
+        <p class="org-help">Wishes guests write with their RSVP. Approve the ones you'd like shown on the invitation's wishes wall.</p>
+        <p class="form-error" id="wishesSetup" hidden>Run <code>supabase/wishes.sql</code> in the Supabase SQL Editor first, then reload this page.</p>
+        <div class="org-toolbar">
+          <button class="btn btn-dark" type="button" data-wfilter="pending">Waiting</button>
+          <button class="btn btn-outline" type="button" data-wfilter="approved">Shown</button>
+          <button class="btn btn-outline" type="button" id="wishApproveAll" hidden>Approve all</button>
+        </div>
+        <ul class="org-list" id="wishList"></ul>
+        <p class="org-empty" id="wishEmpty" hidden></p>
+      </div>
+
+      <!-- Personal invitation links (admin-extras.js) -->
+      <div class="org-panel" id="tab-links" hidden>
+        <p class="org-help">Make a personal link for each guest. Their name appears on the envelope ("Specially for …") and is filled into their RSVP.</p>
+        <form class="form" id="linkForm" novalidate>
+          <label class="field"><span>Guest names — one per line</span>
+            <textarea id="linkNames" rows="6" placeholder="Pak Ali &amp; Family&#10;Cik Siti&#10;Encik Rahim sekeluarga"></textarea>
+          </label>
+          <label class="field"><span>Message language</span>
+            <select id="linkLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select>
+          </label>
+          <button class="btn btn-dark btn-block" type="submit">Create links</button>
+        </form>
+        <ul class="org-list" id="linkList"></ul>
+      </div>
+
       <!-- Invitation details (built by admin-details.js) -->
       <div class="org-panel" id="tab-details" hidden>
         <div class="org-savebar">
@@ -117,6 +147,7 @@
   <script defer src="js/config.js"></script>
   <script defer src="js/db.js"></script>
   <script defer src="js/admin-details.js"></script>
+  <script defer src="js/admin-extras.js"></script>
   <script defer src="js/admin.js"></script>
 </body>
 </html>

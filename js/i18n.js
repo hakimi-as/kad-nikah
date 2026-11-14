@@ -2,6 +2,22 @@
 window.I18N = {
   en: {
     gettingMarried: "We're getting married",
+    dearLabel: "Specially for",
+    tapSeal: "Tap the seal to open",
+    openEnvelope: "Open the envelope",
+
+    daysToGo: "Only {n} days to go!",
+    tomorrow: "It's tomorrow!",
+    todayBefore: "It's today! We can't wait to see you.",
+    todayNow: "The celebration is happening now — we hope you're with us!",
+
+    verse: "“And among His signs is that He created for you spouses from among yourselves, that you may find tranquillity in them, and He placed between you love and mercy. Surely in this are signs for people who reflect.”",
+    verseRef: "Surah Ar-Rum, 30:21",
+
+    wishesTitle: "Wishes",
+    wishesNote: "Heartfelt words from family and friends.",
+    wishesEmpty: "No wishes yet — be the first to leave one!",
+    leaveWish: "Leave a Wish",
     scratchHint: "Scratch to open",
     scratchFoil: "S C R A T C H   H E R E",
     openInvite: "Open Invitation",
@@ -100,6 +116,22 @@ window.I18N = {
 
   ms: {
     gettingMarried: "Kami akan berkahwin",
+    dearLabel: "Istimewa buat",
+    tapSeal: "Sentuh mohor untuk buka",
+    openEnvelope: "Buka sampul",
+
+    daysToGo: "Hanya {n} hari lagi!",
+    tomorrow: "Esok harinya!",
+    todayBefore: "Hari ini harinya! Kami tidak sabar bertemu anda.",
+    todayNow: "Majlis sedang berlangsung — semoga anda bersama kami!",
+
+    verse: "“Dan di antara tanda-tanda kebesaran-Nya, Dia menciptakan untukmu pasangan daripada jenismu sendiri supaya kamu berasa tenteram bersamanya, dan dijadikan-Nya di antara kamu rasa kasih dan sayang. Sesungguhnya pada yang demikian itu terdapat tanda-tanda bagi kaum yang berfikir.”",
+    verseRef: "Surah Ar-Rum, ayat 21",
+
+    wishesTitle: "Ucapan",
+    wishesNote: "Kata-kata ikhlas daripada keluarga dan sahabat.",
+    wishesEmpty: "Belum ada ucapan — jadilah yang pertama!",
+    leaveWish: "Tinggalkan Ucapan",
     scratchHint: "Gores untuk buka",
     scratchFoil: "G O R E S   D I   S I N I",
     openInvite: "Buka Jemputan",

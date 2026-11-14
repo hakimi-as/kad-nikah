@@ -148,6 +148,21 @@ code { font-family: ui-monospace, Consolas, monospace; font-size: .85em; backgro
 }
 .org-icon:disabled { opacity: .3; }
 
+/* Wishes & links */
+.org-small { padding: .6rem .9rem; font-size: .58rem; }
+.org-linkbox {
+  width: 100%;
+  margin: 8px 0;
+  padding: .55rem .75rem;
+  font: .95rem var(--serif);
+  color: var(--ink-soft);
+  background: #fff;
+  border: 1px solid #d9cba6;
+  border-radius: 10px;
+}
+#linkForm { margin-bottom: 14px; }
+.org-rsvp-foot .org-row-actions { gap: 8px; }
+
 /* Details form */
 .org-details { gap: 14px; margin-top: 4px; }
 .org-group {

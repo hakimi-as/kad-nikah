@@ -444,6 +444,28 @@
     setCollapsed(true);
   });
 
+  /* ---------- Opening envelope (before the scratch card) ---------- */
+  function buzz(pattern) {
+    // Android only; iOS browsers don't let websites vibrate
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* not allowed */ }
+  }
+  // Personal link: …/?to=Pak%20Ali shows "Specially for Pak Ali" and prefills the RSVP name
+  var guestName = (function () {
+    var m = /[?&]to=([^&#]*)/.exec(location.search);
+    if (!m) return "";
+    try { return decodeURIComponent(m[1].replace(/\+/g, " ")).trim().slice(0, 80); } catch (e) { return ""; }
+  })();
+  var envelope = $("#envelope");
+  if (guestName) { $("#envGuest").textContent = guestName; $("#envTo").hidden = false; }
+  $("#sealMono").textContent = C.groom.charAt(0) + "&" + C.bride.charAt(0);
+  $("#envSeal").addEventListener("click", function () {
+    envelope.classList.add("opening");
+    buzz([18, 40, 18]);
+    setTimeout(function () { envelope.classList.add("flap-back"); }, 650); // flap swings behind the card
+    setTimeout(function () { envelope.classList.add("gone"); }, 1900);
+    setTimeout(function () { envelope.remove(); }, 2800);
+  });
+
   $("#openBtn").addEventListener("click", function () {
     var gate = $("#gate");
     scroller.scrollTop = 0;
@@ -452,16 +474,33 @@
     $("#nav").hidden = false;
     playMusic();
     setTimeout(function () { gate.remove(); }, 1100);
+    if (isWeddingDay()) setTimeout(confetti, 1200); // the big day!
   });
 
   /* ---------- Countdown ---------- */
   var cd = { d: $("#cdD"), h: $("#cdH"), m: $("#cdM"), s: $("#cdS") };
   function pad(n) { return n < 10 ? "0" + n : String(n); }
+  // Calendar day in Malaysia (UTC+8), e.g. "2027-03-13"
+  function dayMY(d) { return new Date(d.getTime() + 8 * 3600e3).toISOString().slice(0, 10); }
+  function isWeddingDay() { var now = new Date(); return dayMY(now) === dayMY(start) && now < end; }
+
+  // Countdown that changes with the moment: "7 days to go" → "Tomorrow!" → "Today!" → happening now → thank you
   function tick() {
-    var ms = start - Date.now();
-    if (ms <= 0) {
-      $("#countdown").classList.add("over");
+    var now = new Date(), ms = start - now;
+    var box = $("#countdown"), note = $("#cdNote"), today = $("#cdToday");
+    if (now >= end) {
+      box.classList.remove("today");
+      box.classList.add("over");
+      note.hidden = true;
+      today.hidden = true;
       clearInterval(timer);
+      return;
+    }
+    if (ms <= 0) {
+      box.classList.add("today");
+      today.textContent = t("todayNow");
+      today.hidden = false;
+      note.hidden = true;
       return;
     }
     var s = Math.floor(ms / 1000);
@@ -469,6 +508,15 @@
     cd.h.textContent = pad(Math.floor((s % 86400) / 3600));
     cd.m.textContent = pad(Math.floor((s % 3600) / 60));
     cd.s.textContent = pad(s % 60);
+
+    var tomorrow = new Date(now.getTime() + 86400e3);
+    var daysLeft = Math.ceil(ms / 86400e3);
+    var msg = dayMY(now) === dayMY(start) ? t("todayBefore")
+      : dayMY(tomorrow) === dayMY(start) ? t("tomorrow")
+      : daysLeft <= 7 ? fmt(t("daysToGo"), { n: daysLeft })
+      : "";
+    note.textContent = msg;
+    note.hidden = !msg;
   }
   var timer = setInterval(tick, 1000);
   tick();
@@ -545,6 +593,8 @@
         form.pax.appendChild(opt);
       }
 
+      if (guestName && !form.nama.value) form.nama.value = guestName;
+
       var submit = $("button[type=submit]", form);
       if (hasDB) submit.dataset.t = "sendRsvp";
       submit.textContent = t(submit.dataset.t);
@@ -578,6 +628,8 @@
           .then(function (res) {
             if (res.error) throw res.error;
             try { localStorage.setItem("kadnikah-rsvp", "1"); } catch (err) { /* storage blocked */ }
+            // A wish also goes to the wishes wall (shown once an organizer approves it)
+            if (ucapan) DB.client.from("wishes").insert({ name: nama, message: ucapan }).then(function () {}, function () {});
             showRsvpDone(waUrl);
           })
           .catch(function (err) {
@@ -634,6 +686,7 @@
           if (failed) picker.dropDone(); else picker.clear();
           loadGuestPhotos();
           confetti();
+          buzz(30);
         }
         status.textContent = (ok ? fmt(t("uploadDone"), { n: ok }) : "") +
           (failed ? " " + fmt(t("uploadFailed"), { n: failed }) : "");
@@ -695,6 +748,7 @@
     if (waUrl) { wa.href = waUrl; wa.hidden = false; }
     $("#rsvpAgain", sheetBody).addEventListener("click", function () { openSheet("rsvp"); });
     confetti();
+    buzz([20, 60, 20]);
   }
 
   $$("[data-open]").forEach(function (b) {
@@ -908,12 +962,113 @@
   $("#pvClose").addEventListener("click", function () { closePhotos(false); });
   pvMore.addEventListener("click", function () { loadPhotoPage(false); });
 
+  /* ---------- Parallax: florals drift at their own depth while scrolling ---------- */
+  var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var depthEls = $$("[data-depth]");
+  // Layout position inside the scroller (unaffected by the `translate` we set)
+  function offsetIn(node) {
+    var y = 0;
+    while (node && node !== scroller) { y += node.offsetTop; node = node.offsetParent; }
+    return y;
+  }
+  var parallaxQueued = false;
+  function parallax() {
+    parallaxQueued = false;
+    var mid = scroller.scrollTop + scroller.clientHeight / 2;
+    depthEls.forEach(function (node) {
+      if (!node.offsetParent) return; // hidden section
+      var dist = offsetIn(node) + node.offsetHeight / 2 - mid;
+      var y = Math.max(-70, Math.min(70, -dist * parseFloat(node.dataset.depth)));
+      node.style.translate = "0 " + y.toFixed(1) + "px";
+    });
+  }
+  if (!reduceMotion) {
+    scroller.addEventListener("scroll", function () {
+      if (!parallaxQueued) { parallaxQueued = true; requestAnimationFrame(parallax); }
+    }, { passive: true });
+    parallax();
+  }
+
+  /* ---------- Couple's photos fading inside the cover arch ---------- */
+  function startArchSlideshow(rows) {
+    var box = $("#archPhotos");
+    if (!rows.length || box.childNodes.length) return;
+    rows.slice(0, 6).forEach(function (m, i) {
+      var img = el("img");
+      img.src = DB.publicUrl(m.path);
+      img.alt = "";
+      img.decoding = "async";
+      img.style.setProperty("--kx", i % 2 ? "-2%" : "2%");
+      img.style.setProperty("--ky", i % 3 ? "2%" : "-2%");
+      box.appendChild(img);
+    });
+    var imgs = box.children, idx = 0;
+    imgs[0].classList.add("active");
+    box.classList.add("on");
+    if (imgs.length < 2) return;
+    setInterval(function () {
+      var prev = imgs[idx];
+      prev.classList.remove("active");
+      prev.classList.add("leaving"); // keeps its zoom running while it fades out
+      setTimeout(function () { prev.classList.remove("leaving"); }, 2000);
+      idx = (idx + 1) % imgs.length;
+      imgs[idx].classList.add("active");
+    }, 6500);
+  }
+
+  /* ---------- Wishes wall ---------- */
+  var wishes = [], wishIdx = 0, wishTimer = null;
+  function showWish(i) {
+    var card = $("#wishCard");
+    card.classList.add("out");
+    setTimeout(function () {
+      var w = wishes[i];
+      $("#wishText").textContent = w ? w.message : t("wishesEmpty");
+      $("#wishName").textContent = w ? w.name : "";
+      $("#wishDots").textContent = wishes.length > 1 ? (i + 1) + " / " + wishes.length : "";
+      card.classList.remove("out");
+    }, 320);
+  }
+  function stepWish(dir) {
+    if (wishes.length < 2) return;
+    wishIdx = (wishIdx + dir + wishes.length) % wishes.length;
+    showWish(wishIdx);
+    restartWishTimer();
+  }
+  function restartWishTimer() {
+    clearInterval(wishTimer);
+    if (wishes.length > 1) wishTimer = setInterval(function () { stepWish(1); }, 6500);
+  }
+  function loadWishes() {
+    DB.client.from("wishes").select("name,message").eq("approved", true)
+      .order("created_at", { ascending: false }).limit(60)
+      .then(function (res) {
+        if (res.error) return; // wishes.sql not run yet: keep the section hidden
+        wishes = res.data || [];
+        $("#wishesSection").hidden = false;
+        wishIdx = 0;
+        showWish(0);
+        restartWishTimer();
+      }, function () {});
+  }
+  (function () {
+    var stage = $("#wishStage"), sx = null;
+    stage.addEventListener("touchstart", function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    stage.addEventListener("touchend", function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx;
+      sx = null;
+      if (Math.abs(dx) > 40) stepWish(dx < 0 ? 1 : -1);
+    });
+  })();
+
   if (hasDB) {
     $("#guestSection").hidden = false;
     $("#navPhotos").hidden = false;
     DB.listPhotos("memory")
-      .then(function (rows) { memories = rows; renderGallery(); })
+      .then(function (rows) { memories = rows; renderGallery(); startArchSlideshow(rows); })
       .catch(function (e) { console.error(e); });
     loadGuestPhotos();
+    loadWishes();
   }
 })();
