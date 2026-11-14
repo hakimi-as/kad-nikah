@@ -135,9 +135,41 @@
   /* ---------- Scratch card ---------- */
   var card = $("#scratchCard");
   var canvas = $("#scratch");
-  var ctx = canvas.getContext("2d", { willReadFrequently: true });
-  var cw = 0, ch = 0, dpr = 1, drawing = false, last = null, moves = 0;
+  var ctx = canvas.getContext("2d");
+  var cw = 0, ch = 0, dpr = 1, drawing = false, last = null;
   var revealed = false, foilReady = false;
+  var REVEAL_AT = .3; // share of the arch that must be scratched
+
+  // Coarse grid over the arch: tracks scratched area cheaply instead of reading pixels
+  var CELL = 14, cols = 0, rows = 0, cells = null, cellsTotal = 0, cellsHit = 0;
+  function resetGrid() {
+    cols = Math.ceil(cw / CELL);
+    rows = Math.ceil(ch / CELL);
+    cells = new Uint8Array(cols * rows);
+    cellsTotal = 0; cellsHit = 0;
+    var r = cw / 2;
+    for (var y = 0; y < rows; y++) {
+      for (var x = 0; x < cols; x++) {
+        var cx = (x + .5) * CELL, cy = (y + .5) * CELL;
+        var inside = cy >= r || (cx - r) * (cx - r) + (cy - r) * (cy - r) <= r * r;
+        if (inside) cellsTotal++;
+        else cells[y * cols + x] = 2; // outside the arch curve: ignore
+      }
+    }
+  }
+  function markAt(p) {
+    var rad = brush() / 2;
+    var x0 = Math.max(0, Math.floor((p.x - rad) / CELL)), x1 = Math.min(cols - 1, Math.floor((p.x + rad) / CELL));
+    var y0 = Math.max(0, Math.floor((p.y - rad) / CELL)), y1 = Math.min(rows - 1, Math.floor((p.y + rad) / CELL));
+    for (var y = y0; y <= y1; y++) {
+      for (var x = x0; x <= x1; x++) {
+        var i = y * cols + x;
+        if (cells[i] !== 0) continue;
+        var dx = (x + .5) * CELL - p.x, dy = (y + .5) * CELL - p.y;
+        if (dx * dx + dy * dy <= rad * rad) { cells[i] = 1; cellsHit++; }
+      }
+    }
+  }
 
   function paintFoil() {
     var r = card.getBoundingClientRect();
@@ -181,13 +213,14 @@
 
     canvas.style.background = "none";
     foilReady = true;
+    resetGrid();
   }
 
   function pos(e) {
     var r = canvas.getBoundingClientRect();
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
-  function brush() { return Math.max(34, cw * .14); }
+  function brush() { return Math.max(52, cw * .22); }
 
   function scratchLine(a, b) {
     ctx.globalCompositeOperation = "destination-out";
@@ -198,39 +231,39 @@
     ctx.moveTo(a.x, a.y);
     ctx.lineTo(b.x, b.y);
     ctx.stroke();
+    // Mark the grid along the stroke
+    var dist = Math.sqrt((b.x - a.x) * (b.x - a.x) + (b.y - a.y) * (b.y - a.y));
+    var steps = Math.max(1, Math.ceil(dist / (brush() / 4)));
+    for (var s = 1; s <= steps; s++) {
+      markAt({ x: a.x + (b.x - a.x) * s / steps, y: a.y + (b.y - a.y) * s / steps });
+    }
   }
   function scratchDot(p) {
     ctx.globalCompositeOperation = "destination-out";
     ctx.beginPath();
     ctx.arc(p.x, p.y, brush() / 2, 0, Math.PI * 2);
     ctx.fill();
+    markAt(p);
   }
 
-  function clearedRatio() {
-    var data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    var clear = 0, total = 0;
-    for (var i = 3; i < data.length; i += 4 * 23) {
-      total++;
-      if (data[i] === 0) clear++;
-    }
-    return clear / total;
-  }
   function check() {
-    if (!revealed && clearedRatio() > .45) reveal();
+    if (!revealed && cellsTotal && cellsHit / cellsTotal >= REVEAL_AT) reveal();
   }
 
   canvas.addEventListener("pointerdown", function (e) {
+    if (!foilReady) return;
     drawing = true;
     if (canvas.setPointerCapture) canvas.setPointerCapture(e.pointerId);
     last = pos(e);
     scratchDot(last);
+    check();
   });
   canvas.addEventListener("pointermove", function (e) {
     if (!drawing) return;
     var p = pos(e);
     scratchLine(last, p);
     last = p;
-    if (++moves % 8 === 0) check();
+    check();
   });
   ["pointerup", "pointercancel"].forEach(function (type) {
     canvas.addEventListener(type, function () { drawing = false; check(); });
