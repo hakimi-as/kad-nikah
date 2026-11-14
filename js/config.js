@@ -30,6 +30,8 @@ window.CONFIG = {
   dateText: { en: "13 March 2027", ms: "13 Mac 2027" },
   dateShort: "13 . 03 . 2027",
   timeText: { en: "11:00 AM – 4:00 PM", ms: "11:00 pagi – 4:00 petang" },
+  // Phone calendar file — if the date/time/venue changes, update this file too
+  calendarFile: "assets/walimatul-urus.ics",
 
   // Lokasi
   venue: "Dewan Seri Melati",
@@ -68,7 +70,7 @@ window.CONFIG = {
   ],
 
   // RSVP dihantar melalui WhatsApp ke nombor ini (format 60xxxxxxxxx)
-  rsvpWhatsApp: "60123456789",
+  rsvpWhatsApp: "60175130347",
   rsvpNote: {
     en: "Kindly let us know by 27 February 2027",
     ms: "Mohon maklumkan kehadiran sebelum 27 Februari 2027"

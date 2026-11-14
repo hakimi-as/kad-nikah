@@ -32,18 +32,6 @@
 
   /* ---------- Links ---------- */
   function toUTC(d) { return d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, ""); }
-  function icsEscape(s) { return String(s).replace(/([,;\\])/g, "\\$1"); }
-
-  var ics = [
-    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Kad Nikah//MS", "BEGIN:VEVENT",
-    "UID:" + toUTC(start) + "-kadnikah",
-    "DTSTAMP:" + toUTC(new Date()),
-    "DTSTART:" + toUTC(start),
-    "DTEND:" + toUTC(end),
-    "SUMMARY:" + icsEscape(title),
-    "LOCATION:" + icsEscape(C.venue + ", " + C.address),
-    "END:VEVENT", "END:VCALENDAR"
-  ].join("\r\n");
 
   var LINKS = {
     maps: "https://www.google.com/maps/search/?api=1&query=" + enc(place),
@@ -53,7 +41,8 @@
       "&text=" + enc(title) +
       "&dates=" + toUTC(start) + "/" + toUTC(end) +
       "&location=" + enc(C.venue + ", " + C.address),
-    ics: "data:text/calendar;charset=utf-8," + enc(ics)
+    // A real file (not a data: link) so iPhone/Android open their own Calendar app
+    ics: C.calendarFile
   };
 
   /* ---------- Fill content ---------- */

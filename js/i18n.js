@@ -25,6 +25,8 @@ window.I18N = {
     venue: "Venue",
     saveDate: "Save the Date",
     saveDateTitle: "Save the Date",
+    phoneCal: "Add to Phone Calendar",
+    calNote: "Includes a reminder one day before.",
 
     itinerary: "Itinerary",
     memories: "Memories",
@@ -84,6 +86,8 @@ window.I18N = {
     venue: "Tempat",
     saveDate: "Simpan Tarikh",
     saveDateTitle: "Simpan Tarikh",
+    phoneCal: "Simpan ke Kalendar Telefon",
+    calNote: "Termasuk peringatan sehari sebelum majlis.",
 
     itinerary: "Aturcara",
     memories: "Kenangan",

@@ -1,0 +1,4 @@
+# Netlify: serve the calendar file so phones open it in their Calendar app
+/assets/*.ics
+  Content-Type: text/calendar; charset=utf-8
+  Content-Disposition: inline; filename="walimatul-urus.ics"

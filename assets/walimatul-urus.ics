@@ -1,0 +1,21 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Kad Nikah//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:20270313-ikhmal-tasha@kadnikah.netlify.app
+DTSTAMP:20261114T000000Z
+DTSTART:20270313T030000Z
+DTEND:20270313T080000Z
+SUMMARY:Walimatul Urus Ikhmal & Tasha
+LOCATION:Dewan Seri Melati\, Jalan Kenanga 7/2\, Seksyen 7\, 40000 Shah Alam\, Selangor
+DESCRIPTION:https://kadnikah.netlify.app
+URL:https://kadnikah.netlify.app
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Walimatul Urus Ikhmal & Tasha
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR
