@@ -164,7 +164,8 @@
   var stage = $(".stage", track);
   var world = $("#worldPic");
   var couple = $("#couple");
-  var endL = $(".doors-end .leaf-l", track), endR = $(".doors-end .leaf-r", track);
+  var endScene = $(".gate-end", track);
+  var endL = $(".gate-end .leaf-l", track), endR = $(".gate-end .leaf-r", track);
   var cue = $(".v3-cue", track);
   var caps = $$(".cap", track).map(function (c) {
     return { el: c, at: +c.dataset.at, late: c.hasAttribute("data-late"), o: -1, on: false };
@@ -289,12 +290,17 @@
     // Flowers right in front of the lens: two depths sliding faster than the garden
     if (fgLayers.length) moveFg(cx, c[1], z);
 
-    // The gate swings shut at the end
-    if (endL) {
-      var shut = lerp(A.doors || 0, B.doors || 0, t);
+    // The end, the opening in reverse: the camera backs out through the arch (the frame
+    // shrinks into view), then the doors swing shut
+    if (endScene) {
+      var g = lerp(A.doors || 0, B.doors || 0, t);   // 0 → 1 over the last move
+      var back = ease(clamp(g / .55, 0, 1));          // first the camera backs out…
+      var shut = ease(clamp((g - .35) / .65, 0, 1));  // …then the doors close
+      endScene.style.visibility = g > .001 ? "visible" : "hidden";
+      endScene.style.opacity = clamp(back * 1.6, 0, 1).toFixed(3);
+      endScene.style.transform = "translate(-50%," + lerp(-46, -50, back).toFixed(2) + "%) scale(" + lerp(2.1, 1, back).toFixed(4) + ")";
       setLeaves(endL, endR, shut);
     }
-
     caps.forEach(function (cp) {
       var d = p - cp.at;
       // Text clears out early in a camera move (so no haze hangs over the moving garden)
@@ -313,17 +319,14 @@
     syncDots(p);
   }
 
-  // Door leaves: 1 = shut, 0 = swung open towards the guest and out of the picture
+  // Door leaves: 1 = shut, 0 = swung away into the garden
   function setLeaves(l, r, shut) {
-    var ang = (1 - shut) * 100;
-    var vis = ang < 95 ? "visible" : "hidden";
-    l.style.visibility = r.style.visibility = vis;
-    l.style.transform = "rotateY(" + (-ang).toFixed(2) + "deg)";
-    r.style.transform = "rotateY(" + ang.toFixed(2) + "deg)";
-    l.style.setProperty("--shade", (1 - shut).toFixed(3));
-    r.style.setProperty("--shade", (1 - shut).toFixed(3));
+    var ang = (1 - shut) * 82;
+    var dim = (1 - .45 * (1 - shut)).toFixed(3);
+    l.style.transform = "rotateY(" + ang.toFixed(2) + "deg)";
+    r.style.transform = "rotateY(" + (-ang).toFixed(2) + "deg)";
+    l.style.filter = r.style.filter = "brightness(" + dim + ")";
   }
-
   function progress() { return clamp((scroller.scrollTop - top) / (H * STEP), 0, STOPS.length - 1); }
 
   // One loop drives everything while the garden is on screen
@@ -365,7 +368,8 @@
     (function step(now) {
       var k = clamp((now - t0) / ms, 0, 1);
       scroller.scrollTop = fromY + (toY - fromY) * ease(k);
-      if (k < 1 && id === auto.glide) { auto.raf = requestAnimationFrame(step); return; }
+      if (id !== auto.glide) return;  // replaced by a newer move
+      if (k < 1) { auto.raf = requestAnimationFrame(step); return; }
       setSnap(true);
       if (k >= 1 && done) done();
     })(t0);
@@ -373,6 +377,7 @@
   // Fly the camera to a stop (menu, chapter dots)
   function goTo(i) {
     stopAuto();
+    pg.id++; pg.target = null;
     var from = Math.round(progress());
     var a = STOPS[from].cam, b = STOPS[i].cam;
     var dist = Math.hypot((b[0] - a[0]) * WORLD_RATIO, b[1] - a[1]) + Math.abs(i - from) * .05;
@@ -407,6 +412,70 @@
       if (e.target.closest && e.target.closest(".v3-menu, .chapter-dots, .seal-btn")) return;
       stopAuto();
     }, { passive: true, capture: true });
+  });
+
+  /* ---------- Swipes: one swipe = one scene, always ----------
+     Native momentum scrolling can fling past several scenes, so inside the garden the
+     page doesn't scroll by itself: each swipe (or wheel flick, or arrow key) moves the
+     camera exactly one stop, gliding on a soft spring. Swiping again mid-move just
+     carries on to the next stop, without a stutter. */
+  var pg = { target: null, y: 0, v: 0, raf: 0, id: 0 };
+  function curStop() { return pg.target != null ? pg.target : Math.round(progress()); }
+  function stepBy(dir) {
+    var to = clamp(curStop() + dir, 0, STOPS.length - 1);
+    if (to === curStop() && pg.target != null) return;
+    stopAuto();
+    if (pg.target == null) { pg.y = scroller.scrollTop; pg.v = 0; }
+    pg.target = to;
+    setSnap(false);
+    var id = ++pg.id, last = performance.now();
+    cancelAnimationFrame(pg.raf);
+    (function step(now) {
+      if (id !== pg.id) return;
+      var dt = Math.min(.05, (now - last) / 1000); last = now;
+      var goal = top + pg.target * STEP * H;
+      // critically damped spring (smooth start, gentle landing, smooth retargeting)
+      var T = .42, w = 2 / T, x = w * dt, e = 1 / (1 + x + .48 * x * x + .235 * x * x * x);
+      var d = pg.y - goal, tmp = (pg.v + w * d) * dt;
+      pg.v = (pg.v - w * tmp) * e;
+      pg.y = goal + (d + tmp) * e;
+      scroller.scrollTop = pg.y;
+      if (Math.abs(pg.y - goal) < .5 && Math.abs(pg.v) < 5) {
+        scroller.scrollTop = goal; pg.target = null; setSnap(true); return;
+      }
+      pg.raf = requestAnimationFrame(step);
+    })(last);
+  }
+  function pagingActive(e) {
+    if (gate.isConnected || menu && !menu.hidden) return false;
+    var b = document.body;
+    if (b.classList.contains("photos-mode") || b.classList.contains("sheet-open")) return false;
+    var t = e.target;
+    return !(t && t.closest && t.closest(".gallery, .wish-stage, .v3-menu, .sheet, .lightbox, .photos-view, input, textarea, select"));
+  }
+  var ts = null;
+  document.addEventListener("touchstart", function (e) {
+    ts = pagingActive(e) && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, done: false } : null;
+  }, { passive: true });
+  document.addEventListener("touchmove", function (e) {
+    if (!ts) return;
+    e.preventDefault();
+    var dy = ts.y - e.touches[0].clientY, dx = ts.x - e.touches[0].clientX;
+    if (!ts.done && Math.abs(dy) > 28 && Math.abs(dy) > Math.abs(dx)) { ts.done = true; stepBy(dy > 0 ? 1 : -1); }
+  }, { passive: false });
+  var wheel = { last: 0 };
+  window.addEventListener("wheel", function (e) {
+    if (!pagingActive(e)) return;
+    e.preventDefault();
+    var now = performance.now(), fresh = now - wheel.last > 260; // a new flick, not the tail of one
+    wheel.last = now;
+    if (fresh && Math.abs(e.deltaY) > 3) stepBy(e.deltaY > 0 ? 1 : -1);
+  }, { passive: false });
+  window.addEventListener("keydown", function (e) {
+    if (!pagingActive(e)) return;
+    var k = e.key;
+    if (k === "ArrowDown" || k === "PageDown" || k === " ") { e.preventDefault(); stepBy(1); }
+    else if (k === "ArrowUp" || k === "PageUp") { e.preventDefault(); stepBy(-1); }
   });
 
   /* ---------- Navigation: the seal menu and the chapter dots ---------- */
@@ -517,6 +586,6 @@
       document.body.classList.remove("gate-closed");
       gate.classList.add("gone");
     }, 2600);
-    setTimeout(function () { gate.remove(); seal.hidden = false; dotsBox.hidden = false; startAuto(); }, 3400);
+    setTimeout(function () { gate.remove(); seal.hidden = false; dotsBox.hidden = false; startAuto(); }, 3500);
   }
 })();

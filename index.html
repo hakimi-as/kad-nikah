@@ -25,7 +25,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Kaushan+Script&family=Montserrat:wght@400;500;600&family=Playball&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <script>(function(){var d=document.documentElement,done=function(){d.classList.add("fonts-ready")};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(done);else done();setTimeout(done,2500);})();</script>
   <!-- The first scene and the gate are needed straight away -->
-  <link rel="preload" as="image" href="assets/v3/world/gate.webp">
+  <link rel="preload" as="image" href="assets/v3/world/gate-frame.webp">
+  <link rel="preload" as="image" href="assets/v3/world/leaf-l.webp">
+  <link rel="preload" as="image" href="assets/v3/world/leaf-r.webp">
   <link rel="preload" as="image" href="assets/v3/world/w2.webp">
   <link rel="preload" as="image" href="assets/v3/mono.webp">
   <link rel="preload" as="image" href="assets/v3/real/house.webp">
@@ -68,12 +70,9 @@
   </div>
 
   <!-- ============ OPENING: the carved gate (tap the I&N) ============
-       The doors swing open towards the guest; behind them is the garden itself. -->
+       The carved doors swing into the garden and the camera walks through the arch. -->
   <div class="v3-gate" id="v3Gate">
-    <div class="doors" aria-hidden="true">
-      <div class="leaf leaf-l"><img src="assets/v3/world/gate.webp" alt=""></div>
-      <div class="leaf leaf-r"><img src="assets/v3/world/gate.webp" alt=""></div>
-    </div>
+    <div class="gate-scene" aria-hidden="true"><img class="gate-frame" src="assets/v3/world/gate-frame.webp" alt=""><div class="leaf leaf-l"><img src="assets/v3/world/leaf-l.webp" alt=""><i class="edge"></i></div><div class="leaf leaf-r"><img src="assets/v3/world/leaf-r.webp" alt=""><i class="edge"></i></div></div>
     <button class="gate-mono" id="gateOpen" type="button" data-t-aria="openInvite" onclick="window.__gateTapped=1">
       <img class="mono" src="assets/v3/mono.webp" alt="">
     </button>
@@ -110,10 +109,7 @@
           <div class="fg-layer fg-front"><div class="fg-sway"></div></div>
         </div>
         <!-- the same gate, swinging shut at the very end -->
-        <div class="doors doors-end" aria-hidden="true">
-          <div class="leaf leaf-l"><img src="assets/v3/world/gate.webp" alt="" loading="lazy"></div>
-          <div class="leaf leaf-r"><img src="assets/v3/world/gate.webp" alt="" loading="lazy"></div>
-        </div>
+        <div class="gate-scene gate-end" aria-hidden="true"><img class="gate-frame" src="assets/v3/world/gate-frame.webp" alt="" loading="lazy"><div class="leaf leaf-l"><img src="assets/v3/world/leaf-l.webp" alt="" loading="lazy"><i class="edge"></i></div><div class="leaf leaf-r"><img src="assets/v3/world/leaf-r.webp" alt="" loading="lazy"><i class="edge"></i></div></div>
 
         <div class="cap cap-hero" data-at="0">
           <img class="mono mono-sm" src="assets/v3/mono.webp" alt="">

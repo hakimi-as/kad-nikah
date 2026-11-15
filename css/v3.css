@@ -57,61 +57,55 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
 }
 .v3-gate.gone { pointer-events: none; } /* the doors have swung out of the picture: nothing to fade */
 
-/* Two door leaves that swing open towards the guest (and back shut at the end) */
-.doors {
+/* The gate: a fixed frame (arch, roses, sky) with two carved door leaves cut out of it
+   (tools/cut-doors.py). The leaves swing into the garden in 3D, showing their thickness,
+   then the camera walks through the arch. Sized to cover the screen like a photo. */
+.v3-gate, .stage { container-type: size; }
+.gate-scene {
   position: absolute;
-  inset: 0;
-  perspective: 1100px;
-  perspective-origin: 50% 55%;
+  left: 50%;
+  top: 50%;
+  width: max(100vw, 50.18vh);
+  width: max(100cqw, 50.18cqh);
+  aspect-ratio: 1630 / 3248;
+  transform: translate(-50%, -50%);
+  perspective: 1300px;
+  perspective-origin: 50% 62%;
   pointer-events: none;
 }
+.gate-frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
 .leaf {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.3%;
-  overflow: hidden;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-  will-change: transform;
-}
-.leaf img {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  width: 199%;
-  max-width: none;
-  object-fit: cover;
-}
-.leaf-l { left: 0; transform-origin: 0 50%; }
-.leaf-r { right: 0; transform-origin: 100% 50%; }
-.leaf-l img { left: 0; }
-.leaf-r img { right: 0; }
-/* the leaf's thick edge, and the shadow falling over it as it turns from the light */
-.leaf::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 14px;
+  top: 26.509%;
+  height: 70.505%;
+  width: 44.479%;
   z-index: 1;
+  transform-style: preserve-3d;
+  will-change: transform, filter;
 }
-.leaf-l::before { right: 0; background: linear-gradient(90deg, transparent, rgba(20, 10, 4, .55)); }
-.leaf-r::before { left: 0; background: linear-gradient(-90deg, transparent, rgba(20, 10, 4, .55)); }
-.leaf::after {
-  content: "";
+.leaf > img { display: block; width: 100%; height: 100%; }
+.leaf-l { left: 5.521%; transform-origin: 0 50%; }
+.leaf-r { left: 50%; transform-origin: 100% 50%; }
+/* the thick free edge of each door, seen once it turns */
+.leaf .edge {
   position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: #0d0703;
-  opacity: calc(var(--shade, 0) * .7);
+  top: 0;
+  bottom: 0;
+  width: 2.6cqw;
+  width: 7%;
+  background: linear-gradient(90deg, #2a170b, #5a3a22 40%, #3b2414);
 }
-.v3-gate .leaf { transition: transform 2.2s cubic-bezier(.42, 0, .22, 1); }
-.v3-gate .leaf::after { transition: opacity 2.2s ease; }
-.v3-gate.opening .leaf-l { transform: rotateY(-104deg); }
-.v3-gate.opening .leaf-r { transform: rotateY(104deg); }
-.v3-gate.opening .leaf::after { opacity: .7; }
-
+.leaf-l .edge { left: 100%; transform-origin: 0 50%; transform: rotateY(90deg); }
+.leaf-r .edge { right: 100%; transform-origin: 100% 50%; transform: rotateY(-90deg); }
+/* opening: the doors swing away into the garden, dimming as they turn from the light */
+.v3-gate .leaf { transition: transform 2.3s cubic-bezier(.5, 0, .2, 1), filter 2.3s ease; }
+.v3-gate.opening .leaf-l { transform: rotateY(82deg); filter: brightness(.55); }
+.v3-gate.opening .leaf-r { transform: rotateY(-82deg); filter: brightness(.55); }
+/* …then the camera walks through the arch: the frame grows past the screen edges */
+.v3-gate .gate-scene { transition: transform 2.4s cubic-bezier(.55, 0, .35, 1) .9s, opacity .8s ease 2.4s; }
+.v3-gate.opening .gate-scene { transform: translate(-50%, -46%) scale(2.1); opacity: 0; }
+/* the same gate shutting at the end (driven by js/v3.js) */
+.stage .gate-end { z-index: 5; visibility: hidden; }
 .gate-mono {
   position: absolute;
   left: 50%;
@@ -254,8 +248,7 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
 @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .95; transform: scale(1); } }
 
 /* The gate shutting at the end sits over the garden */
-.stage .doors { z-index: 5; }
-.stage .leaf { visibility: hidden; }
+
 
 /* The embroidered drape: a sharper patch laid exactly over the garden picture */
 .world .drape { position: absolute; left: 29.979%; top: 7.986%; width: 17.239%; height: 62.014%; }
