@@ -50,13 +50,21 @@
   </button>
   <div class="chapter-dots" id="chapterDots" hidden></div>
   <div class="v3-menu" id="v3Menu" role="dialog" aria-modal="true" hidden>
-    <img class="v3-menu-mono" src="assets/v3/mono.webp" alt="">
-    <ol class="v3-menu-list" id="v3MenuList"></ol>
-    <div class="lang-toggle v3-menu-lang" role="group" aria-label="Language / Bahasa">
-      <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      <button type="button" data-lang="ms" aria-pressed="false">BM</button>
+    <div class="v3-menu-panel">
+      <header class="v3-menu-head">
+        <div class="lang-toggle v3-menu-lang" role="group" aria-label="Language / Bahasa">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="ms" aria-pressed="false">BM</button>
+        </div>
+        <img class="v3-menu-mono" src="assets/v3/mono.webp" alt="">
+        <button class="v3-menu-close" id="v3MenuClose" type="button" data-t-aria="close">✕</button>
+      </header>
+      <ol class="v3-menu-list" id="v3MenuList"></ol>
+      <div class="v3-menu-actions">
+        <button class="btn-v3 btn-v3-solid" type="button" data-open="rsvp" data-t="rsvpCta"></button>
+        <button class="btn-v3 btn-v3-ghost" type="button" data-open="lokasi" data-t="location"></button>
+      </div>
     </div>
-    <button class="v3-menu-close" id="v3MenuClose" type="button" data-t-aria="close">✕</button>
   </div>
 
   <!-- ============ OPENING: the carved gate (tap the I&N) ============

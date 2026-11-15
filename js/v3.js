@@ -347,7 +347,16 @@
   }
   renderMenu();
   document.addEventListener("kn:lang", renderMenu);
-  function openMenu() { stopAuto(); menu.hidden = false; requestAnimationFrame(function () { menu.classList.add("open"); }); }
+  function openMenu() {
+    stopAuto();
+    // mark the chapter the guest is at
+    $$("button", list).forEach(function (b, n) { b.classList.toggle("here", n === lastDot); });
+    menu.hidden = false;
+    menu.scrollTop = 0;
+    requestAnimationFrame(function () { menu.classList.add("open"); });
+  }
+  // RSVP / Location open their sheet over the garden: the menu steps aside first
+  $$(".v3-menu-actions button", menu).forEach(function (b) { b.addEventListener("click", closeMenu); });
   function closeMenu() { menu.classList.remove("open"); setTimeout(function () { menu.hidden = true; }, 350); }
   seal.addEventListener("click", openMenu);
   $("#v3MenuClose").addEventListener("click", closeMenu);
