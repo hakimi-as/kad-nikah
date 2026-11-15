@@ -147,7 +147,7 @@
     if (!NIGHT || nightTiles.length) return Promise.resolve();
     var base = tileImgs[0].src.replace(/w0\.webp.*$/, "");
     return Promise.all([loadImg(base + "n0.webp"), loadImg(base + "n1.webp"),
-      loadImg(base + "drape-cloth.webp"), loadImg(base + "drape-blank-cloth.webp")]).then(function (r) { nightTiles = r; });
+      loadImg(base + "drape-gold.webp"), loadImg(base + "drape-blank-gold.webp")]).then(function (r) { nightTiles = r; });
   }
   // a darker, bluer version of a picture, for the evening light
   function dusk(g, x, y, w, h) {
@@ -163,15 +163,18 @@
     if (!tileImgs[0].complete || !tileImgs[1].complete || !drapeImg.complete) return;
     var tw = tileImgs[0].naturalWidth, th = tileImgs[0].naturalHeight, ww = tw * 4;
     var dx = DRAPE_AT[0] * ww, dy = DRAPE_AT[1] * th, dw = DRAPE_AT[2] * ww, dh = DRAPE_AT[3] * th;
-    // the embroidered drape, drawn once off-screen (with other names stitched on, and dusk)
-    var drape = document.createElement("canvas"), dg = drape.getContext("2d");
-    drape.width = Math.round(dw); drape.height = Math.round(dh);
+    // the embroidered drape, drawn once off-screen (with other names stitched on)
     var night = NIGHT > 0 && nightTiles.length;
-    var src = namesBaked() || !drapeBlank ? (night ? nightTiles[2] : drapeImg) : (night ? nightTiles[3] : drapeBlank);
-    if (src) dg.drawImage(src, 0, 0, drape.width, drape.height);
-    if (!namesBaked() && drapeBlank) stitchNames(dg, 0, 0, drape.width, drape.height);
-    if (night) dusk(dg, 0, 0, drape.width, drape.height);
-
+    function drapeLayer(img) {
+      var c = document.createElement("canvas"), cg = c.getContext("2d");
+      c.width = Math.round(dw); c.height = Math.round(dh);
+      if (img) cg.drawImage(img, 0, 0, c.width, c.height);
+      if (!namesBaked() && drapeBlank) stitchNames(cg, 0, 0, c.width, c.height);
+      return c;
+    }
+    var drape = drapeLayer(namesBaked() || !drapeBlank ? drapeImg : drapeBlank);
+    // at night: only the gold threads, laid on the night garden's own velvet
+    var gold = night ? drapeLayer(namesBaked() || !drapeBlank ? nightTiles[2] : nightTiles[3]) : null;
     [0, 1].forEach(function (n) {
       var cv = canvases[n];
       if (!cv) {
@@ -188,7 +191,15 @@
       if (night && nightTiles[n]) { g.globalAlpha = NIGHT; g.drawImage(nightTiles[n], 0, 0, tw, th); g.globalAlpha = 1; }
       g.save();
       g.translate(-n * tw, 0); // draw in whole-garden coordinates
+      g.globalAlpha = 1 - (gold ? NIGHT : 0);
       g.drawImage(drape, dx, dy, dw, dh);
+      if (gold) {
+        g.globalAlpha = NIGHT;
+        g.shadowColor = "rgba(255, 196, 110, .55)"; g.shadowBlur = 10; // fairy lights catching the thread
+        g.drawImage(gold, dx, dy, dw, dh);
+        g.shadowColor = "transparent"; g.shadowBlur = 0;
+      }
+      g.globalAlpha = 1;
       photos.forEach(function (ph, k) {
         if (!ph) return;
         var f = FRAMES_AT[k], x = f[0] * ww, y = f[1] * th, w = f[2] * ww, h = f[3] * th;

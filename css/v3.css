@@ -814,6 +814,23 @@ html.after .cap-hero .v3-eyebrow { display: none; }
 .rec-clock { font: 700 1.3rem var(--v3-sans, sans-serif); color: #4a2a12; min-width: 3em; }
 .rec-play { width: 100%; margin-bottom: 8px; }
 
+/* Buttons never wrap their words; a main action spans the width, the rest share a row */
+.btn-v3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cap .v3-btns { flex-wrap: wrap; }
+.cap .v3-btns.stack {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  max-width: 320px;
+  margin: 14px auto 0;
+}
+.v3-btns.stack > .btn-v3 { margin: 0; padding: 12px 10px; }
+.v3-btns.stack > :first-child { grid-column: 1 / -1; padding: 14px 12px; font-size: .7rem; }
+.v3-btns.stack > :not(:first-child) { font-size: .6rem; letter-spacing: .1em; background: rgba(255, 255, 255, .72); }
+/* a secondary button alone on its row takes the whole row */
+.v3-btns.stack > :nth-child(2):last-child,
+.v3-btns.stack > :nth-child(2):has(+ [hidden]) { grid-column: 1 / -1; }
+
 @media (prefers-reduced-motion: reduce) {
   .v3-gate .leaf { transition-duration: .01s; }
   .gate-mono .mono, .gate-hint, .sparkle i, .v3-cue span, .fg-sway { animation: none; }

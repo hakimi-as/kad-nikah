@@ -26,7 +26,7 @@ window.I18N = {
     reservedFor: "Reserved for {n}",
     nowLabel: "Now",
     seePhotos: "See the wedding photos",
-    boothBtn: "📸 Photo Booth",
+    boothBtn: "📸 Photo booth",
     boothPick: "Choose a photo",
     boothSave: "Save",
     boothAdd: "Add to guest photos",
@@ -130,7 +130,7 @@ window.I18N = {
 
     photos: "Photos",
     viewAll: "See all photos",
-    viewAllN: "View all {n} photos →",
+    viewAllN: "All {n} photos →",
     sharedBy: "Shared by {name}",
     addMore: "+ Add more photos",
     remove: "Remove",
@@ -283,7 +283,7 @@ window.I18N = {
 
     photos: "Gambar",
     viewAll: "Lihat semua gambar",
-    viewAllN: "Lihat semua {n} gambar →",
+    viewAllN: "Semua {n} gambar →",
     sharedBy: "Dikongsi oleh {name}",
     addMore: "+ Tambah gambar lagi",
     remove: "Buang",
