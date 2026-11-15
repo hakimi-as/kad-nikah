@@ -171,7 +171,7 @@
   });
   var snaps = STOPS.map(function () { var s = el("i", "snap"); track.appendChild(s); return s; });
 
-  var W = 0, H = 0, top = 0;
+  var W = 0, H = 0, HV = 0, top = 0; // H: steady size for the camera maths; HV: what is visible right now
   var clock = 0;
   var intro = reduce ? 1 : 0; // 0 → 1 as the camera walks in through the gate
 
@@ -183,10 +183,11 @@
 
   function measure() {
     W = stage.clientWidth;
-    H = vhProbe.offsetHeight || window.innerHeight;
+    H = Math.max(vhProbe.offsetHeight || 0, window.innerHeight); // never smaller than the screen
+    HV = window.innerHeight;
     track.style.height = Math.round(H * (1 + STEP * (STOPS.length - 1))) + "px";
     snaps.forEach(function (s, i) { s.style.top = Math.round(i * STEP * H) + "px"; });
-    document.documentElement.style.setProperty("--stage-h", H + "px");
+    document.documentElement.style.setProperty("--stage-h", HV + "px");
     sizeFg();
     // the garden's fixed layout size (see render)
     var lh = H * ZMAX, lw = lh * WORLD_RATIO;
@@ -267,10 +268,11 @@
     // The picture keeps one fixed size (laid out at the closest zoom, so it's always drawn
     // sharp) and the camera only moves and shrinks it with a GPU transform: every part of
     // the garden moves as one rigid picture, nothing re-rounds or shimmers
-    var bh = H * z, bw = bh * WORLD_RATIO;
+    var Hc = Math.max(H, HV); // the picture always covers what is visible
+    var bh = Hc * z, bw = bh * WORLD_RATIO;
     var tx = clamp(W / 2 - cx * bw, W - bw, 0);
-    var ty = clamp(H / 2 - c[1] * bh, H - bh, 0);
-    world.style.transform = "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + (z / ZMAX).toFixed(5) + ")";
+    var ty = clamp(HV / 2 - c[1] * bh, HV - bh, 0);
+    world.style.transform = "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + (bh / (H * ZMAX)).toFixed(5) + ")";
 
     // The couple walk slowly towards the camera through the story
     var ca = A.couple, cb = B.couple;
@@ -339,7 +341,17 @@
   }
   scroller.addEventListener("scroll", wake, { passive: true });
   document.addEventListener("visibilitychange", wake);
-  window.addEventListener("resize", function () { measure(); wake(); });
+  var lastW = 0;
+  function onResize() {
+    if (window.innerWidth === lastW) {   // only the browser bars slid in or out
+      HV = window.innerHeight;
+      document.documentElement.style.setProperty("--stage-h", HV + "px");
+    } else measure();
+    lastW = window.innerWidth;
+    wake();
+  }
+  window.addEventListener("resize", onResize);
+  if (window.visualViewport) visualViewport.addEventListener("resize", onResize);
   measure();
   render(0);
   wake();
