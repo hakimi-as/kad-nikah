@@ -568,10 +568,12 @@
     tr: tr,
     t: t,
     openSheet: function (name) { openSheet(name); },
+    closeSheet: function () { closeSheet(); },
+    hasDB: hasDB,
     // wedding-day mode (add #preview-day to the link to rehearse it)
-    isWeddingDay: function () { return location.hash === "#preview-day" || isWeddingDay(); }
+    isWeddingDay: function () { return /preview-day/.test(location.hash) || isWeddingDay(); },
     // after the wedding (add #preview-thanks to the link to rehearse it)
-    isOver: function () { return location.hash === "#preview-thanks" || new Date() >= end; },
+    isOver: function () { return /preview-thanks/.test(location.hash) || new Date() >= end; }
   };
 
   /* ---------- Countdown ---------- */
@@ -827,6 +829,7 @@
     sheetBody.appendChild(tpl.content.cloneNode(true));
     bind(sheetBody);
     if (setup[name]) setup[name](sheetBody);
+    emit("kn:sheet", { name: name, root: sheetBody }); // other scripts' sheets (js/keepsake.js)
     lastFocus = document.activeElement;
     sheet.hidden = false;
     document.body.classList.add("sheet-open");

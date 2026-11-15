@@ -38,7 +38,7 @@
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return state("nocam");
     navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 1600 } }, audio: false })
       .then(function (s) { stream = s; video.srcObject = s; video.play().catch(function () {}); })
-      .catch(function () { state("nocam"); });
+      .catch(function () { if (booth.getAttribute("data-state") !== "done") state("nocam"); });
   }
   function stopCamera() {
     if (stream) stream.getTracks().forEach(function (t) { t.stop(); });

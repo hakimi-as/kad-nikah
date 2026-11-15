@@ -38,6 +38,7 @@
     { cam: [.235, .55, 2.1], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 9 memories, the photo frames
     { cam: [.715, .6, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 10 RSVP, the staircase
     { cam: [.47, .64, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 11 wishes, by the fountain
+    { cam: [.86, .66, 1.7], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 12 guestbook, by the roses
     { cam: [.64, .62, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 12 guest photos, under the house
     { cam: [.1, .24, 1.45], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 13 the verse, up in the palms
     { cam: [.58, .5, 1.04], couple: [.565, .94, .44, 1], hold: 5500 },      // 14 thank you
@@ -664,8 +665,8 @@
 
   /* ---------- Navigation: the seal menu and the chapter dots ---------- */
   var CHAPTERS = [[1, "welcome"], [2, "chInvite"], [3, "chCouple"], [5, "date"], [6, "itinerary"],
-    [7, "contact"], [8, "location"], [9, "memories"], [10, "RSVP"], [11, "wishesTitle"],
-    [12, "guestPhotos"], [13, "chDoa"], [14, "thanks"]];
+    [7, "contact"], [8, "location"], [9, "memories"], [10, "RSVP"], [11, "wishesTitle"], [12, "guestbook"],
+    [13, "guestPhotos"], [14, "chDoa"], [15, "thanks"]];
   var seal = $("#sealBtn"), menu = $("#v3Menu"), list = $("#v3MenuList"), dotsBox = $("#chapterDots");
   var dots = CHAPTERS.map(function (c) {
     var d = el("button", "dot");

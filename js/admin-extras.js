@@ -131,6 +131,39 @@
     });
   }
 
+  /* ---------- Guestbook signatures and voice wishes (supabase/keepsakes.sql) ---------- */
+  async function loadKeepsakes() {
+    var list = $("#keepsakeList");
+    var res = await sb.from("keepsakes").select("*").order("created_at", { ascending: false });
+    if (res.error) { $("#keepsakeSetup").hidden = false; return; }
+    list.innerHTML = "";
+    if (!res.data.length) { list.appendChild(el("li", "org-empty", "Nothing yet.")); return; }
+    res.data.forEach(function (k) {
+      var li = el("li", "org-rsvp");
+      var src = sb.storage.from("keepsakes").getPublicUrl(k.path).data.publicUrl;
+      li.appendChild(el("b", "", (k.kind === "voice" ? "🎙 " : "✍ ") + (k.name || "Guest")));
+      li.appendChild(el("small", "", new Date(k.created_at).toLocaleString()));
+      if (k.kind === "voice") {
+        var au = el("audio"); au.controls = true; au.preload = "none"; au.src = src; au.style.width = "100%";
+        li.appendChild(au);
+      } else {
+        var im = el("img"); im.src = src; im.alt = ""; im.style.cssText = "max-width:220px;height:70px;object-fit:contain;background:#fbf6ea;border-radius:8px";
+        li.appendChild(im);
+      }
+      var del = el("button", "btn btn-outline org-small", "Delete");
+      del.type = "button";
+      del.addEventListener("click", async function () {
+        if (!confirm("Delete this " + (k.kind === "voice" ? "voice wish" : "signature") + " permanently?")) return;
+        await sb.storage.from("keepsakes").remove([k.path]);
+        var r = await sb.from("keepsakes").delete().eq("id", k.id);
+        if (r.error) return fail(r.error);
+        li.remove();
+      });
+      li.appendChild(del);
+      list.appendChild(li);
+    });
+  }
+
   /* ---------- Init ---------- */
   async function init(client) {
     sb = client;
@@ -151,6 +184,7 @@
     var s = await sb.from("settings").select("data").eq("id", 1).maybeSingle();
     if (!s.error && s.data && s.data.data) details = s.data.data;
     loadWishes();
+    loadKeepsakes();
   }
 
   window.AdminExtras = { init: init };

@@ -605,7 +605,10 @@ body.photos-mode .seal-btn, body.photos-mode .chapter-dots { display: none; }
 /* Personal links: the guest's name engraved on a brass plaque on the gate */
 .plaque {
   position: relative;
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
+  margin-left: auto;
+  margin-right: auto;
   flex-direction: column;
   align-items: center;
   min-width: 210px;
@@ -781,6 +784,35 @@ html.after .cap-hero .v3-eyebrow { display: none; }
 .booth[data-state="nocam"] .booth-shutter { display: none; }
 .booth-pick { cursor: pointer; }
 .btn-booth { background: rgba(233, 207, 142, .25); }
+
+/* ---------- Guestbook (js/keepsake.js) ---------- */
+.gb-page {
+  margin: 10px auto 12px;
+  max-width: 330px;
+  min-height: 120px;
+  padding: 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px 10px;
+  border-radius: 10px;
+  background: radial-gradient(circle at 30% 20%, #7a1e33, #4a0f1f 75%);
+  box-shadow: inset 0 0 0 1px rgba(233, 207, 142, .55), inset 0 0 0 5px rgba(74, 15, 31, .9), inset 0 0 0 6px rgba(233, 207, 142, .35), 0 8px 18px rgba(0, 0, 0, .3);
+}
+.gb-page figure { margin: 0; text-align: center; }
+.gb-page img { width: 100%; height: 46px; object-fit: contain; filter: invert(1) sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(.95) drop-shadow(0 1px 0 rgba(0, 0, 0, .4)); }
+.gb-page figcaption { font: 600 .5rem var(--v3-sans); letter-spacing: .08em; color: rgba(233, 207, 142, .8); text-transform: uppercase; }
+.gb-empty { grid-column: 1 / -1; align-self: center; font: italic 500 .85rem var(--v3-sans); color: rgba(246, 236, 214, .8); }
+.sign-pad { display: block; width: 100%; height: 190px; border-radius: 12px; background: #fbf6ea; box-shadow: inset 0 0 0 1px rgba(90, 52, 24, .3); touch-action: none; }
+.sign-row { display: flex; justify-content: flex-end; margin-top: 6px; }
+.ks-status { min-height: 1.2em; font: 500 .85rem var(--v3-sans, sans-serif); color: var(--v3-maroon, #6e1a2b); text-align: center; }
+.rec-wrap { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 6px 0 10px; }
+.rec-btn { width: 76px; height: 76px; border-radius: 50%; border: 3px solid #6e1a2b; background: #fff; display: grid; place-items: center; }
+.rec-btn span { width: 30px; height: 30px; border-radius: 50%; background: #c0283a; transition: border-radius .2s, width .2s, height .2s; }
+.recording .rec-btn span { width: 24px; height: 24px; border-radius: 5px; }
+.recording .rec-btn { animation: recPulse 1.2s ease-in-out infinite; }
+@keyframes recPulse { 50% { box-shadow: 0 0 0 10px rgba(192, 40, 58, .18); } }
+.rec-clock { font: 700 1.3rem var(--v3-sans, sans-serif); color: #4a2a12; min-width: 3em; }
+.rec-play { width: 100%; margin-bottom: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
   .v3-gate .leaf { transition-duration: .01s; }

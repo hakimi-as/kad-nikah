@@ -255,8 +255,17 @@
           <button class="btn-v3 btn-v3-solid" type="button" data-open="rsvp" data-t="leaveWish"></button>
         </div>
 
-        <!-- Guest photos: under the house (shown once Supabase answers) -->
+        <!-- Guestbook: signatures in gold ink, and voice wishes (js/keepsake.js) -->
         <div class="cap cap-top mist cap-wide" data-at="12">
+          <p class="v3-title" data-t="guestbook"></p>
+          <div class="gb-page" id="gbPage"><p class="gb-empty" data-t="gbEmpty"></p></div>
+          <div class="v3-btns">
+            <button class="btn-v3 btn-v3-solid" type="button" data-open="sign" data-t="gbSign"></button>
+            <button class="btn-v3" type="button" data-open="voice" data-t="gbVoice"></button>
+          </div>
+        </div>
+        <!-- Guest photos: under the house (shown once Supabase answers) -->
+        <div class="cap cap-top mist cap-wide" data-at="13">
           <p class="v3-title" data-t="guestPhotos"></p>
           <section id="guestSection" hidden>
             <p class="v3-body" data-t="guestPhotosNote"></p>
@@ -269,25 +278,25 @@
             </div>
           </section>
         </div>
-        <div class="cap cap-top mist" data-at="13">
+        <div class="cap cap-top mist" data-at="14">
           <p class="v3-verse-ar" lang="ar">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً</p>
           <p class="v3-verse" data-t="verse"></p>
           <p class="v3-small" data-t="verseRef"></p>
           <p class="v3-body v3-doa" data-t="doa"></p>
         </div>
 
-        <div class="cap cap-top mist" data-at="14">
+        <div class="cap cap-top mist" data-at="15">
           <p class="v3-title" data-t="thanks"></p>
           <p class="v3-body" data-t="thanksNote"></p>
           <p class="v3-hashtag" data-c="hashtag"></p>
         </div>
 
-        <div class="cap cap-hero" data-at="15">
+        <div class="cap cap-hero" data-at="16">
           <img class="mono mono-sm" src="assets/v3/mono.webp" alt="">
           <p class="v3-farewell" data-t="footerFinal"></p>
         </div>
 
-        <div class="cap cap-closed" data-at="16" data-late>
+        <div class="cap cap-closed" data-at="17" data-late>
           <img class="mono" src="assets/v3/mono.webp" alt="">
         </div>
       </div>
@@ -389,6 +398,32 @@
     </form>
   </template>
 
+  <template id="tpl-sign">
+    <h2 class="sheet-title" data-t="guestbook"></h2>
+    <p class="sheet-sub" data-t="gbSignHelp"></p>
+    <form class="form" novalidate>
+      <label class="field"><span data-t="yourName"></span><input name="name" type="text" maxlength="80" autocomplete="name"></label>
+      <canvas class="sign-pad" aria-label="Signature"></canvas>
+      <div class="sign-row"><button class="btn btn-outline sign-clear" type="button" data-t="gbClear"></button></div>
+      <p class="ks-status" aria-live="polite"></p>
+      <button class="btn btn-dark btn-block" type="submit" data-t="gbSign"></button>
+    </form>
+  </template>
+
+  <template id="tpl-voice">
+    <h2 class="sheet-title" data-t="vwTitle"></h2>
+    <p class="sheet-sub" data-t="vwHelp"></p>
+    <form class="form" novalidate>
+      <label class="field"><span data-t="yourName"></span><input name="name" type="text" maxlength="80" autocomplete="name"></label>
+      <div class="rec-wrap">
+        <button class="rec-btn" type="button" data-t-aria="vwRecord"><span></span></button>
+        <span class="rec-clock">0:15</span>
+      </div>
+      <audio class="rec-play" controls hidden></audio>
+      <p class="ks-status" aria-live="polite"></p>
+      <button class="btn btn-dark btn-block" type="submit" data-t="vwSend" disabled></button>
+    </form>
+  </template>
   <template id="tpl-hubungi">
     <h2 class="sheet-title" data-t="contact"></h2>
     <ul class="contacts" id="contactList"></ul>
