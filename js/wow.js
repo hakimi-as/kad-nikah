@@ -62,7 +62,45 @@
     osc.start(t0);
     osc.stop(t0 + dur + 0.05);
   }
+  // A wooden hinge: a slow pulse train through a resonant filter (stick-slip friction)
+  function creak(delay, dur, k) {
+    var a = audio();
+    if (!a) return;
+    k = k || 1;
+    var t0 = a.currentTime + delay;
+    var osc = a.createOscillator();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(31 * k, t0);
+    osc.frequency.linearRampToValueAtTime(18 * k, t0 + dur);
+    var f = a.createBiquadFilter();
+    f.type = "bandpass";
+    f.Q.value = 7;
+    f.frequency.setValueAtTime(620 * k, t0);
+    f.frequency.linearRampToValueAtTime(1020 * k, t0 + dur);
+    var g = a.createGain();
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(0.2, t0 + 0.3);
+    g.gain.setValueAtTime(0.2, t0 + dur * 0.65);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    var lfo = a.createOscillator(), depth = a.createGain();
+    lfo.frequency.value = 6.5;
+    depth.gain.value = 0.07;
+    lfo.connect(depth); depth.connect(g.gain);
+    osc.connect(f); f.connect(g); g.connect(master);
+    osc.start(t0); osc.stop(t0 + dur + 0.05);
+    lfo.start(t0); lfo.stop(t0 + dur + 0.05);
+  }
+
   var sfx = {
+    // Design v3's gate: the latch, two heavy doors creaking open, air rushing in, then a chime
+    gate: function () {
+      tone(68, 0.3, { type: "triangle", vol: 0.24 });
+      noise(0.08, { type: "highpass", freq: 1900, vol: 0.32, attack: 0.003 });
+      creak(0.18, 1.7, 1);
+      creak(0.32, 1.5, 1.22);
+      noise(1.8, { freq: 520, q: 0.4, vol: 0.07, attack: 0.6, delay: 0.4 });
+      setTimeout(function () { sfx.chime(); }, 1500);
+    },
     // Flowers brushed aside, wax seal cracking, flap lifting, card sliding out
     opening: function () {
       noise(0.6, { freq: 3200, q: 0.6, vol: 0.16, attack: 0.12 });
@@ -309,6 +347,11 @@
     // Still inside the guest's tap: unlock audio
     audio();
     sfx.opening();
+    fadeInMusic();
+  });
+  document.addEventListener("kn:gate", function () {
+    audio();
+    sfx.gate();
     fadeInMusic();
   });
   document.addEventListener("kn:scratch", function (e) { sfx.scratch(e.detail); });

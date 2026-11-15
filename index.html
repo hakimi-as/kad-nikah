@@ -37,9 +37,32 @@
 <body class="locked">
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="divider" viewBox="0 0 200 16">
-      <g fill="none" stroke="currentColor" stroke-width="1"><path d="M0 8h78M122 8h78"/></g>
-      <g fill="currentColor"><path d="M100 1l6 7-6 7-6-7z"/><path d="M86 5l3 3-3 3-3-3z"/><path d="M114 5l3 3-3 3-3-3z"/></g>
+    <defs>
+      <linearGradient id="silverG" x1="0" y1="0" x2=".9" y2="1">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset=".3" stop-color="#c6cbd0"/>
+        <stop offset=".5" stop-color="#f6f7f8"/>
+        <stop offset=".74" stop-color="#8a9198"/>
+        <stop offset="1" stop-color="#e2e5e8"/>
+      </linearGradient>
+      <!-- Embossed metal: the letters' own shape lit from the top-left, then a soft shadow -->
+      <filter id="emboss" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="blur"/>
+        <feSpecularLighting in="blur" surfaceScale="5" specularConstant="1.05" specularExponent="22" lighting-color="#ffffff" result="spec">
+          <feDistantLight azimuth="225" elevation="40"/>
+        </feSpecularLighting>
+        <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
+        <feComposite in="SourceGraphic" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".85" k4="0" result="lit"/>
+        <feDropShadow in="lit" dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".55"/>
+      </filter>
+    </defs>
+    <!-- The couple's monogram: silver initials inside a silver wreath (js/v3.js fills the letters) -->
+    <symbol id="medal" viewBox="0 0 400 400" overflow="visible">
+      <image href="assets/v3/wreath.webp" x="6" y="6" width="388" height="388"/>
+      <g filter="url(#emboss)" font-family="'Pinyon Script', 'Great Vibes', cursive" fill="url(#silverG)" font-size="176" text-anchor="middle">
+        <text class="medal-a" x="166" y="238">I</text>
+        <text class="medal-b" x="240" y="266">N</text>
+      </g>
     </symbol>
   </svg>
 
@@ -51,10 +74,13 @@
 
   <!-- ============ OPENING: carved wooden gate (tap to open) ============ -->
   <div class="v3-gate" id="v3Gate">
+    <div class="gate-light" aria-hidden="true"></div>
     <div class="door door-l"><img src="assets/v3/gate-l.webp" alt=""></div>
     <div class="door door-r"><img src="assets/v3/gate-r.webp" alt=""></div>
+    <img class="gate-vine gate-vine-l" src="assets/v3/vine.webp" alt="">
+    <img class="gate-vine gate-vine-r" src="assets/v3/vine.webp" alt="">
     <button class="gate-mono" id="gateOpen" type="button" data-t-aria="openInvite">
-      <span class="mono"><span class="mono-a"></span><span class="mono-b"></span></span>
+      <svg class="medal"><use href="#medal"/></svg>
     </button>
     <div class="gate-foot">
       <p class="gate-to" id="gateTo" hidden><small data-t="dearLabel"></small><b id="gateGuest"></b></p>
@@ -73,23 +99,32 @@
          Each .cap appears at its scene (data-at); js/v3.js moves the camera between them. -->
     <section class="track" id="storyA">
       <div class="stage">
-        <div class="scene" data-scene="house"><img src="assets/v3/house.webp" alt=""></div>
+        <div class="scene" data-scene="house">
+          <img src="assets/v3/house.webp" alt="">
+          <div class="sparkle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
         <div class="scene" data-scene="tree">
-          <img src="assets/v3/tree.webp" alt="" loading="lazy">
+          <img src="assets/v3/tree.webp" alt="">
           <div class="banner-text">
             <small data-t="welcome"></small>
             <span data-t="weddingOf"></span>
             <b data-c="groom"></b><i>&amp;</i><b data-c="bride"></b>
           </div>
         </div>
-        <div class="scene" data-scene="table"><img src="assets/v3/table.webp" alt="" loading="lazy"></div>
-        <img class="couple" src="assets/v3/couple.webp" alt="">
+        <div class="scene" data-scene="table"><img src="assets/v3/table.webp" alt=""></div>
+        <div class="rays" aria-hidden="true"></div>
+        <img class="actor" data-actor="couple" src="assets/v3/couple.webp" alt="">
+        <img class="actor" data-actor="groom" src="assets/v3/groom.webp" alt="">
+        <img class="actor" data-actor="bride" src="assets/v3/bride.webp" alt="">
+        <div class="fog" aria-hidden="true"></div>
+        <div class="fg" aria-hidden="true"><img src="assets/v3/fg-roses.webp" alt=""></div>
+        <div class="wipe" aria-hidden="true"></div>
 
         <div class="cap cap-hero" data-at="0">
-          <span class="mono mono-sm" aria-hidden="true"><span class="mono-a"></span><span class="mono-b"></span></span>
+          <svg class="medal medal-sm" aria-hidden="true"><use href="#medal"/></svg>
           <p class="v3-eyebrow">Walimatul Urus</p>
         </div>
-        <div class="scroll-cue v3-cue" aria-hidden="true"><b data-t="scrollDown"></b><span></span></div>
+        <div class="v3-cue" aria-hidden="true"><b data-t="scrollDown"></b><span></span></div>
 
         <div class="cap cap-top mist" data-at="2">
           <p class="v3-bismillah" lang="ar">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</p>
@@ -102,14 +137,16 @@
 
         <div class="cap cap-left mist" data-at="3">
           <img class="prop" src="assets/v3/prop-ring.webp" alt="">
-          <p class="v3-name" data-c="groomFull"></p>
+          <p class="v3-big" data-c="groom"></p>
+          <p class="v3-full" data-c="groomFull"></p>
           <p class="v3-small" data-t="sonOf"></p>
           <p class="v3-parents" data-c="groomParents"></p>
         </div>
 
         <div class="cap cap-right mist" data-at="4">
           <img class="prop" src="assets/v3/prop-ring.webp" alt="">
-          <p class="v3-name" data-c="brideFull"></p>
+          <p class="v3-big" data-c="bride"></p>
+          <p class="v3-full" data-c="brideFull"></p>
           <p class="v3-small" data-t="daughterOf"></p>
           <p class="v3-parents" data-c="brideParents"></p>
         </div>
@@ -209,8 +246,14 @@
     <!-- ============ STORY 2: verse, thanks, and the gate closes ============ -->
     <section class="track" id="storyB">
       <div class="stage">
-        <div class="scene" data-scene="house"><img src="assets/v3/house.webp" alt="" loading="lazy"></div>
-        <img class="couple" src="assets/v3/couple.webp" alt="" loading="lazy">
+        <div class="scene" data-scene="house">
+          <img src="assets/v3/house.webp" alt="" loading="lazy">
+          <div class="sparkle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <div class="rays" aria-hidden="true"></div>
+        <img class="actor" data-actor="couple" src="assets/v3/couple.webp" alt="" loading="lazy">
+        <div class="fog" aria-hidden="true"></div>
+        <div class="fg" aria-hidden="true"><img src="assets/v3/fg-roses.webp" alt="" loading="lazy"></div>
         <div class="door door-l"><img src="assets/v3/gate-l.webp" alt="" loading="lazy"></div>
         <div class="door door-r"><img src="assets/v3/gate-r.webp" alt="" loading="lazy"></div>
 
@@ -228,12 +271,12 @@
         </div>
 
         <div class="cap cap-hero" data-at="2">
-          <span class="mono mono-sm" aria-hidden="true"><span class="mono-a"></span><span class="mono-b"></span></span>
-          <p class="v3-eyebrow" data-t="footerFinal"></p>
+          <svg class="medal medal-sm" aria-hidden="true"><use href="#medal"/></svg>
+          <p class="v3-eyebrow v3-farewell" data-t="footerFinal"></p>
         </div>
 
-        <div class="cap cap-closed" data-at="3">
-          <span class="mono" aria-hidden="true"><span class="mono-a"></span><span class="mono-b"></span></span>
+        <div class="cap cap-closed" data-at="3" data-late>
+          <svg class="medal" aria-hidden="true"><use href="#medal"/></svg>
         </div>
       </div>
     </section>
