@@ -6,3 +6,5 @@ idea.txt
 /issue/
 # Full-size flower originals; the site uses the optimised copies in assets/florals
 /assets/flowers/
+# Gemini originals for design v3; tools/prep-v3.py makes the web copies in assets/v3
+/assets/v3/raw/

@@ -27,6 +27,9 @@ window.CONFIG = {
   hostMother: "Halimah binti Ahmad",
   hostSide: { en: "Family of the Groom", ms: "Keluarga Pengantin Lelaki" },
   childLabel: { en: "our son", ms: "putera kami" },
+  // Shown under each name ("Son of …" / "Daughter of …")
+  groomParents: "Rahman bin Yusof & Halimah binti Ahmad",
+  brideParents: "Mohammad Khairani bin Abdullah & Siti Aminah binti Hassan",
 
   // Tarikh & masa (ISO, waktu Malaysia +08:00) — used by countdown & calendar
   start: "2027-06-12T11:00:00+08:00",
@@ -35,6 +38,7 @@ window.CONFIG = {
   dayText: { en: "Saturday", ms: "Sabtu" },
   dateText: { en: "12 June 2027", ms: "12 Jun 2027" },
   dateShort: "12 . 06 . 2027",
+  hijriText: "", // optional, e.g. "6 Muharram 1449H"
   timeText: { en: "11:00 AM – 4:00 PM", ms: "11:00 pagi – 4:00 petang" },
   // Phone calendar file — if the date/time/venue changes, update this file too
   calendarFile: "assets/walimatul-urus.ics",

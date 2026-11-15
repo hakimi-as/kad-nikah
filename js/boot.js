@@ -24,9 +24,14 @@
     s.src = mainSrc;
     // The wow layer (sound, tilt, handwriting…) loads once the invitation itself is running
     s.onload = function () {
-      var w = document.createElement("script");
-      w.src = mainSrc.replace(/main\.js$/, "wow.js");
-      document.body.appendChild(w);
+      var extras = ["wow.js"];
+      if (document.getElementById("v3Gate")) extras.push("v3.js"); // design v3: gate + scenes
+      extras.forEach(function (name) {
+        var w = document.createElement("script");
+        w.src = mainSrc.replace(/main\.js$/, name);
+        w.async = false; // run in order
+        document.body.appendChild(w);
+      });
     };
     document.body.appendChild(s);
   }
