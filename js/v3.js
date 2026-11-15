@@ -57,7 +57,7 @@
   /* ---------- Text the shared renderer doesn't cover ---------- */
   function renderText() {
     // (The monogram is a picture, assets/v3/medal.webp: if the initials change, re-run
-    //  python tools/make-monogram.py --medal <A> <B> bodoni assets/v3/medal.webp)
+    //  python tools/make-monogram.py --medal <A> <B> allura assets/v3/medal.webp)
     // Optional details: hide their line when blank
     ["hijriText", "groomParents", "brideParents"].forEach(function (k) {
       $$('[data-c="' + k + '"]').forEach(function (n) { n.hidden = !n.textContent.trim(); });

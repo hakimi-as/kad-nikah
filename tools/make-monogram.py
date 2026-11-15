@@ -129,7 +129,7 @@ def letters_mask(a, b, letter_font, amp_font=None, thicken=0):
     return big.crop(big.getbbox())
 
 
-def medallion(a, b, letter_font, amp_font=None, thicken=0, rgb=(92, 18, 36)):
+def medallion(a, b, letter_font, amp_font=None, thicken=0, rgb=(92, 18, 36), fill=(.74, .5)):
     canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
     dd = int(SIZE * 0.64)
     shadow = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
@@ -141,8 +141,7 @@ def medallion(a, b, letter_font, amp_font=None, thicken=0, rgb=(92, 18, 36)):
     wreath = Image.open(WREATH).convert("RGBA").resize((SIZE, SIZE), Image.LANCZOS)
     canvas.alpha_composite(wreath)
     mask = letters_mask(a, b, letter_font, amp_font, thicken)
-    room = dd * 0.74
-    k = min(room / mask.width, dd * 0.5 / mask.height)
+    k = min(dd * fill[0] / mask.width, dd * fill[1] / mask.height)
     mask = mask.resize((int(mask.width * k), int(mask.height * k)), Image.LANCZOS)
     let = metal(mask)
     sh = Image.new("RGBA", mask.size, (0, 0, 0, 0))
@@ -154,12 +153,31 @@ def medallion(a, b, letter_font, amp_font=None, thicken=0, rgb=(92, 18, 36)):
 
 
 GV = ROOT / "assets" / "fonts" / "GreatVibes-Regular.ttf"
+ALLURA = ROOT / "tools" / "fonts" / "Allura-Regular.ttf"  # OFL, see Allura-OFL.txt
 MEDALLIONS = {
+    # the one in use: flowing calligraphy that still reads clearly as "I & N"
+    "allura": dict(letter_font=ALLURA, amp_font=ALLURA, thicken=9, fill=(.86, .62)),
     "bodoni": dict(letter_font=WIN / "BOD_I.TTF", amp_font=GV),
     "vibes": dict(letter_font=GV, amp_font=None, thicken=9),
     "edwardian": dict(letter_font=WIN / "ITCEDSCR.TTF", amp_font=None, thicken=11),
     "bodoni-green": dict(letter_font=WIN / "BOD_I.TTF", amp_font=GV, rgb=(14, 62, 46)),
 }
+
+
+def font_sheet(a, b, font_dir, out, thicken=7):
+    """Every .ttf in font_dir as a medallion, to pick the calligraphy."""
+    door = Image.open(ROOT / "assets" / "v3" / "raw" / "gate.jpg").convert("RGBA")
+    door = door.crop((300, 700, 1236, 1636)).resize((360, 360))
+    fonts = sorted(Path(font_dir).glob("*.ttf"))
+    cols = 4
+    s = Image.new("RGB", (360 * cols, 360 * ((len(fonts) + cols - 1) // cols)))
+    for i, f in enumerate(fonts):
+        t = door.copy()
+        t.alpha_composite(medallion(a, b, f, f, thicken).resize((340, 340), Image.LANCZOS), (10, 6))
+        ImageDraw.Draw(t).text((8, 344), f.stem, fill=(255, 255, 255, 255))
+        s.paste(t.convert("RGB"), ((i % cols) * 360, (i // cols) * 360))
+    s.save(out)
+    print(out)
 
 
 def medal_sheet(a, b, out):
@@ -207,6 +225,8 @@ def sheet(a, b, out):
 if __name__ == "__main__":
     if sys.argv[1] == "--sheet":
         sheet("I", "N", sys.argv[2])
+    elif sys.argv[1] == "--fonts":   # --fonts <dir with .ttf> out.png
+        font_sheet("I", "N", sys.argv[2], sys.argv[3])
     elif sys.argv[1] == "--medals":
         medal_sheet("I", "N", sys.argv[2])
     elif sys.argv[1] == "--medal":   # --medal A B style out.webp
