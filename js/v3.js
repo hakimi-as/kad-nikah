@@ -459,6 +459,13 @@
   var gateMono = $("#gateOpen");
   var heroMono = $(".cap-hero .mono", track);
   if (KN.guestName) { $("#gateGuest").textContent = KN.guestName; $("#gateTo").hidden = false; }
+  // While the gate is closed the page must not move: iOS ignores overflow:hidden on the
+  // page, so swipes on the gate are stopped here (otherwise the garden underneath scrolls
+  // and the browser bars slide, showing space around the gate)
+  function holdStill(e) { if (gate.isConnected && !gate.classList.contains("gone")) e.preventDefault(); }
+  ["touchmove", "wheel"].forEach(function (t) { document.addEventListener(t, holdStill, { passive: false }); });
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  window.scrollTo(0, 0);
   document.body.classList.add("gate-closed"); // hides the garden's own monogram until it lands
   requestAnimationFrame(function () { gate.classList.add("ready"); });
 

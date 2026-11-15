@@ -49,6 +49,9 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
 .v3-gate {
   position: fixed;
   inset: 0;
+  height: 100vh;
+  height: 100lvh; /* covers the screen even when the browser bars slide away */
+  bottom: auto;
   z-index: 60;
   overflow: hidden;
 }
