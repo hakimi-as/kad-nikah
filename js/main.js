@@ -26,7 +26,23 @@
   function t(key) { return I18N[lang][key] || I18N.en[key] || ""; }
   function fmt(s, vals) { return s.replace(/\{(\w+)\}/g, function (_, k) { return vals[k]; }); }
   var hasDB = !!(window.DB && DB.client);
-  var scroller = document.getElementById("scroller"); // the page scrolls here, not the document
+  // The page scrolls inside #scroller (iOS quirks with the document, see index.html)…
+  // except design v3, where the document itself scrolls so the browser's address bar and
+  // toolbar can collapse and the garden gets the whole screen. Both look the same to the code.
+  var V3 = document.documentElement.classList.contains("v3");
+  var scroller = V3 ? docScroller() : document.getElementById("scroller");
+  function docScroller() {
+    var se = document.scrollingElement || document.documentElement;
+    return {
+      get scrollTop() { return window.pageYOffset; },
+      set scrollTop(y) { window.scrollTo(0, y); },
+      get scrollHeight() { return se.scrollHeight; },
+      get clientHeight() { return window.innerHeight; },
+      getBoundingClientRect: function () { return { top: 0, left: 0 }; },
+      addEventListener: function (t, f, o) { window.addEventListener(t, f, o); },
+      classList: document.documentElement.classList
+    };
+  }
   // Key moments are announced as events; js/wow.js reacts (sound, tilt, handwriting…)
   function emit(name, detail) { document.dispatchEvent(new CustomEvent(name, { detail: detail })); }
 
@@ -151,6 +167,7 @@
       b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
     });
     document.documentElement.classList.add("booted"); // lets the opening screen fade in
+    emit("kn:lang");
   }
 
   function setLang(next) {
@@ -168,9 +185,10 @@
   renderAll();
 
   /* ---------- Scratch card ---------- */
+  // Design v3 opens with a gate instead (js/v3.js), so the scratch card may be absent
   var card = $("#scratchCard");
   var canvas = $("#scratch");
-  var ctx = canvas.getContext("2d");
+  var ctx = canvas ? canvas.getContext("2d") : null;
   var cw = 0, ch = 0, dpr = 1, drawing = false, last = null;
   var revealed = false, foilReady = false;
   var REVEAL_AT = .3; // share of the arch that must be scratched
@@ -285,6 +303,7 @@
     if (!revealed && cellsTotal && cellsHit / cellsTotal >= REVEAL_AT) reveal();
   }
 
+  if (canvas) {
   canvas.addEventListener("pointerdown", function (e) {
     if (!foilReady) return;
     drawing = true;
@@ -304,6 +323,7 @@
   ["pointerup", "pointercancel"].forEach(function (type) {
     canvas.addEventListener(type, function () { drawing = false; check(); });
   });
+  }
 
   function reveal() {
     if (revealed) return;
@@ -324,15 +344,16 @@
     lastWidth = card.getBoundingClientRect().width;
     paintFoil();
   }
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupFoil);
-  else if (document.readyState === "complete") setupFoil(); // started late by boot.js
-  else window.addEventListener("load", setupFoil);
-  window.addEventListener("resize", function () {
-    var w = card.getBoundingClientRect().width;
-    if (!revealed && Math.abs(w - lastWidth) > 1) setupFoil();
-  });
-
-  $("#skipBtn").addEventListener("click", reveal);
+  if (card) {
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(setupFoil);
+    else if (document.readyState === "complete") setupFoil(); // started late by boot.js
+    else window.addEventListener("load", setupFoil);
+    window.addEventListener("resize", function () {
+      var w = card.getBoundingClientRect().width;
+      if (!revealed && Math.abs(w - lastWidth) > 1) setupFoil();
+    });
+    $("#skipBtn").addEventListener("click", reveal);
+  }
 
   /* ---------- Confetti ---------- */
   function confetti() {
@@ -490,9 +511,9 @@
     try { return decodeURIComponent(m[1].replace(/\+/g, " ")).trim().slice(0, 80); } catch (e) { return ""; }
   })();
   var envelope = $("#envelope");
-  if (guestName) { $("#envGuest").textContent = guestName; $("#envTo").hidden = false; }
-  $("#sealMono").textContent = C.groom.charAt(0) + "&" + C.bride.charAt(0);
-  $("#envSeal").addEventListener("click", function () {
+  if (guestName && $("#envGuest")) { $("#envGuest").textContent = guestName; $("#envTo").hidden = false; }
+  if (envelope) $("#sealMono").textContent = C.groom.charAt(0) + "&" + C.bride.charAt(0);
+  if (envelope) $("#envSeal").addEventListener("click", function () {
     envelope.classList.add("opening");
     buzz([18, 40, 18]);
     emit("kn:seal"); // first, while still inside the tap: sound + motion permission need it
@@ -510,16 +531,32 @@
     opened = true;
     var gate = $("#gate");
     scroller.scrollTop = 0;
-    gate.classList.add("gone");
     document.body.classList.remove("locked");
     $("#nav").hidden = false;
     playMusic(); // no-op if it's already playing from the seal tap
     if (!player.hidden) openFor(5000); // show the song title once the invitation is visible
-    setTimeout(function () { gate.remove(); }, 1100);
+    if (gate) {
+      gate.classList.add("gone");
+      setTimeout(function () { gate.remove(); }, 1100);
+    }
     if (isWeddingDay()) setTimeout(confetti, 1200); // the big day!
     emit("kn:open");
   }
-  $("#openBtn").addEventListener("click", openInvitation);
+  if ($("#openBtn")) $("#openBtn").addEventListener("click", openInvitation);
+
+  // For js/v3.js (design v3 drives its own opening gate and story scenes)
+  window.KN = {
+    scroller: scroller,
+    open: openInvitation,
+    playMusic: playMusic,
+    emit: emit,
+    buzz: buzz,
+    guestName: guestName,
+    lang: function () { return lang; },
+    tr: tr,
+    t: t,
+    openSheet: function (name) { openSheet(name); }
+  };
 
   /* ---------- Countdown ---------- */
   var cd = { d: $("#cdD"), h: $("#cdH"), m: $("#cdM"), s: $("#cdS") };
@@ -577,7 +614,7 @@
 
   // After typing, iOS can leave the document shifted where the keyboard was. The
   // document should never be scrolled here (only #scroller is), so reset it to 0.
-  document.addEventListener("focusout", function () {
+  if (!V3) document.addEventListener("focusout", function () {
     setTimeout(function () {
       var a = document.activeElement;
       if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; // moved to another field

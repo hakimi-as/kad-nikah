@@ -1,0 +1,581 @@
+/* ============================================================
+   Design v3: carved gate + a garden the camera moves through.
+   Layout and motion are driven by js/v3.js; this file is the look.
+   ============================================================ */
+:root {
+  --v3-ink: #3d2614;
+  --v3-ink-soft: #6a4a30;
+  --v3-maroon: #6e1a2b;
+  --v3-gold: #e9cf8e;
+  --v3-script: "Kaushan Script", "Playball", cursive; /* brush script, like the video */
+  --v3-sans: "Quicksand", "Montserrat", system-ui, sans-serif;
+}
+html.v3, html.v3 body { background: #1d140c; }
+/* overflow:hidden would stop the stages from sticking; clip trims sideways without that */
+html.v3 .app { overflow: visible; overflow-x: clip; padding-bottom: 0; background: #1d140c; }
+
+/* The document itself scrolls (not #scroller), so phone browsers collapse their address bar
+   and toolbar and the garden gets the whole screen */
+html.v3, html.v3 body { height: auto; overflow: visible; overflow-x: clip; }
+html.v3 body.locked, html.v3 body.sheet-open { overflow: hidden; }
+html.v3 .scroller { height: auto; overflow: visible; }
+/* One swipe = one scene (snap points are added by js/v3.js) */
+html.v3 { scroll-snap-type: y mandatory; }
+html.v3.no-snap { scroll-snap-type: none; }
+.v3-gate { touch-action: none; overscroll-behavior: none; }
+.snap {
+  position: absolute;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+/* ---------- Monogram: 3D silver Edwardian Script (rendered in Gemini) ---------- */
+.mono {
+  display: block;
+  width: min(78vw, 340px);
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
+}
+.mono-sm { width: 210px; }
+/* over the pale sky the silver needs a soft dark halo to read, like the video's monogram */
+.cap-hero .mono { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .65)) drop-shadow(0 0 22px rgba(25, 15, 6, .55)); }
+body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N flies here */
+
+/* ---------- Opening: the carved gate, over the garden itself ---------- */
+.v3-gate {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+}
+.v3-gate.gone { pointer-events: none; } /* the doors have swung out of the picture: nothing to fade */
+
+/* Two door leaves that swing open towards the guest (and back shut at the end) */
+.doors {
+  position: absolute;
+  inset: 0;
+  perspective: 1100px;
+  perspective-origin: 50% 55%;
+  pointer-events: none;
+}
+.leaf {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.3%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  will-change: transform;
+}
+.leaf img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 199%;
+  max-width: none;
+  object-fit: cover;
+}
+.leaf-l { left: 0; transform-origin: 0 50%; }
+.leaf-r { right: 0; transform-origin: 100% 50%; }
+.leaf-l img { left: 0; }
+.leaf-r img { right: 0; }
+/* the leaf's thick edge, and the shadow falling over it as it turns from the light */
+.leaf::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  z-index: 1;
+}
+.leaf-l::before { right: 0; background: linear-gradient(90deg, transparent, rgba(20, 10, 4, .55)); }
+.leaf-r::before { left: 0; background: linear-gradient(-90deg, transparent, rgba(20, 10, 4, .55)); }
+.leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #0d0703;
+  opacity: calc(var(--shade, 0) * .7);
+}
+.v3-gate .leaf { transition: transform 2.2s cubic-bezier(.42, 0, .22, 1); }
+.v3-gate .leaf::after { transition: opacity 2.2s ease; }
+.v3-gate.opening .leaf-l { transform: rotateY(-104deg); }
+.v3-gate.opening .leaf-r { transform: rotateY(104deg); }
+.v3-gate.opening .leaf::after { opacity: .7; }
+
+.gate-mono {
+  position: absolute;
+  left: 50%;
+  top: 47%;
+  z-index: 3;
+  width: min(80vw, 340px);
+  transform: translate(-50%, -50%);
+}
+.gate-mono .mono { width: 100%; animation: monoShine 3.6s ease-in-out infinite; }
+@keyframes monoShine { 50% { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)) brightness(1.18); } }
+.v3-gate.opening .gate-mono { pointer-events: none; }
+.v3-gate.opening .gate-mono .mono { animation: none; }
+
+.gate-foot {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 8vh);
+  z-index: 3;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .85), 0 0 16px rgba(0, 0, 0, .7);
+  transition: opacity .5s ease;
+}
+.v3-gate.opening .gate-foot { opacity: 0; }
+.gate-to { margin-bottom: 14px; font-family: var(--serif); font-size: 1.15rem; }
+.gate-to small { display: block; font-family: var(--sans); font-size: .62rem; letter-spacing: .28em; text-transform: uppercase; opacity: .85; }
+.gate-to b { font-family: var(--v3-script); font-weight: 400; font-size: 1.9rem; }
+.gate-hint {
+  display: inline-block;
+  padding: 9px 18px;
+  border: 1px solid rgba(255, 255, 255, .45);
+  border-radius: 999px;
+  background: rgba(20, 12, 6, .35);
+  font-family: var(--sans);
+  font-size: .64rem;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  animation: hintPulse 2.2s ease-in-out infinite;
+}
+@keyframes hintPulse { 50% { opacity: .5; } }
+
+/* ---------- The garden: one picture the camera travels through ---------- */
+.track { position: relative; }
+.stage {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: var(--stage-h, 100vh);
+  overflow: hidden;
+  background: #1d140c;
+}
+/* sized by js/v3.js each frame (resized, not scaled, so it's always drawn sharp);
+   1em = 1/1000 of the garden's width */
+.world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+.world .tile {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: calc(25% + 1px); /* overlap a pixel so no seam shows between tiles */
+}
+.world .tile:nth-child(1) { left: 0; }
+.world .tile:nth-child(2) { left: 25%; }
+.world .tile:nth-child(3) { left: 50%; }
+.world .tile:nth-child(4) { left: 75%; }
+.couple {
+  position: absolute;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 1em 1em rgba(30, 20, 8, .35));
+}
+
+/* Flowers right in front of the lens: two repeating strips, moved only by GPU transforms
+   (js/v3.js eases them after the camera); the nearer one is softer, like real depth of field */
+.fg {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.fg-layer {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  transform-origin: 0 100%;
+  will-change: transform, opacity;
+}
+.fg-sway {
+  background: url("../assets/v3/world/fg-strip.webp") 0 100% repeat-x;
+  transform-origin: 50% 100%;
+  animation: fgBreeze 6.5s ease-in-out infinite alternate;
+}
+.fg-back .fg-sway { filter: blur(.6px) brightness(.92); animation-duration: 8s; animation-delay: -3s; }
+.fg-front .fg-sway { filter: blur(2.2px) brightness(.85); }
+.fg-front { bottom: -10px; }
+/* a breeze through the leaves: the tops lean, the roots stay put */
+@keyframes fgBreeze {
+  0% { transform: skewX(-1.2deg); }
+  50% { transform: skewX(.6deg) translateX(3px); }
+  100% { transform: skewX(1.4deg) translateX(-2px); }
+}
+/* Sparkle on the fountain's water (placed on the picture itself) */
+.sparkle { position: absolute; left: 44.5%; top: 60%; width: 5.5%; height: 9%; pointer-events: none; }
+.sparkle i {
+  position: absolute;
+  width: 1.4em;
+  height: 1.4em;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 1.6em .5em rgba(255, 255, 255, .8);
+  opacity: 0;
+  animation: twinkle 2.4s ease-in-out infinite;
+}
+.sparkle i:nth-child(1) { left: 42%; top: 10%; animation-delay: .1s; }
+.sparkle i:nth-child(2) { left: 30%; top: 38%; animation-delay: .7s; }
+.sparkle i:nth-child(3) { left: 58%; top: 34%; animation-delay: 1.3s; }
+.sparkle i:nth-child(4) { left: 20%; top: 70%; animation-delay: 1.9s; }
+.sparkle i:nth-child(5) { left: 70%; top: 68%; animation-delay: .4s; }
+.sparkle i:nth-child(6) { left: 48%; top: 82%; animation-delay: 1.6s; }
+.sparkle i:nth-child(7) { left: 84%; top: 52%; animation-delay: 1s; }
+@keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .95; transform: scale(1); } }
+
+/* The gate shutting at the end sits over the garden */
+.stage .doors { z-index: 5; }
+.stage .leaf { visibility: hidden; }
+
+/* The embroidered drape: a sharper patch laid exactly over the garden picture */
+.world .drape { position: absolute; left: 29.979%; top: 7.986%; width: 17.239%; height: 62.014%; }
+
+/* ---------- Captions ---------- */
+.cap {
+  position: absolute;
+  z-index: 6;
+  left: 14px;
+  right: 14px;
+  text-align: center;
+  color: var(--v3-ink);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  will-change: transform, opacity;
+}
+.cap.on { pointer-events: auto; }
+.cap-hero { top: calc(env(safe-area-inset-top) + 7%); color: #fff; }
+.cap-hero::before { /* a soft shade so silver and white read against a pale sky */
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -20px 8% -10px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(35, 22, 10, .42), rgba(35, 22, 10, .18) 60%, transparent);
+}
+.cap-top { top: calc(env(safe-area-inset-top) + 62px); }
+.cap-mid { top: 50%; margin-top: -170px; }
+.cap-left { top: 37%; left: 4px; right: 40%; }
+.cap-right { top: 37%; right: 4px; left: 40%; }
+.cap-closed { top: 50%; left: 0; right: 0; margin-top: calc(min(78vw, 340px) * -.23); }
+.cap-closed .mono { width: min(78vw, 340px); }
+
+/* Words blur into focus line by line once the scene settles, like the video */
+.cap > * {
+  opacity: 0;
+  filter: blur(7px);
+  transform: translateY(8px);
+  transition: opacity .7s ease, filter .9s ease, transform .9s cubic-bezier(.2, .8, .2, 1);
+}
+.cap.on > * { opacity: 1; filter: none; transform: none; }
+.cap.on > :nth-child(2) { transition-delay: .12s; }
+.cap.on > :nth-child(3) { transition-delay: .24s; }
+.cap.on > :nth-child(4) { transition-delay: .36s; }
+.cap.on > :nth-child(5) { transition-delay: .48s; }
+.cap.on > :nth-child(6) { transition-delay: .6s; }
+.cap.on > :nth-child(n+7) { transition-delay: .7s; }
+.cap-hero > *, .cap-closed > * { filter: none; } /* the monogram stays crisp */
+
+/* Soft white mist behind the words, puffing in with them */
+.mist { padding: 26px 22px 24px; }
+.mist::before, .mist::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  opacity: 0;
+  transform: scale(.85);
+  transition: opacity .45s ease, transform .9s cubic-bezier(.2, .8, .2, 1);
+}
+.mist::before { inset: -26px -30px; background: url("../assets/v3/mist.webp") center / 100% 100% no-repeat; }
+.mist::after { /* a denser core behind the words themselves */
+  inset: 10px 0;
+  border-radius: 48px;
+  background: rgba(255, 255, 255, .5);
+  filter: blur(14px);
+}
+.cap.on.mist::before, .cap.on.mist::after { opacity: 1; transform: none; }
+
+/* Little props pop in with their scene */
+.cap > .prop {
+  display: block;
+  width: 62px;
+  height: auto;
+  margin: 0 auto 6px;
+  filter: drop-shadow(0 4px 5px rgba(60, 30, 10, .25));
+  transform: scale(.5) translateY(14px);
+  transition: transform .8s cubic-bezier(.34, 1.56, .64, 1), opacity .4s ease;
+}
+.cap.on > .prop { transform: none; filter: drop-shadow(0 4px 5px rgba(60, 30, 10, .25)); }
+
+.v3-eyebrow {
+  margin-top: 4px;
+  font-family: var(--sans);
+  font-size: .72rem;
+  font-weight: 500;
+  letter-spacing: .34em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8), 0 0 14px rgba(0, 0, 0, .55);
+}
+.v3-farewell { font-family: var(--v3-script); font-size: 1.9rem; line-height: 1.3; color: #fff; text-shadow: 0 2px 6px rgba(0, 0, 0, .7), 0 0 18px rgba(0, 0, 0, .5); }
+.v3-bismillah { font-family: var(--arabic); font-size: 1.5rem; line-height: 1.6; margin-bottom: 6px; }
+.v3-body { font-family: var(--v3-sans); font-weight: 500; font-size: .92rem; line-height: 1.55; color: var(--v3-ink); }
+.v3-body em { font-size: .92em; color: var(--v3-ink-soft); }
+.v3-host { margin: 8px 0 10px; font-family: var(--v3-script); font-weight: 400; font-size: 1.45rem; line-height: 1.35; }
+.v3-big {
+  font-family: var(--v3-script);
+  font-size: 3.3rem;
+  line-height: 1.05;
+  color: #4a2a12;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7);
+}
+.v3-full { margin-top: 4px; font-family: var(--v3-sans); font-weight: 600; font-size: .9rem; line-height: 1.25; }
+.v3-small { margin-top: 6px; font-family: var(--sans); font-size: .6rem; letter-spacing: .22em; text-transform: uppercase; color: var(--v3-ink-soft); }
+.v3-parents { margin-top: 2px; font-family: var(--v3-script); font-size: 1.15rem; line-height: 1.3; }
+.v3-title { font-family: var(--v3-script); font-size: 2.6rem; line-height: 1.1; color: #4a2a12; text-shadow: 0 1px 0 rgba(255, 255, 255, .7); }
+.v3-date { font-family: var(--v3-sans); font-weight: 700; font-size: 1.5rem; letter-spacing: .04em; }
+.v3-venue { margin: 4px 0 2px; font-family: var(--v3-script); font-size: 1.6rem; }
+.v3-verse-ar { font-family: var(--arabic); font-size: 1.3rem; line-height: 1.8; direction: rtl; }
+.v3-verse { margin-top: 6px; font-family: var(--v3-sans); font-weight: 500; font-size: .88rem; line-height: 1.4; }
+.v3-doa { margin-top: 10px; font-style: italic; }
+.v3-hashtag { margin-top: 8px; font-family: var(--sans); font-size: .78rem; font-weight: 600; letter-spacing: .12em; color: var(--v3-maroon); }
+
+.btn-v3 {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 10px 18px;
+  border: 1px solid rgba(90, 52, 24, .55);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .6);
+  font-family: var(--sans);
+  font-size: .66rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #5a3418;
+  transition: transform .2s ease, background-color .2s ease;
+}
+.btn-v3:active { transform: scale(.96); }
+.btn-v3-solid { border-color: var(--v3-maroon); background: var(--v3-maroon); color: #fff; box-shadow: 0 6px 14px rgba(110, 26, 43, .3); }
+.btn-v3.btn-sm { margin: 0; padding: 7px 11px; font-size: .58rem; }
+.v3-btns { display: flex; justify-content: center; gap: 10px; }
+
+/* Itinerary */
+.v3-tl { list-style: none; margin-top: 6px; text-align: left; display: inline-block; }
+.v3-tl li { display: grid; grid-template-columns: 5.6em 1fr; gap: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(90, 52, 24, .22); }
+.v3-tl li:last-child { border-bottom: 0; }
+.v3-tl .tl-time { font-family: var(--sans); font-size: .7rem; font-weight: 600; letter-spacing: .04em; color: var(--v3-maroon); padding-top: 3px; }
+.v3-tl .tl-title { font-family: var(--v3-sans); font-weight: 700; font-size: .95rem; line-height: 1.25; }
+.v3-tl .tl-note { font-family: var(--v3-sans); font-weight: 500; font-size: .8rem; color: var(--v3-ink-soft); }
+
+/* Contacts */
+.v3-contacts { list-style: none; margin-top: 8px; }
+.v3-contacts li { display: flex; align-items: center; gap: 6px; padding: 6px 0; }
+.v3-contacts .who { flex: 1; text-align: left; font-family: var(--v3-sans); font-weight: 700; font-size: 1.08rem; line-height: 1.15; }
+.v3-contacts .who small { display: block; font-family: var(--sans); font-weight: 500; font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; color: var(--v3-ink-soft); }
+
+/* Countdown under the RSVP */
+.v3-cd { margin-top: 14px; padding: 0; }
+.v3-cd .cd-grid { gap: 6px; margin-top: 4px; }
+.v3-cd .cd-box { padding: 6px 0; background: none; border: 0; box-shadow: none; }
+.v3-cd .cd-box::after { display: none; }
+.v3-cd .cd-box b { font-family: var(--v3-sans); font-weight: 700; font-size: 1.6rem; color: #4a2a12; }
+.v3-cd .cd-box span { font-family: var(--sans); font-size: .54rem; letter-spacing: .14em; color: var(--v3-ink-soft); }
+.v3-cd .cd-note, .v3-cd .cd-today, .v3-cd .cd-finale { color: var(--v3-maroon); background: none; -webkit-text-fill-color: currentColor; }
+.v3-cd .cd-over { color: var(--v3-ink); }
+
+/* Scroll cue on the first scene */
+.v3-cue {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 96px);
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #fff;
+  font-family: var(--sans);
+  font-size: .6rem;
+  font-weight: 500;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .8);
+  pointer-events: none;
+}
+.v3-cue span {
+  width: 1px;
+  height: 26px;
+  background: linear-gradient(rgba(255, 255, 255, .9), transparent);
+  animation: cueDrop 1.8s ease-in-out infinite;
+}
+@keyframes cueDrop { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+/* ---------- Memories, wishes and guest photos, inside their camera stops ---------- */
+.cap-wide { left: 6px; right: 6px; }
+.cap-wide .gallery { padding-top: 22px; padding-bottom: 18px; }
+.cap-wide .polaroid { flex-basis: 200px; }
+.cap-wide #wishesSection + #guestSection:not([hidden]) { margin-top: 14px; }
+.cap-wide .wish-stage { margin: 8px auto 0; max-width: 330px; }
+.v3-subtitle { font-family: var(--v3-script); font-size: 1.8rem; line-height: 1.1; color: #4a2a12; }
+.cap-wide .photo-stack { margin: 10px auto 0; }
+.cap-wide .guest-empty { font-family: var(--v3-sans); font-size: .85rem; color: var(--v3-ink-soft); }
+
+/* Floating controls sit over paintings now: give them a darker glass */
+html.v3 .lang-toggle { background: rgba(29, 20, 12, .55); }
+
+/* ---------- Navigation: silver seal menu + chapter dots (replaces the app bar) ---------- */
+html.v3 .nav, html.v3 body > .lang-toggle { display: none !important; }
+.seal-btn {
+  position: fixed;
+  z-index: 40;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: max(12px, calc(50% - 228px));
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(80, 52, 30, .75), rgba(24, 14, 8, .78));
+  border: 1px solid rgba(233, 207, 142, .55);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .15);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  transition: transform .2s ease;
+}
+.seal-btn img { width: 40px; height: auto; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+.seal-btn:active { transform: scale(.94); }
+body.photos-mode .seal-btn, body.photos-mode .chapter-dots { display: none; }
+
+.chapter-dots {
+  position: fixed;
+  z-index: 40;
+  top: 50%;
+  right: max(6px, calc(50% - 236px));
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  opacity: .35; /* faint at rest; js/v3.js brightens them for a moment after each move */
+  transition: opacity .6s ease;
+}
+.chapter-dots.show { opacity: 1; }
+.chapter-dots .dot {
+  width: 20px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+}
+.chapter-dots .dot::before {
+  content: "";
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .7);
+  box-shadow: 0 0 3px rgba(0, 0, 0, .6);
+  transition: height .35s ease, background-color .35s ease;
+}
+.chapter-dots .dot.on::before { height: 12px; background: var(--v3-gold); }
+
+.v3-menu {
+  position: fixed;
+  z-index: 70;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100vh;
+  height: 100dvh; /* the visible screen: the browser bars can't cut it off */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: rgba(20, 12, 6, .74);
+  -webkit-backdrop-filter: blur(14px) saturate(1.1);
+  backdrop-filter: blur(14px) saturate(1.1);
+  opacity: 0;
+  transition: opacity .35s ease;
+}
+.v3-menu.open { opacity: 1; }
+.v3-menu-panel {
+  min-height: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: calc(env(safe-area-inset-top) + 14px) 18px calc(env(safe-area-inset-bottom) + 18px);
+}
+.v3-menu-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.v3-menu-head .lang-toggle { position: static; justify-self: start; margin: 0; }
+.v3-menu-mono { width: 118px; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, .5)); }
+.v3-menu-close {
+  justify-self: end;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(233, 207, 142, .45);
+  color: #f6ecd6;
+  font-size: 1rem;
+}
+/* chapters as a two-column grid of small tiles: all 13 fit without scrolling */
+.v3-menu-list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.v3-menu-list button {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  padding: 7px 12px;
+  border: 1px solid rgba(233, 207, 142, .22);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .05);
+  font-family: var(--v3-script);
+  font-size: 1.12rem;
+  line-height: 1.1;
+  color: #f6ecd6;
+  text-align: left;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .4s ease, transform .4s ease, background-color .2s, border-color .2s;
+}
+.v3-menu.open .v3-menu-list button { opacity: 1; transform: none; }
+.v3-menu-list li:nth-child(2n) button { transition-delay: .04s; }
+.v3-menu-list button small { font-family: var(--v3-sans); font-size: .56rem; font-weight: 700; letter-spacing: .14em; color: var(--v3-gold); }
+.v3-menu-list button.here { border-color: var(--v3-gold); background: rgba(233, 207, 142, .14); }
+.v3-menu-list button:active { background: rgba(233, 207, 142, .2); }
+.v3-menu-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.v3-menu-actions .btn-v3 { margin: 0; padding: 13px 10px; }
+.btn-v3-ghost { background: transparent; border-color: rgba(233, 207, 142, .55); color: #f6ecd6; }
+.v3-menu .lang-toggle { transform: none !important; opacity: 1 !important; pointer-events: auto !important; }
+@media (prefers-reduced-motion: reduce) {
+  .v3-gate .leaf { transition-duration: .01s; }
+  .gate-mono .mono, .gate-hint, .sparkle i, .v3-cue span, .fg-sway { animation: none; }
+  .cap > * { filter: none; transition-duration: .01s; }
+}
+.v3-menu-list li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.v3-menu-list li:last-child:nth-child(odd) button { align-items: center; }

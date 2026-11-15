@@ -10,6 +10,7 @@
 
   // Keys organizers can edit (everything except Supabase connection and gallery placeholders)
   var KEYS = ["groom", "bride", "groomFull", "brideFull", "hostFather", "hostMother", "hostSide", "childLabel",
+    "groomParents", "brideParents", "hijriText",
     "start", "end", "dayText", "dateText", "dateShort", "timeText", "calendarFile",
     "venue", "address", "mapsQuery", "mapsUrl", "wazeUrl", "itinerary",
     "rsvpWhatsApp", "rsvpNote", "rsvpMaxPax", "contacts", "hashtag", "music", "playlist", "defaultLang"];
@@ -153,6 +154,8 @@
     textField(g, "bride", "Bride's short name");
     textField(g, "groomFull", "Groom's full name");
     textField(g, "brideFull", "Bride's full name");
+    textField(g, "groomParents", "Groom's parents (\"Son of …\")", { placeholder: "Father & Mother" });
+    textField(g, "brideParents", "Bride's parents (\"Daughter of …\")", { placeholder: "Father & Mother" });
     textField(g, "hashtag", "Hashtag", { placeholder: "#NameNameBersatu" });
 
     g = group(form, "Hosts", "The parents inviting the guests.");
@@ -173,6 +176,7 @@
     });
     g.appendChild(row);
     data.__dt = dt;
+    textField(g, "hijriText", "Hijri date (optional)", { placeholder: "6 Muharram 1449H" });
 
     g = group(form, "Venue & maps");
     textField(g, "venue", "Venue name");
