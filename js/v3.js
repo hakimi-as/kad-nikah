@@ -11,8 +11,10 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var STEP = 0.9;                  // screens of scrolling from one scene to the next
-  var SCENE_RATIO = 1200 / 2150;   // width / height of the scene paintings
-  var ACTOR_RATIO = { couple: 1000 / 1610, groom: 900 / 2248, bride: 900 / 1909 };
+  var SCENE_RATIO = 1144 / 2048;   // width / height of the scene pictures (assets/v3/real)
+  var ACTOR_RATIO = { couple: 900 / 1460, groom: 800 / 1982, bride: 800 / 2291 };
+  // The garden gate's opening (centre of the arch) in the gate pictures, 0–1
+  var GATE = { x: .52, y: .53, zoom: 1.45, pushX: .52, pushY: .56, pushZoom: 3.4 };
 
   /* Keyframes, one per scene.
      cam:   [x, y, zoom]  the point of the painting (0–1) brought to the centre of the screen
@@ -22,25 +24,25 @@
      hold:  ms the autoplay lingers on this scene */
   var FRAMES = {
     storyA: [
-      { scene: "house", cam: [.5, .62, 1], couple: [.5, .97, .42, 1], hold: 4200 },            // arrival
-      { scene: "tree", cam: [.52, .44, 1.04], hold: 4200 },                                    // welcome banner
-      { scene: "house", cam: [.5, .6, 1.15], couple: [.5, 1.03, .56, 1], hold: 7500 },          // the invitation
-      { scene: "house", cam: [.62, .55, 1.6], couple: [.42, 1.3, 1.05, 0],
-        groom: [.66, 1.07, .98, 1], bride: [1.6, 1.07, .98, 1], hold: 5200 },                  // the groom
+      { scene: "house", cam: [.5, .64, 1.02], couple: [.5, 1.0, .46, 1], hold: 4200 },           // arrival: walking up the path
+      { scene: "tree", cam: [.6, .55, 1.08], hold: 4500 },                                     // welcome drape
+      { scene: "house", cam: [.5, .6, 1.12], couple: [.5, 1.04, .6, 1], hold: 7500 },           // the invitation
+      { scene: "house", cam: [.6, .62, 1.55], couple: [.42, 1.3, 1.05, 0],
+        groom: [.64, 1.06, .98, 1], bride: [1.6, 1.06, 1.02, 1], hold: 5200 },                 // the groom
       // groom → bride is a camera pan: both stay solid and slide past (off-screen at the ends)
-      { scene: "house", cam: [.38, .55, 1.6], groom: [-.6, 1.07, .98, 1],
-        bride: [.34, 1.07, .98, 1], hold: 5200 },                                              // the bride
-      { scene: "house", cam: [.8, .6, 2.1], bride: [-.6, 1.07, .98, 1], hold: 5000 },           // date, at the stairs
-      { scene: "table", cam: [.6, .64, 1.08], hold: 7000 },                                    // itinerary
-      { scene: "table", cam: [.62, .34, 1.3], hold: 5500 },                                    // contacts
-      { scene: "table", cam: [.45, .52, 1.22], hold: 5500 },                                   // location
-      { scene: "house", cam: [.82, .24, 1.5] }                                                 // RSVP (autoplay stops here)
+      { scene: "house", cam: [.4, .62, 1.55], groom: [-.6, 1.06, .98, 1],
+        bride: [.36, 1.06, 1.02, 1], hold: 5200 },                                             // the bride
+      { scene: "stairs", cam: [.55, .42, 1.06], bride: [-.6, 1.06, 1.02, 1], hold: 5000 },      // date, by the stairs
+      { scene: "table", cam: [.6, .5, 1.04], hold: 7000 },                                     // itinerary
+      { scene: "table", cam: [.72, .6, 1.38], hold: 5500 },                                    // contacts, at the table
+      { scene: "tree", cam: [.38, .5, 1.25], hold: 5500 },                                     // location, by the big tree
+      { scene: "stairs", cam: [.7, .3, 1.3] }                                                  // RSVP (autoplay stops here)
     ],
     storyB: [
-      { scene: "house", cam: [.16, .16, 1.8] },                                                // verse, under the palms
-      { scene: "house", cam: [.5, .6, 1.1], couple: [.5, 1.0, .52, 1] },                        // thank you
-      { scene: "house", cam: [.5, .62, 1], couple: [.5, .97, .42, 1] },                         // farewell
-      { scene: "house", cam: [.5, .62, 1], couple: [.5, .97, .42, 1], doors: 1 }                // the gate closes
+      { scene: "stairs", cam: [.4, .22, 1.2] },                                                // verse, under the sky
+      { scene: "house", cam: [.5, .6, 1.1], couple: [.5, 1.02, .56, 1] },                       // thank you
+      { scene: "gate", cam: [GATE.x, GATE.y, 1.25], doors: 0 },                                // farewell at the open gate
+      { scene: "gate", cam: [GATE.x, GATE.y, GATE.zoom], doors: 1 }                            // the doors swing shut
     ]
   };
 
@@ -113,8 +115,8 @@
     this.caps = $$(".cap", node).map(function (c) {
       return { el: c, at: +c.dataset.at, late: c.hasAttribute("data-late"), o: -1, on: false };
     });
-    this.doorL = $(".door-l", node);
-    this.doorR = $(".door-r", node);
+    this.leafL = $(".leaf-l", node);
+    this.leafR = $(".leaf-r", node);
     this.cue = $(".v3-cue", node);
     this.top = 0;
     this.p = 0;
@@ -216,14 +218,7 @@
       this.fg.style.transform = "translate3d(" + fx.toFixed(1) + "px," + fy.toFixed(1) + "px,0) scale(" + fz.toFixed(3) + ")";
     }
 
-    if (this.doorL) {
-      var dv = lerp(a.doors || 0, b.doors || 0, t);
-      var ang = (1 - dv) * 100;
-      var vis = dv > .01 ? "visible" : "hidden";
-      this.doorL.style.visibility = this.doorR.style.visibility = vis;
-      this.doorL.style.transform = "rotateY(" + ang.toFixed(2) + "deg)";
-      this.doorR.style.transform = "rotateY(" + (-ang).toFixed(2) + "deg)";
-    }
+    if (this.leafL) setLeaves(this.leafL, this.leafR, lerp(a.doors || 0, b.doors || 0, t));
 
     this.caps.forEach(function (c) {
       var d = Math.abs(p - c.at);
@@ -241,6 +236,15 @@
 
     if (this.cue) this.cue.style.opacity = clamp(1 - p * 4, 0, 1);
   };
+
+  // The garden gate's door leaves: 1 = shut, 0 = swung open into the garden
+  function setLeaves(l, r, shut) {
+    var ang = (1 - shut) * 105;
+    var vis = ang < 92 ? "visible" : "hidden";
+    l.style.visibility = r.style.visibility = vis;
+    l.style.transform = "perspective(900px) rotateY(" + ang.toFixed(2) + "deg)";
+    r.style.transform = "perspective(900px) rotateY(" + (-ang).toFixed(2) + "deg)";
+  }
 
   var tracks = $$(".track").map(function (n) { return new Track(n); });
 
@@ -328,7 +332,21 @@
 
   /* ---------- The gate ---------- */
   var gate = $("#v3Gate");
+  var world = $("#gateWorld");
   if (KN.guestName) { $("#gateGuest").textContent = KN.guestName; $("#gateTo").hidden = false; }
+
+  // The gate picture is framed like a scene: the arch brought to the centre of the screen
+  function gateCam(cx, cy, z) {
+    var gw = Math.max(innerWidth, innerHeight * SCENE_RATIO), gh = gw / SCENE_RATIO;
+    world.style.width = gw + "px";
+    world.style.height = gh + "px";
+    var tx = clamp(innerWidth / 2 - cx * gw * z, innerWidth - gw * z, 0);
+    var ty = clamp(innerHeight / 2 - cy * gh * z, innerHeight - gh * z, 0);
+    world.style.transform = "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0) scale(" + z + ")";
+  }
+  function frameGate() { if (!gate.classList.contains("opening")) gateCam(GATE.x, GATE.y, GATE.zoom); }
+  frameGate();
+  window.addEventListener("resize", frameGate);
   requestAnimationFrame(function () { gate.classList.add("ready"); });
 
   function startIntro() {
@@ -348,10 +366,16 @@
     KN.emit("kn:gate"); // inside the tap: unlocks sound (wow.js plays the doors)
     KN.buzz([18, 40, 18]);
     KN.playMusic();
+    // Like the video: the doors swing into the garden, the monogram floats forward and
+    // fades, then the camera walks through the arch into the garden
     gate.classList.add("opening");
-    setTimeout(function () { KN.open(); measure(); startIntro(); }, 600);
-    setTimeout(function () { gate.classList.add("mono-out"); }, 2300); // the monogram lingers, then fades
-    setTimeout(function () { gate.classList.add("gone"); }, 2900);
+    setTimeout(function () { gate.classList.add("mono-out"); }, 1500);
+    setTimeout(function () {
+      gate.classList.add("push");
+      gateCam(GATE.pushX, GATE.pushY, GATE.pushZoom);
+    }, 1700);
+    setTimeout(function () { KN.open(); measure(); startIntro(); }, 2300);
+    setTimeout(function () { gate.classList.add("gone"); }, 2700);
     setTimeout(function () { gate.remove(); startAuto(); }, 3700);
   });
 })();

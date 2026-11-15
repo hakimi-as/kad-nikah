@@ -22,13 +22,14 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Playball&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Kaushan+Script&family=Montserrat:wght@400;500;600&family=Playball&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <script>(function(){var d=document.documentElement,done=function(){d.classList.add("fonts-ready")};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(done);else done();setTimeout(done,2500);})();</script>
   <!-- The first scene and the gate are needed straight away -->
-  <link rel="preload" as="image" href="assets/v3/gate-l.webp">
-  <link rel="preload" as="image" href="assets/v3/gate-r.webp">
-  <link rel="preload" as="image" href="assets/v3/house.webp">
-  <link rel="preload" as="image" href="assets/v3/medal.webp">
+  <link rel="preload" as="image" href="assets/v3/real/gate-open.webp">
+  <link rel="preload" as="image" href="assets/v3/real/leaf-l.webp">
+  <link rel="preload" as="image" href="assets/v3/real/leaf-r.webp">
+  <link rel="preload" as="image" href="assets/v3/mono.webp">
+  <link rel="preload" as="image" href="assets/v3/real/house.webp">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/stationery.css">
   <link rel="stylesheet" href="css/wow.css">
@@ -45,13 +46,14 @@
 
   <!-- ============ OPENING: carved wooden gate (tap to open) ============ -->
   <div class="v3-gate" id="v3Gate">
-    <div class="gate-light" aria-hidden="true"></div>
-    <div class="door door-l"><img src="assets/v3/gate-l.webp" alt=""></div>
-    <div class="door door-r"><img src="assets/v3/gate-r.webp" alt=""></div>
-    <img class="gate-vine gate-vine-l" src="assets/v3/vine.webp" alt="">
-    <img class="gate-vine gate-vine-r" src="assets/v3/vine.webp" alt="">
+    <!-- The garden gate: the open picture behind, the two real door leaves on top (they swing) -->
+    <div class="gate-world" id="gateWorld">
+      <img src="assets/v3/real/gate-open.webp" alt="">
+      <img class="leaf leaf-l" src="assets/v3/real/leaf-l.webp" alt="">
+      <img class="leaf leaf-r" src="assets/v3/real/leaf-r.webp" alt="">
+    </div>
     <button class="gate-mono" id="gateOpen" type="button" data-t-aria="openInvite">
-      <img class="medal" src="assets/v3/medal.webp" alt="">
+      <img class="mono" src="assets/v3/mono.webp" alt="">
     </button>
     <div class="gate-foot">
       <p class="gate-to" id="gateTo" hidden><small data-t="dearLabel"></small><b id="gateGuest"></b></p>
@@ -71,28 +73,28 @@
     <section class="track" id="storyA">
       <div class="stage">
         <div class="scene" data-scene="house">
-          <img src="assets/v3/house.webp" alt="">
+          <img src="assets/v3/real/house.webp" alt="">
           <div class="sparkle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <div class="scene" data-scene="tree">
-          <img src="assets/v3/tree.webp" alt="">
+          <img src="assets/v3/real/tree.webp" alt="">
           <div class="banner-text">
             <small data-t="welcome"></small>
             <span data-t="weddingOf"></span>
             <b data-c="groom"></b><i>&amp;</i><b data-c="bride"></b>
           </div>
         </div>
-        <div class="scene" data-scene="table"><img src="assets/v3/table.webp" alt=""></div>
-        <div class="rays" aria-hidden="true"></div>
-        <img class="actor" data-actor="couple" src="assets/v3/couple.webp" alt="">
-        <img class="actor" data-actor="groom" src="assets/v3/groom.webp" alt="">
-        <img class="actor" data-actor="bride" src="assets/v3/bride.webp" alt="">
+        <div class="scene" data-scene="stairs"><img src="assets/v3/real/stairs.webp" alt=""></div>
+        <div class="scene" data-scene="table"><img src="assets/v3/real/table.webp" alt=""></div>
+        <img class="actor" data-actor="couple" src="assets/v3/real/couple.webp" alt="">
+        <img class="actor" data-actor="groom" src="assets/v3/real/groom.webp" alt="">
+        <img class="actor" data-actor="bride" src="assets/v3/real/bride.webp" alt="">
         <div class="fog" aria-hidden="true"></div>
-        <div class="fg" aria-hidden="true"><img src="assets/v3/fg-roses.webp" alt=""></div>
+        <div class="fg" aria-hidden="true"><img src="assets/v3/real/fg.webp" alt=""></div>
         <div class="wipe" aria-hidden="true"></div>
 
         <div class="cap cap-hero" data-at="0">
-          <img class="medal medal-sm" src="assets/v3/medal.webp" alt="">
+          <img class="mono mono-sm" src="assets/v3/mono.webp" alt="">
           <p class="v3-eyebrow">Walimatul Urus</p>
         </div>
         <div class="v3-cue" aria-hidden="true"><b data-t="scrollDown"></b><span></span></div>
@@ -217,17 +219,21 @@
     <!-- ============ STORY 2: verse, thanks, and the gate closes ============ -->
     <section class="track" id="storyB">
       <div class="stage">
+        <div class="scene" data-scene="stairs"><img src="assets/v3/real/stairs.webp" alt="" loading="lazy"></div>
         <div class="scene" data-scene="house">
-          <img src="assets/v3/house.webp" alt="" loading="lazy">
+          <img src="assets/v3/real/house.webp" alt="" loading="lazy">
           <div class="sparkle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
-        <div class="rays" aria-hidden="true"></div>
-        <img class="actor" data-actor="couple" src="assets/v3/couple.webp" alt="" loading="lazy">
+        <!-- The same garden gate as the opening: its doors swing shut at the very end -->
+        <div class="scene" data-scene="gate">
+          <img src="assets/v3/real/gate-open.webp" alt="" loading="lazy">
+          <img class="leaf leaf-l" src="assets/v3/real/leaf-l.webp" alt="" loading="lazy">
+          <img class="leaf leaf-r" src="assets/v3/real/leaf-r.webp" alt="" loading="lazy">
+        </div>
+        <img class="actor" data-actor="couple" src="assets/v3/real/couple.webp" alt="" loading="lazy">
         <div class="fog" aria-hidden="true"></div>
-        <div class="fg" aria-hidden="true"><img src="assets/v3/fg-roses.webp" alt="" loading="lazy"></div>
-        <div class="door door-l"><img src="assets/v3/gate-l.webp" alt="" loading="lazy"></div>
-        <div class="door door-r"><img src="assets/v3/gate-r.webp" alt="" loading="lazy"></div>
-
+        <div class="fg" aria-hidden="true"><img src="assets/v3/real/fg.webp" alt="" loading="lazy"></div>
+        <div class="wipe" aria-hidden="true"></div>
         <div class="cap cap-top mist" data-at="0">
           <p class="v3-verse-ar" lang="ar">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً</p>
           <p class="v3-verse" data-t="verse"></p>
@@ -242,12 +248,11 @@
         </div>
 
         <div class="cap cap-hero" data-at="2">
-          <img class="medal medal-sm" src="assets/v3/medal.webp" alt="">
-          <p class="v3-eyebrow v3-farewell" data-t="footerFinal"></p>
+          <p class="v3-farewell" data-t="footerFinal"></p>
         </div>
 
         <div class="cap cap-closed" data-at="3" data-late>
-          <img class="medal" src="assets/v3/medal.webp" alt="">
+          <img class="mono" src="assets/v3/mono.webp" alt="">
         </div>
       </div>
     </section>

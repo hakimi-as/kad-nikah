@@ -164,6 +164,63 @@ MEDALLIONS = {
 }
 
 
+def chrome(mask):
+    """Chunky polished chrome, like the video's monogram: a rounded bevel, a dark rim and
+    bright highlights."""
+    m = np.asarray(mask, np.float32) / 255
+    # distance-like dome: several blurs of the shape stacked give a rounded bevel
+    h = np.zeros_like(m)
+    for r in (2, 5, 10, 18):
+        h += np.asarray(mask.filter(ImageFilter.GaussianBlur(r)), np.float32) / 255
+    h /= 4
+    gy, gx = np.gradient(h)
+    n = np.dstack([-gx * 60, -gy * 60, np.ones_like(h)])
+    n /= np.linalg.norm(n, axis=2, keepdims=True)
+    L = np.array([-0.45, -0.7, 0.55]); L /= np.linalg.norm(L)
+    diff = np.clip((n * L).sum(2), 0, 1)
+    # chrome reflects its surroundings: a dark band where the surface faces the horizon,
+    # bright where it faces the sky, a hard white glint where it faces the light
+    face = n[..., 1] * 0.8 + n[..., 0] * 0.35
+    refl = np.clip(0.55 + 0.45 * np.sin(face * 6.0 + 0.6), 0, 1)
+    v = 0.38 + 0.58 * refl * (0.5 + 0.5 * diff) + 0.55 * diff ** 22
+    v = np.clip(v, 0, 1)
+    col = np.dstack([v * 248 + 4, v * 250 + 4, v * 255 + 2])
+    out = np.dstack([np.clip(col, 0, 255), m * 255]).astype(np.uint8)
+    return Image.fromarray(out, "RGBA")
+
+
+def script_monogram(a, b, font, thicken=15, overlap=0.32, drop=0.2, size=1100):
+    """Interlocked script initials as standalone chrome letters (no disc, no wreath)."""
+    fs = 640
+    f = ImageFont.truetype(str(font), fs)
+    big = Image.new("L", (fs * 4, fs * 3), 0)
+    d = ImageDraw.Draw(big)
+    ba = d.textbbox((0, 0), a, font=f)
+    x0, y0 = fs, fs
+    d.text((x0, y0), a, font=f, fill=255)
+    d.text((x0 + (ba[2] - ba[0]) * (1 - overlap), y0 + fs * drop), b, font=f, fill=255)
+    if thicken:
+        big = big.filter(ImageFilter.MaxFilter(thicken))
+    mask = big.crop(big.getbbox())
+    k = size * 0.86 / max(mask.size)
+    mask = mask.resize((int(mask.width * k), int(mask.height * k)), Image.LANCZOS)
+    pad = 60  # room for the shadow's blur, so it never ends in a hard edge
+    padded = Image.new("L", (mask.width + pad * 2, mask.height + pad * 2), 0)
+    padded.paste(mask, (pad, pad))
+    mask = padded
+    canvas = Image.new("RGBA", (mask.width + 40, mask.height + 60), (0, 0, 0, 0))
+    x, y = 20, 20
+    edge = mask.filter(ImageFilter.MaxFilter(5))
+    shadow = Image.new("RGBA", mask.size, (0, 0, 0, 0))
+    shadow.putalpha(edge.filter(ImageFilter.GaussianBlur(14)).point(lambda v: int(v * .7)))
+    canvas.alpha_composite(shadow, (x + 6, y + 16))
+    outline = Image.new("RGBA", mask.size, (30, 30, 34, 0))
+    outline.putalpha(edge)
+    canvas.alpha_composite(outline, (x, y))
+    canvas.alpha_composite(chrome(mask), (x, y))
+    return canvas
+
+
 def font_sheet(a, b, font_dir, out, thicken=7):
     """Every .ttf in font_dir as a medallion, to pick the calligraphy."""
     door = Image.open(ROOT / "assets" / "v3" / "raw" / "gate.jpg").convert("RGBA")
@@ -229,6 +286,12 @@ if __name__ == "__main__":
         font_sheet("I", "N", sys.argv[2], sys.argv[3])
     elif sys.argv[1] == "--medals":
         medal_sheet("I", "N", sys.argv[2])
+    elif sys.argv[1] == "--script":  # --script A B out.webp  (the chrome calligraphy in use)
+        im = script_monogram(sys.argv[2], sys.argv[3], ROOT / "tools" / "fonts" / "PinyonScript-Regular.ttf",
+                             thicken=19, overlap=.3, drop=.18)
+        im = im.crop(im.getbbox())
+        im.resize((760, round(im.height * 760 / im.width)), Image.LANCZOS).save(sys.argv[4], "WEBP", quality=88, method=6)
+        print(sys.argv[4])
     elif sys.argv[1] == "--medal":   # --medal A B style out.webp
         medallion(sys.argv[2], sys.argv[3], **MEDALLIONS[sys.argv[4]]).save(sys.argv[5], "WEBP", quality=90, method=6)
         print(sys.argv[5])
