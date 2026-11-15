@@ -361,7 +361,7 @@
 
   /* ---------- Autoplay: the story plays itself until the guest takes over ---------- */
   var auto = { on: false, timer: null, raf: null, glide: 0 };
-  function setSnap(on) { scroller.classList.toggle("no-snap", !on); }
+  function setSnap() { /* no CSS snapping any more (see v3.css); kept as a no-op */ }
   function glide(toY, ms, done) {
     var fromY = scroller.scrollTop, t0 = performance.now(), id = ++auto.glide;
     setSnap(false); // snapping would yank a gradual scroll back to the nearest stop

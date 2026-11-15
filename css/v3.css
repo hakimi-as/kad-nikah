@@ -19,9 +19,8 @@ html.v3 .app { overflow: visible; overflow-x: clip; padding-bottom: 0; backgroun
 html.v3, html.v3 body { height: auto; overflow: visible; overflow-x: clip; }
 html.v3 body.locked, html.v3 body.sheet-open { overflow: hidden; }
 html.v3 .scroller { height: auto; overflow: visible; }
-/* One swipe = one scene (snap points are added by js/v3.js) */
-html.v3 { scroll-snap-type: y mandatory; }
-html.v3.no-snap { scroll-snap-type: none; }
+/* No CSS scroll-snap: js/v3.js moves one scene per swipe itself (toggling snap on iOS made
+   the page jump back to the first scene) */
 .v3-gate { touch-action: none; overscroll-behavior: none; }
 .snap {
   position: absolute;
