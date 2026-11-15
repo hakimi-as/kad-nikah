@@ -161,6 +161,15 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
   overflow: hidden;
   background: #1d140c;
 }
+/* The garden is laid out far bigger than the screen (js/v3.js shrinks it with a transform);
+   this box makes sure that hidden size can never add scrolling or blank space (iOS Safari) */
+.world-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  contain: strict;
+  clip-path: inset(0);
+}
 /* sized by js/v3.js each frame (resized, not scaled, so it's always drawn sharp);
    1em = 1/1000 of the garden's width */
 .world {
