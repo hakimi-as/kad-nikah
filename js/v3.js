@@ -10,7 +10,7 @@
   var KN = window.KN;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
-  var scroller = $("#scroller");
+  var scroller = KN.scroller; // the document (see main.js)
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var STEP = 0.9;                // screens of scrolling from one stop to the next
@@ -102,9 +102,15 @@
   var clock = 0;
   var intro = reduce ? 1 : 0; // 0 → 1 as the camera walks in through the gate
 
+  // The screen's full height, with the browser bars collapsed. It doesn't change as the
+  // bars slide in and out, so nothing jumps while the guest scrolls.
+  var vhProbe = el("div");
+  vhProbe.style.cssText = "position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;height:100vh;height:100lvh";
+  document.body.appendChild(vhProbe);
+
   function measure() {
     W = stage.clientWidth;
-    H = scroller.clientHeight;
+    H = vhProbe.offsetHeight || window.innerHeight;
     track.style.height = Math.round(H * (1 + STEP * (STOPS.length - 1))) + "px";
     snaps.forEach(function (s, i) { s.style.top = Math.round(i * STEP * H) + "px"; });
     document.documentElement.style.setProperty("--stage-h", H + "px");
@@ -212,16 +218,15 @@
 
     caps.forEach(function (cp) {
       var d = p - cp.at;
-      var o = cp.late ? clamp((d + .12) / .12, 0, 1) : clamp(1 - (Math.abs(d) - .12) / .3, 0, 1);
+      // Text clears out early in a camera move (so no haze hangs over the moving garden)
+      // and settles in only as the camera arrives
+      var o = cp.late ? clamp((d + .12) / .12, 0, 1) : clamp(1 - (Math.abs(d) - .06) / .16, 0, 1);
       if (Math.abs(o - cp.o) < .002) return;
       cp.o = o;
-      cp.el.style.opacity = o.toFixed(3);
+      cp.el.style.opacity = (o * o).toFixed(3);
       cp.el.style.visibility = o > 0 ? "visible" : "hidden";
-      // arriving: drifts up out of the mist; leaving: lifts away and dissolves into it
-      var k = 1 - o;
-      cp.el.style.transform = "translate3d(0," + (-d * 30).toFixed(1) + "px,0) scale(" + (1 + k * .06).toFixed(3) + ")";
-      cp.el.style.filter = k > .02 ? "blur(" + (k * 7).toFixed(1) + "px)" : "none";
-      var on = o > .9;
+      cp.el.style.transform = "translate3d(0," + (-d * 26).toFixed(1) + "px,0)";
+      var on = o > .85;
       if (on !== cp.on) { cp.on = on; cp.el.classList.toggle("on", on); }
     });
 
@@ -356,6 +361,10 @@
     if (p < .5) best = -1;
     if (best === lastDot) return;
     lastDot = best;
+    // brighten for a moment, then fade back so they never sit over the scene
+    dotsBox.classList.add("show");
+    clearTimeout(syncDots.t);
+    syncDots.t = setTimeout(function () { dotsBox.classList.remove("show"); }, 2200);
     dots.forEach(function (d, n) { d.classList.toggle("on", n === best); });
   }
 

@@ -26,7 +26,23 @@
   function t(key) { return I18N[lang][key] || I18N.en[key] || ""; }
   function fmt(s, vals) { return s.replace(/\{(\w+)\}/g, function (_, k) { return vals[k]; }); }
   var hasDB = !!(window.DB && DB.client);
-  var scroller = document.getElementById("scroller"); // the page scrolls here, not the document
+  // The page scrolls inside #scroller (iOS quirks with the document, see index.html)…
+  // except design v3, where the document itself scrolls so the browser's address bar and
+  // toolbar can collapse and the garden gets the whole screen. Both look the same to the code.
+  var V3 = document.documentElement.classList.contains("v3");
+  var scroller = V3 ? docScroller() : document.getElementById("scroller");
+  function docScroller() {
+    var se = document.scrollingElement || document.documentElement;
+    return {
+      get scrollTop() { return window.pageYOffset; },
+      set scrollTop(y) { window.scrollTo(0, y); },
+      get scrollHeight() { return se.scrollHeight; },
+      get clientHeight() { return window.innerHeight; },
+      getBoundingClientRect: function () { return { top: 0, left: 0 }; },
+      addEventListener: function (t, f, o) { window.addEventListener(t, f, o); },
+      classList: document.documentElement.classList
+    };
+  }
   // Key moments are announced as events; js/wow.js reacts (sound, tilt, handwriting…)
   function emit(name, detail) { document.dispatchEvent(new CustomEvent(name, { detail: detail })); }
 
@@ -530,6 +546,7 @@
 
   // For js/v3.js (design v3 drives its own opening gate and story scenes)
   window.KN = {
+    scroller: scroller,
     open: openInvitation,
     playMusic: playMusic,
     emit: emit,
@@ -597,7 +614,7 @@
 
   // After typing, iOS can leave the document shifted where the keyboard was. The
   // document should never be scrolled here (only #scroller is), so reset it to 0.
-  document.addEventListener("focusout", function () {
+  if (!V3) document.addEventListener("focusout", function () {
     setTimeout(function () {
       var a = document.activeElement;
       if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return; // moved to another field

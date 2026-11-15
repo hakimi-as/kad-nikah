@@ -14,9 +14,15 @@ html.v3, html.v3 body { background: #1d140c; }
 /* overflow:hidden would stop the stages from sticking; clip trims sideways without that */
 html.v3 .app { overflow: visible; overflow-x: clip; padding-bottom: 0; background: #1d140c; }
 
+/* The document itself scrolls (not #scroller), so phone browsers collapse their address bar
+   and toolbar and the garden gets the whole screen */
+html.v3, html.v3 body { height: auto; overflow: visible; overflow-x: clip; }
+html.v3 body.locked, html.v3 body.sheet-open { overflow: hidden; }
+html.v3 .scroller { height: auto; overflow: visible; }
 /* One swipe = one scene (snap points are added by js/v3.js) */
-html.v3 .scroller { scroll-snap-type: y mandatory; }
-html.v3 .scroller.no-snap { scroll-snap-type: none; }
+html.v3 { scroll-snap-type: y mandatory; }
+html.v3.no-snap { scroll-snap-type: none; }
+.v3-gate { touch-action: none; overscroll-behavior: none; }
 .snap {
   position: absolute;
   left: 0;
@@ -35,6 +41,8 @@ html.v3 .scroller.no-snap { scroll-snap-type: none; }
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
 }
 .mono-sm { width: 210px; }
+/* over the pale sky the silver needs a soft dark halo to read, like the video's monogram */
+.cap-hero .mono { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .65)) drop-shadow(0 0 22px rgba(25, 15, 6, .55)); }
 body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N flies here */
 
 /* ---------- Opening: the carved gate, over the garden itself ---------- */
@@ -293,14 +301,14 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
   z-index: -1;
   opacity: 0;
   transform: scale(.85);
-  transition: opacity .8s ease, transform 1.2s cubic-bezier(.2, .8, .2, 1);
+  transition: opacity .45s ease, transform .9s cubic-bezier(.2, .8, .2, 1);
 }
-.mist::before { inset: -40px -46px; background: url("../assets/v3/mist.webp") center / 100% 100% no-repeat; }
+.mist::before { inset: -26px -30px; background: url("../assets/v3/mist.webp") center / 100% 100% no-repeat; }
 .mist::after { /* a denser core behind the words themselves */
   inset: 10px 0;
   border-radius: 48px;
-  background: rgba(255, 255, 255, .62);
-  filter: blur(16px);
+  background: rgba(255, 255, 255, .5);
+  filter: blur(14px);
 }
 .cap.on.mist::before, .cap.on.mist::after { opacity: 1; transform: none; }
 
@@ -465,24 +473,27 @@ body.photos-mode .seal-btn, body.photos-mode .chapter-dots { display: none; }
   transform: translateY(-50%);
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0;
+  opacity: .35; /* faint at rest; js/v3.js brightens them for a moment after each move */
+  transition: opacity .6s ease;
 }
+.chapter-dots.show { opacity: 1; }
 .chapter-dots .dot {
-  width: 22px;
-  height: 18px;
+  width: 20px;
+  height: 14px;
   display: grid;
   place-items: center;
 }
 .chapter-dots .dot::before {
   content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, .55);
+  width: 4px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .7);
   box-shadow: 0 0 3px rgba(0, 0, 0, .6);
   transition: height .35s ease, background-color .35s ease;
 }
-.chapter-dots .dot.on::before { height: 16px; background: var(--v3-gold); }
+.chapter-dots .dot.on::before { height: 12px; background: var(--v3-gold); }
 
 .v3-menu {
   position: fixed;

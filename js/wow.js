@@ -310,7 +310,7 @@
     if (e.target.closest("button, a, input, textarea, select, label, canvas, .sheet, .lightbox, .nav, .music-player, .lang-toggle, .envelope-screen, .gate")) return;
     burst(e.clientX, e.clientY, 7);
   }, { passive: true });
-  var scroller = $("#scroller"), lastY = 0, lastT = 0, lastGust = 0;
+  var scroller = (window.KN && KN.scroller) || $("#scroller"), lastY = 0, lastT = 0, lastGust = 0;
   if (scroller) scroller.addEventListener("scroll", function () {
     var now = performance.now(), y = scroller.scrollTop;
     var v = Math.abs(y - lastY) / Math.max(1, now - lastT);   // px per ms
