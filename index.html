@@ -22,12 +22,13 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Pinyon+Script&family=Playball&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Playball&display=swap" rel="stylesheet">
   <script>(function(){var d=document.documentElement,done=function(){d.classList.add("fonts-ready")};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(done);else done();setTimeout(done,2500);})();</script>
   <!-- The first scene and the gate are needed straight away -->
   <link rel="preload" as="image" href="assets/v3/gate-l.webp">
   <link rel="preload" as="image" href="assets/v3/gate-r.webp">
   <link rel="preload" as="image" href="assets/v3/house.webp">
+  <link rel="preload" as="image" href="assets/v3/medal.webp">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/stationery.css">
   <link rel="stylesheet" href="css/wow.css">
@@ -35,36 +36,6 @@
   <link rel="stylesheet" href="css/v3.css">
 </head>
 <body class="locked">
-
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <defs>
-      <linearGradient id="silverG" x1="0" y1="0" x2=".9" y2="1">
-        <stop offset="0" stop-color="#ffffff"/>
-        <stop offset=".3" stop-color="#c6cbd0"/>
-        <stop offset=".5" stop-color="#f6f7f8"/>
-        <stop offset=".74" stop-color="#8a9198"/>
-        <stop offset="1" stop-color="#e2e5e8"/>
-      </linearGradient>
-      <!-- Embossed metal: the letters' own shape lit from the top-left, then a soft shadow -->
-      <filter id="emboss" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
-        <feGaussianBlur in="SourceAlpha" stdDeviation="2.4" result="blur"/>
-        <feSpecularLighting in="blur" surfaceScale="5" specularConstant="1.05" specularExponent="22" lighting-color="#ffffff" result="spec">
-          <feDistantLight azimuth="225" elevation="40"/>
-        </feSpecularLighting>
-        <feComposite in="spec" in2="SourceAlpha" operator="in" result="specIn"/>
-        <feComposite in="SourceGraphic" in2="specIn" operator="arithmetic" k1="0" k2="1" k3=".85" k4="0" result="lit"/>
-        <feDropShadow in="lit" dx="0" dy="4" stdDeviation="4" flood-color="#000" flood-opacity=".55"/>
-      </filter>
-    </defs>
-    <!-- The couple's monogram: silver initials inside a silver wreath (js/v3.js fills the letters) -->
-    <symbol id="medal" viewBox="0 0 400 400" overflow="visible">
-      <image href="assets/v3/wreath.webp" x="6" y="6" width="388" height="388"/>
-      <g filter="url(#emboss)" font-family="'Pinyon Script', 'Great Vibes', cursive" fill="url(#silverG)" font-size="176" text-anchor="middle">
-        <text class="medal-a" x="166" y="238">I</text>
-        <text class="medal-b" x="240" y="266">N</text>
-      </g>
-    </symbol>
-  </svg>
 
   <!-- Language switch -->
   <div class="lang-toggle" role="group" aria-label="Language / Bahasa">
@@ -80,7 +51,7 @@
     <img class="gate-vine gate-vine-l" src="assets/v3/vine.webp" alt="">
     <img class="gate-vine gate-vine-r" src="assets/v3/vine.webp" alt="">
     <button class="gate-mono" id="gateOpen" type="button" data-t-aria="openInvite">
-      <svg class="medal"><use href="#medal"/></svg>
+      <img class="medal" src="assets/v3/medal.webp" alt="">
     </button>
     <div class="gate-foot">
       <p class="gate-to" id="gateTo" hidden><small data-t="dearLabel"></small><b id="gateGuest"></b></p>
@@ -121,7 +92,7 @@
         <div class="wipe" aria-hidden="true"></div>
 
         <div class="cap cap-hero" data-at="0">
-          <svg class="medal medal-sm" aria-hidden="true"><use href="#medal"/></svg>
+          <img class="medal medal-sm" src="assets/v3/medal.webp" alt="">
           <p class="v3-eyebrow">Walimatul Urus</p>
         </div>
         <div class="v3-cue" aria-hidden="true"><b data-t="scrollDown"></b><span></span></div>
@@ -271,12 +242,12 @@
         </div>
 
         <div class="cap cap-hero" data-at="2">
-          <svg class="medal medal-sm" aria-hidden="true"><use href="#medal"/></svg>
+          <img class="medal medal-sm" src="assets/v3/medal.webp" alt="">
           <p class="v3-eyebrow v3-farewell" data-t="footerFinal"></p>
         </div>
 
         <div class="cap cap-closed" data-at="3" data-late>
-          <svg class="medal" aria-hidden="true"><use href="#medal"/></svg>
+          <img class="medal" src="assets/v3/medal.webp" alt="">
         </div>
       </div>
     </section>

@@ -27,16 +27,15 @@ html.v3 .scroller.no-snap { scroll-snap-type: none; }
 }
 .v3-mid { scroll-snap-align: start; } /* taller than the screen, so it scrolls freely inside */
 
-/* ---------- Monogram medallion (silver wreath + embossed initials) ---------- */
+/* ---------- Monogram medallion (tools/make-monogram.py) ---------- */
 .medal {
   display: block;
-  width: min(74vw, 330px);
-  height: min(74vw, 330px);
+  width: min(72vw, 320px);
+  height: auto;
   margin: 0 auto;
-  overflow: visible;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45));
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .5));
 }
-.medal-sm { width: 150px; height: 150px; }
+.medal-sm { width: 132px; }
 
 /* ---------- Opening gate ---------- */
 .v3-gate {
@@ -127,7 +126,7 @@ html.v3 .scroller.no-snap { scroll-snap-type: none; }
   transition: transform 2s cubic-bezier(.3, .6, .3, 1), opacity 1s ease;
 }
 .gate-mono .medal { animation: medalGlow 3.4s ease-in-out infinite; }
-@keyframes medalGlow { 50% { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .45)) brightness(1.12); } }
+@keyframes medalGlow { 50% { filter: drop-shadow(0 8px 12px rgba(0, 0, 0, .5)) brightness(1.1); } }
 /* The monogram floats forward over the garden for a moment, then fades */
 .v3-gate.opening .gate-mono { transform: translate(-50%, -54%) scale(1.12); }
 .v3-gate.opening .gate-mono .medal { animation: none; }
@@ -327,7 +326,7 @@ html.v3 .scroller.no-snap { scroll-snap-type: none; }
 .cap-mid { top: 50%; margin-top: -170px; }
 .cap-left { top: 37%; left: 4px; right: 40%; }
 .cap-right { top: 37%; right: 4px; left: 40%; }
-.cap-closed { top: 50%; margin-top: calc(min(74vw, 330px) / -2); }
+.cap-closed { top: 50%; margin-top: calc(min(72vw, 320px) / -2); }
 
 /* Words blur into focus line by line once the scene settles, like the video */
 .cap > * {
