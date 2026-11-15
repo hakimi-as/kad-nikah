@@ -290,7 +290,9 @@
   }
 
   var opening = false;
-  gateMono.addEventListener("click", function () {
+  gateMono.addEventListener("click", openGate);
+  if (window.__gateTapped) openGate(); // tapped before this script had loaded
+  function openGate() {
     if (opening) return;
     opening = true;
     KN.emit("kn:gate"); // inside the tap: unlocks sound (wow.js: latch, creaking doors, chime)
@@ -306,5 +308,5 @@
       gate.classList.add("gone");
     }, 2600);
     setTimeout(function () { gate.remove(); startAuto(); }, 3400);
-  });
+  }
 })();

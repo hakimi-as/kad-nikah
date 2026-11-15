@@ -43,9 +43,8 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
   inset: 0;
   z-index: 60;
   overflow: hidden;
-  transition: opacity .8s ease;
 }
-.v3-gate.gone { opacity: 0; pointer-events: none; }
+.v3-gate.gone { pointer-events: none; } /* the doors have swung out of the picture: nothing to fade */
 
 /* Two door leaves that swing open towards the guest (and back shut at the end) */
 .doors {
@@ -96,10 +95,10 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
   background: #0d0703;
   opacity: calc(var(--shade, 0) * .7);
 }
-.v3-gate .leaf { transition: transform 2.5s cubic-bezier(.6, .04, .3, 1); }
-.v3-gate .leaf::after { transition: opacity 2.5s ease; }
-.v3-gate.opening .leaf-l { transform: rotateY(-100deg); }
-.v3-gate.opening .leaf-r { transform: rotateY(100deg); }
+.v3-gate .leaf { transition: transform 2.2s cubic-bezier(.42, 0, .22, 1); }
+.v3-gate .leaf::after { transition: opacity 2.2s ease; }
+.v3-gate.opening .leaf-l { transform: rotateY(-104deg); }
+.v3-gate.opening .leaf-r { transform: rotateY(104deg); }
 .v3-gate.opening .leaf::after { opacity: .7; }
 
 .gate-mono {
