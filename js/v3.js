@@ -35,7 +35,7 @@
     { cam: [.2, .52, 1.25], couple: FAR.slice(0, 3).concat(0), hold: 7500 }, // 6 itinerary, dessert table
     { cam: [.18, .64, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 6000 }, // 7 contacts, at the table
     { cam: [.31, .38, 1.35], couple: FAR.slice(0, 3).concat(0), hold: 6000 }, // 8 location, the big tree
-    { cam: [.24, .66, 2.4], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 9 memories, the photo frames
+    { cam: [.235, .55, 2.1], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 9 memories, the photo frames
     { cam: [.715, .6, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 10 RSVP, the staircase
     { cam: [.47, .64, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 11 wishes, by the fountain
     { cam: [.64, .62, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 12 guest photos, under the house
@@ -85,6 +85,20 @@
   }
   renderText();
   document.addEventListener("kn:lang", renderText);
+
+  /* The gold frames on the table show the first two Memories photos (main.js fills #gallery
+     from admin → Memories; the frames follow whatever it shows, blank if there are none) */
+  var gallery = $("#gallery");
+  function fillFrames() {
+    var srcs = $$("img", gallery).map(function (i) { return i.currentSrc || i.src; }).filter(Boolean);
+    $$(".frame-photo").forEach(function (f, n) {
+      var s = srcs[n];
+      f.style.backgroundImage = s ? 'url("' + s.replace(/"/g, "%22") + '")' : "";
+      f.classList.toggle("has", !!s);
+    });
+  }
+  fillFrames();
+  new MutationObserver(fillFrames).observe(gallery, { childList: true, subtree: true });
 
   /* ---------- The world and its camera ---------- */
   var track = $("#world");

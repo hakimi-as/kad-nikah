@@ -239,6 +239,25 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
 .sparkle i:nth-child(7) { left: 84%; top: 52%; animation-delay: 1s; }
 @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .95; transform: scale(1); } }
 
+/* Memories photos inside the gold frames on the table (fractions of the garden picture) */
+.frame-photo {
+  position: absolute;
+  background: #ece6d8 center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 1s ease;
+  filter: saturate(.9) sepia(.12) brightness(.97); /* sit in the garden's light */
+}
+.frame-photo.has { opacity: 1; }
+.frame-photo::after { /* a sliver of glass glare and the frame's inner shadow */
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(125deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 38%);
+  box-shadow: inset 0 0 .6em .2em rgba(40, 25, 10, .45);
+}
+.fp-1 { left: 22.04%; top: 64.95%; width: 1.66%; height: 4.14%; transform: rotate(-1.2deg); }
+.fp-2 { left: 24.27%; top: 63.58%; width: 1.93%; height: 5.08%; }
+
 /* The gate shutting at the end sits over the garden */
 .stage .doors { z-index: 5; }
 .stage .leaf { visibility: hidden; }
