@@ -180,19 +180,36 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
   filter: drop-shadow(0 1em 1em rgba(30, 20, 8, .35));
 }
 
-/* Flowers right in front of the lens (a repeating strip, moved by js/v3.js) */
+/* Flowers right in front of the lens: two repeating strips, moved only by GPU transforms
+   (js/v3.js eases them after the camera); the nearer one is softer, like real depth of field */
 .fg {
   position: absolute;
   z-index: 3;
-  left: 0;
-  right: 0;
-  bottom: -1%;
-  height: 30%;
-  background: url("../assets/v3/world/fg-strip.webp") 0 100% repeat-x;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
-  will-change: transform, background-position;
 }
-
+.fg-layer {
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  transform-origin: 0 100%;
+  will-change: transform, opacity;
+}
+.fg-sway {
+  background: url("../assets/v3/world/fg-strip.webp") 0 100% repeat-x;
+  transform-origin: 50% 100%;
+  animation: fgBreeze 6.5s ease-in-out infinite alternate;
+}
+.fg-back .fg-sway { filter: blur(.6px) brightness(.92); animation-duration: 8s; animation-delay: -3s; }
+.fg-front .fg-sway { filter: blur(2.2px) brightness(.85); }
+.fg-front { bottom: -10px; }
+/* a breeze through the leaves: the tops lean, the roots stay put */
+@keyframes fgBreeze {
+  0% { transform: skewX(-1.2deg); }
+  50% { transform: skewX(.6deg) translateX(3px); }
+  100% { transform: skewX(1.4deg) translateX(-2px); }
+}
 /* Sparkle on the fountain's water (placed on the picture itself) */
 .sparkle { position: absolute; left: 44.5%; top: 60%; width: 5.5%; height: 9%; pointer-events: none; }
 .sparkle i {
@@ -519,7 +536,7 @@ body.photos-mode .seal-btn, body.photos-mode .chapter-dots { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .v3-gate .leaf { transition-duration: .01s; }
-  .gate-mono .mono, .gate-hint, .sparkle i, .v3-cue span { animation: none; }
+  .gate-mono .mono, .gate-hint, .sparkle i, .v3-cue span, .fg-sway { animation: none; }
   .cap > * { filter: none; transition-duration: .01s; }
 }
 .v3-menu .lang-toggle { transform: none !important; opacity: 1 !important; pointer-events: auto !important; }

@@ -91,7 +91,6 @@
   var stage = $(".stage", track);
   var world = $("#worldPic");
   var couple = $("#couple");
-  var fg = $(".fg", track);
   var endL = $(".doors-end .leaf-l", track), endR = $(".doors-end .leaf-r", track);
   var cue = $(".v3-cue", track);
   var caps = $$(".cap", track).map(function (c) {
@@ -109,8 +108,53 @@
     track.style.height = Math.round(H * (1 + STEP * (STOPS.length - 1))) + "px";
     snaps.forEach(function (s, i) { s.style.top = Math.round(i * STEP * H) + "px"; });
     document.documentElement.style.setProperty("--stage-h", H + "px");
+    sizeFg();
     var base = scroller.getBoundingClientRect().top - scroller.scrollTop;
     top = track.getBoundingClientRect().top - base;
+  }
+
+  /* Foreground flowers: two strips (near and nearer) that only ever move by GPU
+     transforms, and ease after the camera instead of snapping, so they glide */
+  var STRIP_RATIO = 3296 / 600;
+  var fgLayers = $$(".fg-layer", track).map(function (n) {
+    var near = n.classList.contains("fg-front");
+    return {
+      el: n, sway: n.firstElementChild,
+      h: near ? .2 : .13,          // strip height, in screen heights
+      speed: near ? 1.5 : 1.15,    // how much faster than the garden it slides
+      grow: near ? .35 : .2,       // how much bigger it gets as the camera zooms in
+      shift: near ? 0 : .5,        // start the two strips at different flowers
+      cur: null
+    };
+  });
+  var lastT = 0;
+  function sizeFg() {
+    fgLayers.forEach(function (L) {
+      L.ph = H * L.h;               // strip height in px (unscaled)
+      L.P = L.ph * STRIP_RATIO;     // one repeat of the strip
+      L.sway.style.height = L.ph + "px";
+      L.sway.style.width = (L.P * 4) + "px";
+      L.sway.style.backgroundSize = "auto " + L.ph + "px";
+    });
+  }
+  function moveFg(cx, cy, z) {
+    var now = performance.now(), dt = lastT ? Math.min(.1, (now - lastT) / 1000) : 1;
+    lastT = now;
+    var k = 1 - Math.exp(-dt * 6); // ease towards the target: smooth even on jerky scrolls
+    fgLayers.forEach(function (L) {
+      var target = {
+        off: (cx + L.shift) * H * WORLD_RATIO * L.speed,
+        s: 1 + (z - 1) * L.grow,
+        drop: Math.max(0, (.48 - cy)) * H * 1.6,          // looking up: they sink out of view
+        o: clamp(1 - (z - 1.7) / .6, 0, 1)                // close-ups: they melt away
+      };
+      if (!L.cur) L.cur = target;
+      ["off", "s", "drop", "o"].forEach(function (key) { L.cur[key] += (target[key] - L.cur[key]) * k; });
+      var u = 2 * L.P + (((L.cur.off % L.P) + L.P) % L.P); // repeating strip: wrap without a jump
+      var tx = W / 2 - L.cur.s * u;
+      L.el.style.transform = "translate3d(" + tx.toFixed(2) + "px," + L.cur.drop.toFixed(2) + "px,0) scale(" + L.cur.s.toFixed(4) + ")";
+      L.el.style.opacity = L.cur.o.toFixed(3);
+    });
   }
 
   // Camera between two stops: eased, and on a long move it pulls back a little in the
@@ -157,15 +201,8 @@
     couple.style.height = (ch * 100).toFixed(3) + "%";
     couple.style.transform = "translate(-50%," + (walk * .25).toFixed(2) + "%) rotate(" + (walk * .3).toFixed(2) + "deg)";
 
-    // Flowers right in front of the lens slide faster than the garden: depth
-    if (fg) {
-      var fz = .85 + .25 * z;
-      fg.style.backgroundSize = "auto " + (H * .16 * fz).toFixed(0) + "px";
-      fg.style.backgroundPosition = (-(cx * bw * 1.25)).toFixed(0) + "px 100%";
-      var drop = Math.max(0, (.5 - c[1]) * H * 1.4); // looking up: they sink out of view
-      fg.style.transform = "translate3d(0," + drop.toFixed(0) + "px,0)";
-      fg.style.opacity = clamp(1 - (z - 1.6) / .7, 0, 1).toFixed(3);
-    }
+    // Flowers right in front of the lens: two depths sliding faster than the garden
+    if (fgLayers.length) moveFg(cx, c[1], z);
 
     // The gate swings shut at the end
     if (endL) {
