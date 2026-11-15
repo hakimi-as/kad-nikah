@@ -167,6 +167,7 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
   position: absolute;
   left: 0;
   top: 0;
+  transform-origin: 0 0;
   will-change: transform;
 }
 .world .tile {

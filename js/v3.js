@@ -45,6 +45,7 @@
     { cam: [.57, .5, 1], couple: FAR, doors: 1 }                            // 16 the gate swings shut
   ];
   var INTRO_ZOOM = 1.22; // the camera starts just behind the gate and walks in
+  var ZMAX = 2.5;        // the closest the camera ever gets (stops + breathing)
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -187,6 +188,11 @@
     snaps.forEach(function (s, i) { s.style.top = Math.round(i * STEP * H) + "px"; });
     document.documentElement.style.setProperty("--stage-h", H + "px");
     sizeFg();
+    // the garden's fixed layout size (see render)
+    var lh = H * ZMAX, lw = lh * WORLD_RATIO;
+    world.style.width = lw.toFixed(1) + "px";
+    world.style.height = lh.toFixed(1) + "px";
+    world.style.fontSize = (lw / 1000).toFixed(3) + "px"; // 1em = 1/1000 of the garden's width
     var base = scroller.getBoundingClientRect().top - scroller.scrollTop;
     top = track.getBoundingClientRect().top - base;
   }
@@ -258,14 +264,13 @@
     var z = c[2] * (1 + .025 * drift) * lerp(1, INTRO_ZOOM, 1 - ease(intro));
     var cx = c[0] + (reduce ? 0 : Math.sin(clock * Math.PI * 2 / 21) * .004);
 
-    // The picture is resized (not scaled) so the browser always draws it sharp
+    // The picture keeps one fixed size (laid out at the closest zoom, so it's always drawn
+    // sharp) and the camera only moves and shrinks it with a GPU transform: every part of
+    // the garden moves as one rigid picture, nothing re-rounds or shimmers
     var bh = H * z, bw = bh * WORLD_RATIO;
     var tx = clamp(W / 2 - cx * bw, W - bw, 0);
     var ty = clamp(H / 2 - c[1] * bh, H - bh, 0);
-    world.style.width = bw.toFixed(1) + "px";
-    world.style.height = bh.toFixed(1) + "px";
-    world.style.fontSize = (bw / 1000).toFixed(3) + "px"; // 1em = 1/1000 of the garden's width
-    world.style.transform = "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0)";
+    world.style.transform = "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + (z / ZMAX).toFixed(5) + ")";
 
     // The couple walk slowly towards the camera through the story
     var ca = A.couple, cb = B.couple;
