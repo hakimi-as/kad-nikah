@@ -26,9 +26,7 @@ html.v3 .scroller.no-snap { scroll-snap-type: none; }
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
-.v3-mid { scroll-snap-align: start; } /* taller than the screen, so it scrolls freely inside */
-
-/* ---------- Monogram: chrome calligraphy (tools/make-monogram.py --script) ---------- */
+/* ---------- Monogram: 3D silver Edwardian Script (rendered in Gemini) ---------- */
 .mono {
   display: block;
   width: min(78vw, 340px);
@@ -36,61 +34,87 @@ html.v3 .scroller.no-snap { scroll-snap-type: none; }
   margin: 0 auto;
   filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
 }
-.mono-sm { width: 190px; }
+.mono-sm { width: 210px; }
+body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N flies here */
 
-/* ---------- Opening: the real garden gate ---------- */
+/* ---------- Opening: the carved gate, over the garden itself ---------- */
 .v3-gate {
   position: fixed;
   inset: 0;
   z-index: 60;
   overflow: hidden;
-  background: #1d140c;
-  opacity: 0;
-  transition: opacity .9s ease;
+  transition: opacity .8s ease;
 }
-.v3-gate.ready { opacity: 1; }
-.v3-gate.gone { opacity: 0; pointer-events: none; transition-duration: 1s; }
+.v3-gate.gone { opacity: 0; pointer-events: none; }
 
-/* The gate film (Veo): fills the screen, paused on its first frame until the tap */
-.gate-video {
+/* Two door leaves that swing open towards the guest (and back shut at the end) */
+.doors {
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  background: #1d140c url("../assets/v3/video/gate-first.jpg") center / cover;
+  perspective: 1100px;
+  perspective-origin: 50% 55%;
+  pointer-events: none;
 }
-
-/* The garden gate's door leaves in the closing scene, cut from the closed-gate picture
-   (tools/prep-real.py prints these boxes) */
 .leaf {
   position: absolute;
-  top: 32.994%;
-  height: 40.189%;
+  top: 0;
+  bottom: 0;
+  width: 50.3%;
+  overflow: hidden;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   will-change: transform;
 }
-.leaf-l { left: 31.12%; width: 20.833%; transform-origin: 0 50%; }
-.leaf-r { left: 51.953%; width: 21.094%; transform-origin: 100% 50%; }
+.leaf img {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 199%;
+  max-width: none;
+  object-fit: cover;
+}
+.leaf-l { left: 0; transform-origin: 0 50%; }
+.leaf-r { right: 0; transform-origin: 100% 50%; }
+.leaf-l img { left: 0; }
+.leaf-r img { right: 0; }
+/* the leaf's thick edge, and the shadow falling over it as it turns from the light */
+.leaf::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 14px;
+  z-index: 1;
+}
+.leaf-l::before { right: 0; background: linear-gradient(90deg, transparent, rgba(20, 10, 4, .55)); }
+.leaf-r::before { left: 0; background: linear-gradient(-90deg, transparent, rgba(20, 10, 4, .55)); }
+.leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #0d0703;
+  opacity: calc(var(--shade, 0) * .7);
+}
+.v3-gate .leaf { transition: transform 2.5s cubic-bezier(.6, .04, .3, 1); }
+.v3-gate .leaf::after { transition: opacity 2.5s ease; }
+.v3-gate.opening .leaf-l { transform: rotateY(-100deg); }
+.v3-gate.opening .leaf-r { transform: rotateY(100deg); }
+.v3-gate.opening .leaf::after { opacity: .7; }
+
 .gate-mono {
   position: absolute;
   left: 50%;
-  top: 52%;
+  top: 47%;
   z-index: 3;
-  width: min(68vw, 300px);
+  width: min(80vw, 340px);
   transform: translate(-50%, -50%);
 }
 .gate-mono .mono { width: 100%; animation: monoShine 3.6s ease-in-out infinite; }
 @keyframes monoShine { 50% { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)) brightness(1.18); } }
-/* Like the video: the I&N is carried towards the guest, past the camera, as the doors open */
-.v3-gate.opening .gate-mono { animation: monoCarry 2.4s cubic-bezier(.5, 0, .75, .3) .15s forwards; pointer-events: none; }
+.v3-gate.opening .gate-mono { pointer-events: none; }
 .v3-gate.opening .gate-mono .mono { animation: none; }
-@keyframes monoCarry {
-  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; filter: blur(0); }
-  55% { opacity: 1; filter: blur(0); }
-  100% { transform: translate(-50%, -70%) scale(3.4); opacity: 0; filter: blur(6px); }
-}
+
 .gate-foot {
   position: absolute;
   left: 0;
@@ -120,7 +144,7 @@ html.v3 .scroller.no-snap { scroll-snap-type: none; }
 }
 @keyframes hintPulse { 50% { opacity: .5; } }
 
-/* ---------- Scroll-driven stage ---------- */
+/* ---------- The garden: one picture the camera travels through ---------- */
 .track { position: relative; }
 .stage {
   position: sticky;
@@ -128,80 +152,57 @@ html.v3 .scroller.no-snap { scroll-snap-type: none; }
   z-index: 1;
   height: var(--stage-h, 100vh);
   overflow: hidden;
-  perspective: 1400px;
   background: #1d140c;
 }
-.scene, .actor {
+/* sized by js/v3.js each frame (resized, not scaled, so it's always drawn sharp);
+   1em = 1/1000 of the garden's width */
+.world {
   position: absolute;
   left: 0;
   top: 0;
-  transform-origin: 0 0;
-  will-change: transform, opacity;
+  will-change: transform;
 }
-.scene > img:first-child { display: block; width: 100%; height: 100%; }
-.actor { z-index: 2; pointer-events: none; visibility: hidden; filter: drop-shadow(0 10px 14px rgba(40, 25, 10, .25)); }
-.actor[data-actor="couple"] { visibility: visible; }
+.world .tile {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: calc(25% + 1px); /* overlap a pixel so no seam shows between tiles */
+}
+.world .tile:nth-child(1) { left: 0; }
+.world .tile:nth-child(2) { left: 25%; }
+.world .tile:nth-child(3) { left: 50%; }
+.world .tile:nth-child(4) { left: 75%; }
+.couple {
+  position: absolute;
+  width: auto;
+  max-width: none;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 1em 1em rgba(30, 20, 8, .35));
+}
 
-/* Foreground roses: a nearer layer that moves faster than the painting */
+/* Flowers right in front of the lens (a repeating strip, moved by js/v3.js) */
 .fg {
   position: absolute;
   z-index: 3;
-  left: -25%;
-  right: -25%;
-  bottom: -2%;
-  transform-origin: 50% 100%;
-  will-change: transform;
+  left: 0;
+  right: 0;
+  bottom: -1%;
+  height: 30%;
+  background: url("../assets/v3/world/fg-strip.webp") 0 100% repeat-x;
   pointer-events: none;
+  will-change: transform, background-position;
 }
-.fg img {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 -4px 10px rgba(0, 0, 0, .25));
-  transform-origin: 50% 100%;
-  animation: fgSway 7s ease-in-out infinite alternate;
-}
-@keyframes fgSway { from { transform: rotate(-.6deg); } to { transform: rotate(.6deg) translateX(4px); } }
 
-/* Low drifting mist over the lawn */
-.fog {
-  position: absolute;
-  z-index: 3;
-  left: -60%;
-  right: -60%;
-  bottom: 4%;
-  height: 34%;
-  background: url("../assets/v3/mist.webp") 0 50% / 50% 100% repeat-x;
-  opacity: .32;
-  pointer-events: none;
-  animation: fogDrift 38s linear infinite;
-}
-@keyframes fogDrift { to { transform: translateX(25%); } }
-
-/* Soft sunbeams through the trees */
-.rays {
-  position: absolute;
-  z-index: 1;
-  inset: -20% -40% 30% -20%;
-  background:
-    linear-gradient(115deg, transparent 38%, rgba(255, 246, 214, .22) 41%, transparent 45%),
-    linear-gradient(115deg, transparent 50%, rgba(255, 246, 214, .16) 54%, transparent 60%),
-    linear-gradient(115deg, transparent 63%, rgba(255, 246, 214, .12) 65%, transparent 68%);
-  mix-blend-mode: screen;
-  pointer-events: none;
-  animation: rays 9s ease-in-out infinite alternate;
-}
-@keyframes rays { from { opacity: .55; transform: translateX(-2%); } to { opacity: 1; transform: translateX(3%); } }
-
-/* Sparkle on the fountain's water (positioned on the painting itself) */
-.sparkle { position: absolute; left: 1%; top: 54%; width: 18%; height: 11%; pointer-events: none; }
+/* Sparkle on the fountain's water (placed on the picture itself) */
+.sparkle { position: absolute; left: 44.5%; top: 60%; width: 5.5%; height: 9%; pointer-events: none; }
 .sparkle i {
   position: absolute;
-  width: 5px;
-  height: 5px;
+  width: 1.4em;
+  height: 1.4em;
   border-radius: 50%;
   background: #fff;
-  box-shadow: 0 0 6px 2px rgba(255, 255, 255, .8);
+  box-shadow: 0 0 1.6em .5em rgba(255, 255, 255, .8);
   opacity: 0;
   animation: twinkle 2.4s ease-in-out infinite;
 }
@@ -214,48 +215,37 @@ html.v3 .scroller.no-snap { scroll-snap-type: none; }
 .sparkle i:nth-child(7) { left: 84%; top: 52%; animation-delay: 1s; }
 @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .95; transform: scale(1); } }
 
-/* Mist that sweeps across between two paintings */
-.wipe {
-  position: absolute;
-  z-index: 4;
-  inset: -30% -60%;
-  background:
-    url("../assets/v3/mist.webp") 20% 40% / 70% 60% no-repeat,
-    url("../assets/v3/mist.webp") 80% 65% / 75% 60% no-repeat,
-    radial-gradient(ellipse at center, rgba(255, 255, 255, .85), rgba(255, 255, 255, .4) 55%, transparent 75%);
-  visibility: hidden;
-  pointer-events: none;
-}
+/* The gate shutting at the end sits over the garden */
+.stage .doors { z-index: 5; }
+.stage .leaf { visibility: hidden; }
 
-.scene .leaf { visibility: hidden; }
-
-/* The welcome banner's lettering, painted onto the hanging cloth */
+/* The welcome lettering, painted onto the velvet drape */
 .banner-text {
   position: absolute;
-  left: 52%;
-  top: 41%;
-  width: 17%;
-  height: 28%;
+  left: 34.6%;
+  top: 27%;
+  width: 5%;
+  height: 32%;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   text-align: center;
   color: var(--v3-gold);
-  font-size: calc(var(--scene-w, 470px) * .0185);
+  font-size: 3.4em;
   line-height: 1.15;
-  text-shadow: 0 1px 1px rgba(0, 0, 0, .45);
+  text-shadow: 0 .06em .08em rgba(0, 0, 0, .5);
 }
 .banner-text small {
   font-family: var(--serif);
-  font-size: .95em;
+  font-size: .9em;
   font-weight: 600;
-  letter-spacing: .14em;
+  letter-spacing: .12em;
   text-transform: uppercase;
 }
-.banner-text span { margin: .5em 0 .6em; font-family: var(--serif); font-style: italic; font-size: .8em; }
-.banner-text b { font-family: var(--script); font-weight: 400; font-size: 2.3em; line-height: 1; }
-.banner-text i { font-family: var(--script); font-style: normal; font-size: 1.4em; }
+.banner-text span { margin: .5em 0 .6em; font-family: var(--serif); font-style: italic; font-size: .8em; white-space: nowrap; }
+.banner-text b { font-family: var(--v3-script); font-weight: 400; font-size: 1.9em; line-height: 1.1; }
+.banner-text i { font-family: var(--v3-script); font-style: normal; font-size: 1.3em; }
 
 /* ---------- Captions ---------- */
 .cap {
@@ -440,54 +430,21 @@ html.v3 .scroller.no-snap { scroll-snap-type: none; }
 }
 @keyframes cueDrop { 0% { transform: scaleY(0); transform-origin: top; } 50% { transform: scaleY(1); transform-origin: top; } 51% { transform-origin: bottom; } 100% { transform: scaleY(0); transform-origin: bottom; } }
 
-/* ---------- Between the two stories: memories hung on a garden line ---------- */
-.v3-mid {
-  position: relative;
-  padding: 30px 0 40px;
-  background:
-    linear-gradient(#1d140c, transparent 110px, transparent calc(100% - 110px), #1d140c),
-    url("../assets/v3/real/tree.webp") center 30% / cover;
-}
-.v3-mid::before { /* soften the painting so the cards stand out */
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: rgba(24, 14, 8, .58);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-}
-.v3-mid > * { position: relative; }
-.v3-section-title {
-  margin-bottom: 10px;
-  font-family: var(--v3-script);
-  font-weight: 400;
-  font-size: 2.7rem;
-  text-align: center;
-  color: var(--v3-gold);
-  text-shadow: 0 2px 8px rgba(0, 0, 0, .5);
-}
-/* A twine line with little wooden pegs instead of tape */
-.v3-mid .gallery {
-  padding-top: 46px;
-  background: linear-gradient(rgba(196, 160, 110, .85), rgba(140, 104, 64, .85)) 0 22px / 100% 2px no-repeat local;
-}
-.v3-mid .polaroid { transform-origin: 50% -24px; transform: rotate(var(--r, 0deg)); }
-.v3-mid .polaroid::before {
-  top: -30px;
-  width: 12px;
-  height: 40px;
-  margin-left: -6px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, #b88a55, #d9b07a 45%, #9c7040);
-  box-shadow: 0 2px 3px rgba(0, 0, 0, .35);
-  transform: none;
-}
+/* ---------- Memories, wishes and guest photos, inside their camera stops ---------- */
+.cap-wide { left: 6px; right: 6px; }
+.cap-wide .gallery { padding-top: 22px; padding-bottom: 18px; }
+.cap-wide .polaroid { flex-basis: 200px; }
+.cap-wide #wishesSection + #guestSection:not([hidden]) { margin-top: 14px; }
+.cap-wide .wish-stage { margin: 8px auto 0; max-width: 330px; }
+.v3-subtitle { font-family: var(--v3-script); font-size: 1.8rem; line-height: 1.1; color: #4a2a12; }
+.cap-wide .photo-stack { margin: 10px auto 0; }
+.cap-wide .guest-empty { font-family: var(--v3-sans); font-size: .85rem; color: var(--v3-ink-soft); }
 
 /* Floating controls sit over paintings now: give them a darker glass */
 html.v3 .lang-toggle { background: rgba(29, 20, 12, .55); }
 
 @media (prefers-reduced-motion: reduce) {
-  .v3-gate .door, .gate-mono, .gate-vine { transition-duration: .01s; }
-  .gate-mono .medal, .gate-hint, .fg img, .fog, .rays, .sparkle i, .v3-cue span { animation: none; }
+  .v3-gate .leaf { transition-duration: .01s; }
+  .gate-mono .mono, .gate-hint, .sparkle i, .v3-cue span { animation: none; }
   .cap > * { filter: none; transition-duration: .01s; }
 }

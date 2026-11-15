@@ -25,7 +25,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Kaushan+Script&family=Montserrat:wght@400;500;600&family=Playball&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <script>(function(){var d=document.documentElement,done=function(){d.classList.add("fonts-ready")};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(done);else done();setTimeout(done,2500);})();</script>
   <!-- The first scene and the gate are needed straight away -->
-  <link rel="preload" as="image" href="assets/v3/video/gate-first.jpg">
+  <link rel="preload" as="image" href="assets/v3/world/gate.webp">
+  <link rel="preload" as="image" href="assets/v3/world/w2.webp">
   <link rel="preload" as="image" href="assets/v3/mono.webp">
   <link rel="preload" as="image" href="assets/v3/real/house.webp">
   <link rel="stylesheet" href="css/style.css">
@@ -42,12 +43,13 @@
     <button type="button" data-lang="ms" aria-pressed="false">BM</button>
   </div>
 
-  <!-- ============ OPENING: carved wooden gate (tap to open) ============ -->
+  <!-- ============ OPENING: the carved gate (tap the I&N) ============
+       The doors swing open towards the guest; behind them is the garden itself. -->
   <div class="v3-gate" id="v3Gate">
-    <!-- The garden gate (a Veo clip): paused on its first frame until the guest taps;
-         then the doors swing open and the camera walks through into the garden -->
-    <video class="gate-video" id="gateVideo" src="assets/v3/video/gate.mp4" poster="assets/v3/video/gate-first.jpg"
-           playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
+    <div class="doors" aria-hidden="true">
+      <div class="leaf leaf-l"><img src="assets/v3/world/gate.webp" alt=""></div>
+      <div class="leaf leaf-r"><img src="assets/v3/world/gate.webp" alt=""></div>
+    </div>
     <button class="gate-mono" id="gateOpen" type="button" data-t-aria="openInvite">
       <img class="mono" src="assets/v3/mono.webp" alt="">
     </button>
@@ -64,30 +66,30 @@
 
   <div class="app">
 
-    <!-- ============ STORY 1: the garden, the couple, the details ============
-         Each .cap appears at its scene (data-at); js/v3.js moves the camera between them. -->
-    <section class="track" id="storyA">
+    <!-- ============ THE GARDEN: one continuous world ============
+         The camera (js/v3.js) glides, pans and zooms between the details as the guest
+         scrolls; each .cap belongs to one camera stop (data-at). -->
+    <section class="track" id="world">
       <div class="stage">
-        <div class="scene" data-scene="house">
-          <img src="assets/v3/real/house.webp" alt="">
-          <div class="sparkle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-        <div class="scene" data-scene="tree">
-          <img src="assets/v3/real/tree.webp" alt="">
+        <div class="world" id="worldPic">
+          <img class="tile" src="assets/v3/world/w0.webp" alt="">
+          <img class="tile" src="assets/v3/world/w1.webp" alt="">
+          <img class="tile" src="assets/v3/world/w2.webp" alt="">
+          <img class="tile" src="assets/v3/world/w3.webp" alt="">
           <div class="banner-text">
             <small data-t="welcome"></small>
             <span data-t="weddingOf"></span>
             <b data-c="groom"></b><i>&amp;</i><b data-c="bride"></b>
           </div>
+          <div class="sparkle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <img class="couple" id="couple" src="assets/v3/world/couple.webp" alt="">
         </div>
-        <div class="scene" data-scene="stairs"><img src="assets/v3/real/stairs.webp" alt=""></div>
-        <div class="scene" data-scene="table"><img src="assets/v3/real/table.webp" alt=""></div>
-        <img class="actor" data-actor="couple" src="assets/v3/real/couple.webp" alt="">
-        <img class="actor" data-actor="groom" src="assets/v3/real/groom.webp" alt="">
-        <img class="actor" data-actor="bride" src="assets/v3/real/bride.webp" alt="">
-        <div class="fog" aria-hidden="true"></div>
         <div class="fg" aria-hidden="true"><img src="assets/v3/real/fg.webp" alt=""></div>
-        <div class="wipe" aria-hidden="true"></div>
+        <!-- the same gate, swinging shut at the very end -->
+        <div class="doors doors-end" aria-hidden="true">
+          <div class="leaf leaf-l"><img src="assets/v3/world/gate.webp" alt="" loading="lazy"></div>
+          <div class="leaf leaf-r"><img src="assets/v3/world/gate.webp" alt="" loading="lazy"></div>
+        </div>
 
         <div class="cap cap-hero" data-at="0">
           <img class="mono mono-sm" src="assets/v3/mono.webp" alt="">
@@ -120,7 +122,7 @@
           <p class="v3-parents" data-c="brideParents"></p>
         </div>
 
-        <div class="cap cap-mid mist" data-at="5">
+        <div class="cap cap-top mist" data-at="5">
           <img class="prop" src="assets/v3/prop-calendar.webp" alt="">
           <p class="v3-title" data-c="dayText"></p>
           <p class="v3-date" data-c="dateText"></p>
@@ -152,7 +154,14 @@
           </div>
         </div>
 
-        <div class="cap cap-mid mist" data-at="9">
+        <!-- Memories: at the photo frames on the dessert table -->
+        <div class="cap cap-top mist cap-wide" data-at="9">
+          <p class="v3-title" data-t="memories"></p>
+          <div class="gallery" id="gallery"></div>
+          <div class="gallery-dots" id="galleryDots" aria-hidden="true"></div>
+        </div>
+
+        <div class="cap cap-top mist" data-at="10">
           <img class="prop" src="assets/v3/prop-envelope.webp" alt="">
           <p class="v3-title">RSVP</p>
           <p class="v3-body" data-c="rsvpNote"></p>
@@ -172,82 +181,50 @@
             </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- ============ Memories, guest photos, wishes ============ -->
-    <div class="v3-mid">
-      <section class="section section-gallery">
-        <h2 class="v3-section-title reveal" data-t="memories"></h2>
-        <div class="gallery reveal" id="gallery"></div>
-        <div class="gallery-dots" id="galleryDots" aria-hidden="true"></div>
-      </section>
+        <!-- Wishes and guest photos: by the fountain (shown once Supabase answers) -->
+        <div class="cap cap-top mist cap-wide" data-at="11">
+          <section id="wishesSection" hidden>
+            <p class="v3-title" data-t="wishesTitle"></p>
+            <div class="wish-stage" id="wishStage">
+              <figure class="wish-card" id="wishCard">
+                <blockquote id="wishText"></blockquote>
+                <figcaption id="wishName"></figcaption>
+              </figure>
+            </div>
+            <div class="wish-dots" id="wishDots" aria-hidden="true"></div>
+            <button class="btn-v3" type="button" data-open="rsvp" data-t="leaveWish"></button>
+          </section>
+          <section id="guestSection" hidden>
+            <p class="v3-subtitle" data-t="guestPhotos"></p>
+            <button class="photo-stack" id="guestStack" type="button" data-photos data-t-aria="viewAll" hidden></button>
+            <p class="guest-empty" id="guestEmpty" data-t="guestEmpty" hidden></p>
+            <div class="v3-btns">
+              <button class="btn-v3 btn-v3-solid" type="button" data-open="upload" data-t="sharePhotos"></button>
+              <button class="btn-v3" id="seeAll" type="button" data-photos hidden></button>
+            </div>
+          </section>
+        </div>
 
-      <!-- Guest photo wall (needs Supabase) -->
-      <section class="section" id="guestSection" hidden>
-        <h2 class="v3-section-title reveal" data-t="guestPhotos"></h2>
-        <p class="body-light reveal" data-t="guestPhotosNote"></p>
-        <button class="photo-stack" id="guestStack" type="button" data-photos data-t-aria="viewAll" hidden></button>
-        <p class="guest-empty" id="guestEmpty" data-t="guestEmpty" hidden></p>
-        <div class="btn-row reveal">
-          <button class="btn btn-gold" data-open="upload" data-t="sharePhotos"></button>
-        </div>
-        <button class="text-link" id="seeAll" type="button" data-photos hidden></button>
-      </section>
-
-      <!-- Wishes wall: approved guest wishes (needs Supabase + wishes.sql) -->
-      <section class="section" id="wishesSection" hidden>
-        <h2 class="v3-section-title reveal" data-t="wishesTitle"></h2>
-        <p class="body-light reveal" data-t="wishesNote"></p>
-        <div class="wish-stage reveal" id="wishStage">
-          <figure class="wish-card" id="wishCard">
-            <blockquote id="wishText"></blockquote>
-            <figcaption id="wishName"></figcaption>
-          </figure>
-        </div>
-        <div class="wish-dots" id="wishDots" aria-hidden="true"></div>
-        <div class="btn-row reveal">
-          <button class="btn btn-gold" data-open="rsvp" data-t="leaveWish"></button>
-        </div>
-      </section>
-    </div>
-
-    <!-- ============ STORY 2: verse, thanks, and the gate closes ============ -->
-    <section class="track" id="storyB">
-      <div class="stage">
-        <div class="scene" data-scene="stairs"><img src="assets/v3/real/stairs.webp" alt="" loading="lazy"></div>
-        <div class="scene" data-scene="house">
-          <img src="assets/v3/real/house.webp" alt="" loading="lazy">
-          <div class="sparkle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-        <!-- The same garden gate as the opening: its doors swing shut at the very end -->
-        <div class="scene" data-scene="gate">
-          <img src="assets/v3/real/gate-open.webp" alt="" loading="lazy">
-          <img class="leaf leaf-l" src="assets/v3/real/leaf-l.webp" alt="" loading="lazy">
-          <img class="leaf leaf-r" src="assets/v3/real/leaf-r.webp" alt="" loading="lazy">
-        </div>
-        <img class="actor" data-actor="couple" src="assets/v3/real/couple.webp" alt="" loading="lazy">
-        <div class="fog" aria-hidden="true"></div>
-        <div class="fg" aria-hidden="true"><img src="assets/v3/real/fg.webp" alt="" loading="lazy"></div>
-        <div class="wipe" aria-hidden="true"></div>
-        <div class="cap cap-top mist" data-at="0">
+        <div class="cap cap-top mist" data-at="12">
           <p class="v3-verse-ar" lang="ar">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً</p>
           <p class="v3-verse" data-t="verse"></p>
           <p class="v3-small" data-t="verseRef"></p>
           <p class="v3-body v3-doa" data-t="doa"></p>
         </div>
 
-        <div class="cap cap-top mist" data-at="1">
+        <div class="cap cap-top mist" data-at="13">
           <p class="v3-title" data-t="thanks"></p>
           <p class="v3-body" data-t="thanksNote"></p>
           <p class="v3-hashtag" data-c="hashtag"></p>
         </div>
 
-        <div class="cap cap-hero" data-at="2">
+        <div class="cap cap-hero" data-at="14">
+          <img class="mono mono-sm" src="assets/v3/mono.webp" alt="">
           <p class="v3-farewell" data-t="footerFinal"></p>
         </div>
 
-        <div class="cap cap-closed" data-at="3" data-late>
+        <div class="cap cap-closed" data-at="15" data-late>
           <img class="mono" src="assets/v3/mono.webp" alt="">
         </div>
       </div>

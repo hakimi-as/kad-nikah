@@ -1,7 +1,10 @@
-/* Design v3: a carved wooden gate swings open onto a garden, then a "camera"
-   moves through illustrated scenes, like a wedding video. It plays by itself
-   (scene by scene) until the guest touches the screen; scrolling then moves
-   one scene per swipe. Started by boot.js after main.js (which exposes window.KN). */
+/* Design v3: one continuous garden, like the reference video (issue/idea1.mp4).
+   The carved gate swings open towards the guest; behind it is a single wide picture of
+   the whole garden (house, fountain, big tree with the velvet drape, dessert table,
+   staircase, palms). A camera glides, pans and zooms between the details, never cutting
+   or fading; text puffs in on mist and dissolves as the camera moves on. At the end the
+   gate swings shut. It plays by itself until the guest touches the screen; then each
+   swipe moves one stop. Started by boot.js after main.js (which exposes window.KN). */
 (function () {
   var C = window.CONFIG;
   var KN = window.KN;
@@ -10,41 +13,37 @@
   var scroller = $("#scroller");
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var STEP = 0.9;                  // screens of scrolling from one scene to the next
-  var SCENE_RATIO = 1144 / 2048;   // width / height of the scene pictures (assets/v3/real)
-  var ACTOR_RATIO = { couple: 1100 / 1783, groom: 1000 / 2481, bride: 1000 / 2858 };
-  // The garden gate's opening (centre of the arch) in the gate pictures, 0–1
-  var GATE = { x: .52, y: .53, zoom: 1.45, pushX: .52, pushY: .56, pushZoom: 3.4 };
+  var STEP = 0.9;                // screens of scrolling from one stop to the next
+  var WORLD_RATIO = 2912 / 1440; // width / height of the garden picture
+  var COUPLE_RATIO = 1600 / 2593;
 
-  /* Keyframes, one per scene.
-     cam:   [x, y, zoom]  the point of the painting (0–1) brought to the centre of the screen
-     actor: [x, bottom, height, opacity]  x = where the figure's centre stands across the
-            screen (0–1); bottom and height are fractions of the screen height
-     doors: 0 open … 1 closed
-     hold:  ms the autoplay lingers on this scene */
-  var FRAMES = {
-    storyA: [
-      { scene: "house", cam: [.5, .64, 1.02], couple: [.5, 1.0, .46, 1], hold: 4200 },           // arrival: walking up the path
-      { scene: "tree", cam: [.6, .55, 1.08], hold: 4500 },                                     // welcome drape
-      { scene: "house", cam: [.5, .6, 1.12], couple: [.5, 1.04, .6, 1], hold: 7500 },           // the invitation
-      { scene: "house", cam: [.6, .62, 1.55], couple: [.42, 1.3, 1.05, 0],
-        groom: [.64, 1.06, .98, 1], bride: [1.6, 1.06, 1.02, 1], hold: 5200 },                 // the groom
-      // groom → bride is a camera pan: both stay solid and slide past (off-screen at the ends)
-      { scene: "house", cam: [.4, .62, 1.55], groom: [-.6, 1.06, .98, 1],
-        bride: [.36, 1.06, 1.02, 1], hold: 5200 },                                             // the bride
-      { scene: "stairs", cam: [.55, .42, 1.06], bride: [-.6, 1.06, 1.02, 1], hold: 5000 },      // date, by the stairs
-      { scene: "table", cam: [.6, .5, 1.04], hold: 7000 },                                     // itinerary
-      { scene: "table", cam: [.72, .6, 1.38], hold: 5500 },                                    // contacts, at the table
-      { scene: "tree", cam: [.38, .5, 1.25], hold: 5500 },                                     // location, by the big tree
-      { scene: "stairs", cam: [.7, .3, 1.3] }                                                  // RSVP (autoplay stops here)
-    ],
-    storyB: [
-      { scene: "stairs", cam: [.4, .22, 1.2] },                                                // verse, under the sky
-      { scene: "house", cam: [.5, .6, 1.1], couple: [.5, 1.02, .56, 1] },                       // thank you
-      { scene: "gate", cam: [GATE.x, GATE.y, 1.25], doors: 0 },                                // farewell at the open gate
-      { scene: "gate", cam: [GATE.x, GATE.y, GATE.zoom], doors: 1 }                            // the doors swing shut
-    ]
-  };
+  /* Camera stops, in fractions of the garden picture.
+     cam:    [x, y, zoom]   the point brought to the centre of the screen; zoom 1 = the
+                            garden's full height fills the screen
+     couple: [x, foot, height, opacity]   where the couple stands in the garden (they
+                            come closer as the story goes on)
+     doors:  0 open … 1 shut
+     hold:   ms the autoplay lingers here */
+  var FAR = [.565, .9, .34, 1];
+  var STOPS = [
+    { cam: [.57, .5, 1], couple: FAR, hold: 4200 },                         // 0 arrival
+    { cam: [.37, .42, 1.35], couple: FAR, hold: 4500 },                     // 1 welcome drape on the tree
+    { cam: [.58, .5, 1.06], couple: [.565, .96, .48, 1], hold: 8000 },      // 2 the invitation
+    { cam: [.51, .63, 2.3], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 3 the groom
+    { cam: [.63, .63, 2.3], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 4 the bride
+    { cam: [.73, .4, 1.45], couple: [.565, 1.03, .64, 0], hold: 5500 },     // 5 date, by the staircase
+    { cam: [.2, .52, 1.25], couple: FAR.slice(0, 3).concat(0), hold: 7500 }, // 6 itinerary, dessert table
+    { cam: [.18, .64, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 6000 }, // 7 contacts, at the table
+    { cam: [.31, .38, 1.35], couple: FAR.slice(0, 3).concat(0), hold: 6000 }, // 8 location, the big tree
+    { cam: [.24, .66, 2.4], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 9 memories, the photo frames
+    { cam: [.715, .6, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 10 RSVP, the staircase
+    { cam: [.47, .64, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 11 wishes, by the fountain
+    { cam: [.1, .24, 1.45], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 12 the verse, up in the palms
+    { cam: [.58, .5, 1.04], couple: [.565, .94, .44, 1], hold: 5500 },      // 13 thank you
+    { cam: [.57, .5, 1], couple: FAR },                                     // 14 farewell (autoplay stops)
+    { cam: [.57, .5, 1], couple: FAR, doors: 1 }                            // 15 the gate swings shut
+  ];
+  var INTRO_ZOOM = 1.22; // the camera starts just behind the gate and walks in
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function lerp(a, b, t) { return a + (b - a) * t; }
@@ -58,9 +57,7 @@
 
   /* ---------- Text the shared renderer doesn't cover ---------- */
   function renderText() {
-    // (The monogram is a picture, assets/v3/mono.webp: if the initials change, re-run
-    //  python tools/make-monogram.py --script <A> <B> assets/v3/mono.webp)
-    // Optional details: hide their line when blank
+    // (The monogram is a picture, assets/v3/mono.webp)
     ["hijriText", "groomParents", "brideParents"].forEach(function (k) {
       $$('[data-c="' + k + '"]').forEach(function (n) { n.hidden = !n.textContent.trim(); });
     });
@@ -88,195 +85,130 @@
   renderText();
   document.addEventListener("kn:lang", renderText);
 
-  /* ---------- Tracks: one sticky stage scrolled through its keyframes ---------- */
-  function Track(node) {
-    var frames = FRAMES[node.id];
-    var actors = $$(".actor", node).map(function (n) {
-      return { name: n.dataset.actor, el: n, ratio: ACTOR_RATIO[n.dataset.actor] };
-    });
-    // A figure missing from a keyframe keeps its nearest pose, just faded out
-    actors.forEach(function (a) {
-      var k = a.name, prev = null;
-      frames.forEach(function (f, i) {
-        if (f[k]) { prev = f[k]; return; }
-        var ref = prev;
-        for (var j = i + 1; !ref && j < frames.length; j++) if (frames[j][k]) ref = frames[j][k];
-        f[k] = ref ? [ref[0], ref[1], ref[2], 0] : [.5, 1, .5, 0];
-      });
-    });
-    this.node = node;
-    this.id = node.id;
-    this.stage = $(".stage", node);
-    this.frames = frames;
-    this.scenes = $$(".scene", node).map(function (s) { return { name: s.dataset.scene, el: s, shown: true }; });
-    this.actors = actors;
-    this.fg = $(".fg", node);
-    this.wipe = $(".wipe", node);
-    this.caps = $$(".cap", node).map(function (c) {
-      return { el: c, at: +c.dataset.at, late: c.hasAttribute("data-late"), o: -1, on: false };
-    });
-    this.leafL = $(".leaf-l", node);
-    this.leafR = $(".leaf-r", node);
-    this.cue = $(".v3-cue", node);
-    this.top = 0;
-    this.p = 0;
-    // Snap points: one per scene, so a swipe lands on a scene, never between two
-    this.snaps = frames.map(function () {
-      var s = el("i", "snap");
-      node.appendChild(s);
-      return s;
-    });
-  }
+  /* ---------- The world and its camera ---------- */
+  var track = $("#world");
+  var stage = $(".stage", track);
+  var world = $("#worldPic");
+  var couple = $("#couple");
+  var fg = $(".fg", track);
+  var endL = $(".doors-end .leaf-l", track), endR = $(".doors-end .leaf-r", track);
+  var cue = $(".v3-cue", track);
+  var caps = $$(".cap", track).map(function (c) {
+    return { el: c, at: +c.dataset.at, late: c.hasAttribute("data-late"), o: -1, on: false };
+  });
+  var snaps = STOPS.map(function () { var s = el("i", "snap"); track.appendChild(s); return s; });
 
-  var W = 0, H = 0, bw = 0, bh = 0;
-  var clock = 0;         // seconds, for the ever-moving camera and the couple's walk
-  var intro = reduce ? 1 : 0;
-
-  Track.prototype.layout = function () {
-    this.node.style.height = Math.round(H * (1 + STEP * (this.frames.length - 1))) + "px";
-    this.snaps.forEach(function (s, i) { s.style.top = Math.round(i * STEP * H) + "px"; });
-    this.scenes.forEach(function (s) {
-      s.el.style.width = bw + "px";
-      s.el.style.height = bh + "px";
-    });
-    this.actors.forEach(function (a) {
-      a.el.style.height = H + "px";
-      a.el.style.width = H * a.ratio + "px";
-    });
-  };
-
-  // Camera for one painting: eased between the keyframes that show it
-  Track.prototype.cam = function (name, p) {
-    var F = this.frames, k0 = -1, k1 = -1;
-    for (var i = 0; i < F.length; i++) {
-      if (F[i].scene !== name) continue;
-      if (i <= p) k0 = i;
-      if (i >= p && k1 < 0) k1 = i;
-    }
-    if (k0 < 0) return F[k1].cam;
-    if (k1 < 0 || k1 === k0) return F[k0].cam;
-    var t = ease((p - k0) / (k1 - k0)), a = F[k0].cam, b = F[k1].cam;
-    return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
-  };
-
-  Track.prototype.render = function (p) {
-    this.p = p;
-    var F = this.frames, n = F.length;
-    var i = Math.min(Math.floor(p), n - 2), t = ease(clamp(p - i, 0, 1));
-    if (n === 1) { i = 0; t = 0; }
-    var a = F[i], b = F[i + 1] || a;
-    // The camera never quite stops: a slow push-in and drift, like the video
-    var drift = reduce ? 0 : .5 - .5 * Math.cos(clock * Math.PI * 2 / 16);
-    var push = 1 + .035 * drift, sway = Math.sin(clock * Math.PI * 2 / 23) * .012;
-    var main = null;
-
-    this.scenes.forEach(function (s) {
-      var o = a.scene === s.name && b.scene === s.name ? 1
-        : a.scene === s.name ? 1 - t : b.scene === s.name ? t : 0;
-      var show = o > .001;
-      if (show !== s.shown) { s.el.style.visibility = show ? "visible" : "hidden"; s.shown = show; }
-      if (!show) return;
-      var c = this.cam(s.name, p), z = c[2] * push;
-      if (o >= .5) main = c;
-      var tx = clamp(W / 2 - (c[0] + sway) * bw * z, W - bw * z, 0);
-      var ty = clamp(H / 2 - c[1] * bh * z, H - bh * z, 0);
-      s.el.style.opacity = o;
-      s.el.style.transform = "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0) scale(" + z.toFixed(4) + ")";
-    }, this);
-
-    // Between two different paintings, a drift of mist hides the cut
-    if (this.wipe) {
-      var w = a.scene !== b.scene ? Math.sin(Math.PI * clamp(p - i, 0, 1)) : 0;
-      this.wipe.style.opacity = (w * .78).toFixed(3);
-      this.wipe.style.visibility = w > .01 ? "visible" : "hidden";
-    }
-
-    var walk = reduce ? 0 : Math.sin(clock * Math.PI * 2 / 1.25);
-    this.actors.forEach(function (ac) {
-      var pa = a[ac.name], pb = b[ac.name];
-      var x = lerp(pa[0], pb[0], t), bot = lerp(pa[1], pb[1], t), h = lerp(pa[2], pb[2], t), o = lerp(pa[3], pb[3], t);
-      if (ac.name === "couple" && this === tracks[0] && intro < 1) { // walking in after the gate opens
-        var k = ease(intro);
-        h *= lerp(.8, 1, k);
-        o *= k;
-      }
-      if (o < .005) { if (ac.shown !== false) { ac.el.style.visibility = "hidden"; ac.shown = false; } return; }
-      if (ac.shown !== true) { ac.el.style.visibility = "visible"; ac.shown = true; }
-      h *= 1 + .03 * drift;                 // slowly coming closer
-      var bob = walk * H * .0022 * (ac.name === "couple" ? 1 : .4);
-      var cw = h * H * ac.ratio;
-      ac.el.style.opacity = o.toFixed(3);
-      ac.el.style.transform = "translate3d(" + (x * W - cw / 2).toFixed(1) + "px," + (bot * H - h * H + bob).toFixed(1) +
-        "px,0) rotate(" + (walk * .35).toFixed(2) + "deg) scale(" + h.toFixed(4) + ")";
-    }, this);
-
-    // Roses in the foreground slide faster than the painting behind: depth
-    if (this.fg && main) {
-      var fz = .9 + .22 * main[2];
-      var fx = (.5 - main[0]) * W * 1.1;
-      var fy = Math.max(0, (.55 - main[1]) * H * 1.1);  // looking up: the roses drop out of view
-      this.fg.style.transform = "translate3d(" + fx.toFixed(1) + "px," + fy.toFixed(1) + "px,0) scale(" + fz.toFixed(3) + ")";
-    }
-
-    if (this.leafL) setLeaves(this.leafL, this.leafR, lerp(a.doors || 0, b.doors || 0, t));
-
-    this.caps.forEach(function (c) {
-      var d = Math.abs(p - c.at);
-      // data-late: only once the scene has fully arrived (the monogram lands on the shut doors)
-      var o = c.late ? clamp((p - c.at + .12) / .12, 0, 1) : clamp(1 - (d - .15) / .3, 0, 1);
-      if (Math.abs(o - c.o) < .002) return;
-      c.o = o;
-      c.el.style.opacity = o.toFixed(3);
-      c.el.style.visibility = o > 0 ? "visible" : "hidden";
-      c.el.style.transform = "translate3d(0," + ((c.at - p) * 24).toFixed(1) + "px,0)";
-      // Words blur into focus once the scene has settled (see .cap.on in v3.css)
-      var on = o > .9;
-      if (on !== c.on) { c.on = on; c.el.classList.toggle("on", on); }
-    });
-
-    if (this.cue) this.cue.style.opacity = clamp(1 - p * 4, 0, 1);
-  };
-
-  // The garden gate's door leaves: 1 = shut, 0 = swung open into the garden
-  function setLeaves(l, r, shut) {
-    var ang = (1 - shut) * 105;
-    var vis = ang < 92 ? "visible" : "hidden";
-    l.style.visibility = r.style.visibility = vis;
-    l.style.transform = "perspective(900px) rotateY(" + ang.toFixed(2) + "deg)";
-    r.style.transform = "perspective(900px) rotateY(" + (-ang).toFixed(2) + "deg)";
-  }
-
-  var tracks = $$(".track").map(function (n) { return new Track(n); });
+  var W = 0, H = 0, top = 0;
+  var clock = 0;
+  var intro = reduce ? 1 : 0; // 0 → 1 as the camera walks in through the gate
 
   function measure() {
-    W = tracks[0].stage.clientWidth; // the invitation column (narrower than the screen on desktop)
+    W = stage.clientWidth;
     H = scroller.clientHeight;
-    bw = Math.max(W, H * SCENE_RATIO);
-    bh = bw / SCENE_RATIO;
+    track.style.height = Math.round(H * (1 + STEP * (STOPS.length - 1))) + "px";
+    snaps.forEach(function (s, i) { s.style.top = Math.round(i * STEP * H) + "px"; });
     document.documentElement.style.setProperty("--stage-h", H + "px");
-    document.documentElement.style.setProperty("--scene-w", bw + "px");
-    tracks.forEach(function (tr) { tr.layout(); });
     var base = scroller.getBoundingClientRect().top - scroller.scrollTop;
-    tracks.forEach(function (tr) { tr.top = tr.node.getBoundingClientRect().top - base; });
+    top = track.getBoundingClientRect().top - base;
   }
 
-  function visibleTracks() {
-    var y = scroller.scrollTop;
-    return tracks.filter(function (tr) { return y + H > tr.top - H * .2 && y < tr.top + tr.node.offsetHeight + H * .2; });
+  // Camera between two stops: eased, and on a long move it pulls back a little in the
+  // middle (a gentle crane) so the guest sees where they're going
+  function camAt(p) {
+    var n = STOPS.length;
+    var i = Math.min(Math.floor(p), n - 2), t = ease(clamp(p - i, 0, 1));
+    var a = STOPS[i].cam, b = STOPS[i + 1].cam;
+    var dist = Math.hypot((b[0] - a[0]) * WORLD_RATIO, b[1] - a[1]);
+    var dip = clamp(dist * .45, 0, .4) * Math.sin(Math.PI * t);
+    var z = lerp(a[2], b[2], t);
+    z = Math.max(1, z - dip * z);
+    return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), z];
   }
-  function update() {
-    var y = scroller.scrollTop;
-    visibleTracks().forEach(function (tr) {
-      tr.render(clamp((y - tr.top) / (H * STEP), 0, tr.frames.length - 1));
+
+  function render(p) {
+    var n = STOPS.length;
+    var i = Math.min(Math.floor(p), n - 2), t = ease(clamp(p - i, 0, 1));
+    var A = STOPS[i], B = STOPS[i + 1];
+    var c = camAt(p);
+    // never quite still: a slow breathing push-in and sway, like a handheld crane
+    var drift = reduce ? 0 : .5 - .5 * Math.cos(clock * Math.PI * 2 / 14);
+    var z = c[2] * (1 + .025 * drift) * lerp(1, INTRO_ZOOM, 1 - ease(intro));
+    var cx = c[0] + (reduce ? 0 : Math.sin(clock * Math.PI * 2 / 21) * .004);
+
+    // The picture is resized (not scaled) so the browser always draws it sharp
+    var bh = H * z, bw = bh * WORLD_RATIO;
+    var tx = clamp(W / 2 - cx * bw, W - bw, 0);
+    var ty = clamp(H / 2 - c[1] * bh, H - bh, 0);
+    world.style.width = bw.toFixed(1) + "px";
+    world.style.height = bh.toFixed(1) + "px";
+    world.style.fontSize = (bw / 1000).toFixed(3) + "px"; // 1em = 1/1000 of the garden's width
+    world.style.transform = "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0)";
+
+    // The couple walk slowly towards the camera through the story
+    var ca = A.couple, cb = B.couple;
+    var cxp = lerp(ca[0], cb[0], t), foot = lerp(ca[1], cb[1], t), ch = lerp(ca[2], cb[2], t), co = lerp(ca[3], cb[3], t);
+    if (intro < 1) co *= ease(intro);
+    var walk = reduce ? 0 : Math.sin(clock * Math.PI * 2 / 1.3);
+    couple.style.opacity = co.toFixed(3);
+    couple.style.visibility = co > .01 ? "visible" : "hidden";
+    couple.style.left = (cxp * 100).toFixed(3) + "%";
+    couple.style.top = ((foot - ch) * 100).toFixed(3) + "%";
+    couple.style.height = (ch * 100).toFixed(3) + "%";
+    couple.style.transform = "translate(-50%," + (walk * .25).toFixed(2) + "%) rotate(" + (walk * .3).toFixed(2) + "deg)";
+
+    // Flowers right in front of the lens slide faster than the garden: depth
+    if (fg) {
+      var fz = .85 + .25 * z;
+      fg.style.backgroundSize = "auto " + (H * .16 * fz).toFixed(0) + "px";
+      fg.style.backgroundPosition = (-(cx * bw * 1.25)).toFixed(0) + "px 100%";
+      var drop = Math.max(0, (.5 - c[1]) * H * 1.4); // looking up: they sink out of view
+      fg.style.transform = "translate3d(0," + drop.toFixed(0) + "px,0)";
+      fg.style.opacity = clamp(1 - (z - 1.6) / .7, 0, 1).toFixed(3);
+    }
+
+    // The gate swings shut at the end
+    if (endL) {
+      var shut = lerp(A.doors || 0, B.doors || 0, t);
+      setLeaves(endL, endR, shut);
+    }
+
+    caps.forEach(function (cp) {
+      var d = p - cp.at;
+      var o = cp.late ? clamp((d + .12) / .12, 0, 1) : clamp(1 - (Math.abs(d) - .12) / .3, 0, 1);
+      if (Math.abs(o - cp.o) < .002) return;
+      cp.o = o;
+      cp.el.style.opacity = o.toFixed(3);
+      cp.el.style.visibility = o > 0 ? "visible" : "hidden";
+      // arriving: drifts up out of the mist; leaving: lifts away and dissolves into it
+      var k = 1 - o;
+      cp.el.style.transform = "translate3d(0," + (-d * 30).toFixed(1) + "px,0) scale(" + (1 + k * .06).toFixed(3) + ")";
+      cp.el.style.filter = k > .02 ? "blur(" + (k * 7).toFixed(1) + "px)" : "none";
+      var on = o > .9;
+      if (on !== cp.on) { cp.on = on; cp.el.classList.toggle("on", on); }
     });
+
+    if (cue) cue.style.opacity = clamp(1 - p * 4, 0, 1);
   }
 
-  // One loop drives everything while a stage is on screen (the camera keeps drifting)
+  // Door leaves: 1 = shut, 0 = swung open towards the guest and out of the picture
+  function setLeaves(l, r, shut) {
+    var ang = (1 - shut) * 100;
+    var vis = ang < 95 ? "visible" : "hidden";
+    l.style.visibility = r.style.visibility = vis;
+    l.style.transform = "rotateY(" + (-ang).toFixed(2) + "deg)";
+    r.style.transform = "rotateY(" + ang.toFixed(2) + "deg)";
+    l.style.setProperty("--shade", (1 - shut).toFixed(3));
+    r.style.setProperty("--shade", (1 - shut).toFixed(3));
+  }
+
+  function progress() { return clamp((scroller.scrollTop - top) / (H * STEP), 0, STOPS.length - 1); }
+
+  // One loop drives everything while the garden is on screen
   var looping = false;
   function loop(now) {
     clock = now / 1000;
-    if (!visibleTracks().length || document.hidden) { looping = false; return; }
-    update();
+    if (document.hidden || stage.offsetParent === null) { looping = false; return; }
+    render(progress());
     requestAnimationFrame(loop);
   }
   function wake() {
@@ -286,11 +218,9 @@
   }
   scroller.addEventListener("scroll", wake, { passive: true });
   document.addEventListener("visibilitychange", wake);
-  window.addEventListener("resize", function () { measure(); update(); });
-  // The gallery and guest photos change height as they load: keep story 2's position right
-  if (window.ResizeObserver) new ResizeObserver(function () { measure(); wake(); }).observe($(".app"));
+  window.addEventListener("resize", function () { measure(); wake(); });
   measure();
-  update();
+  render(0);
   wake();
 
   /* ---------- Autoplay: the story plays itself until the guest takes over ---------- */
@@ -298,7 +228,7 @@
   function setSnap(on) { scroller.classList.toggle("no-snap", !on); }
   function glide(toY, ms, done) {
     var fromY = scroller.scrollTop, t0 = performance.now();
-    setSnap(false); // snapping would yank a gradual scroll back to the nearest scene
+    setSnap(false); // snapping would yank a gradual scroll back to the nearest stop
     (function step(now) {
       var k = clamp((now - t0) / ms, 0, 1);
       scroller.scrollTop = fromY + (toY - fromY) * ease(k);
@@ -308,11 +238,14 @@
     })(t0);
   }
   function scheduleFrom(i) {
-    var A = tracks[0], f = A.frames[i];
-    if (!auto.on || !f || !f.hold || i + 1 >= A.frames.length) return stopAuto();
+    var s = STOPS[i];
+    if (!auto.on || !s || !s.hold || i + 1 >= STOPS.length) return stopAuto();
     auto.timer = setTimeout(function () {
-      glide(A.top + (i + 1) * STEP * H, 1500, function () { scheduleFrom(i + 1); });
-    }, f.hold);
+      // long camera moves take a little longer, like a real crane
+      var a = STOPS[i].cam, b = STOPS[i + 1].cam;
+      var dist = Math.hypot((b[0] - a[0]) * WORLD_RATIO, b[1] - a[1]);
+      glide(top + (i + 1) * STEP * H, 1500 + dist * 900, function () { scheduleFrom(i + 1); });
+    }, s.hold);
   }
   function startAuto() {
     if (reduce) return;
@@ -330,49 +263,48 @@
     window.addEventListener(ev, stopAuto, { passive: true, capture: true });
   });
 
-  /* ---------- The gate: a Veo clip of the real doors opening ---------- */
+  /* ---------- The gate ---------- */
   var gate = $("#v3Gate");
-  var video = $("#gateVideo");
+  var gateMono = $("#gateOpen");
+  var heroMono = $(".cap-hero .mono", track);
   if (KN.guestName) { $("#gateGuest").textContent = KN.guestName; $("#gateTo").hidden = false; }
+  document.body.classList.add("gate-closed"); // hides the garden's own monogram until it lands
   requestAnimationFrame(function () { gate.classList.add("ready"); });
-  // iOS only shows a paused video's first frame once it has loaded some data
-  try { video.load(); } catch (e) { /* ignore */ }
 
-  function startIntro() {
-    if (intro >= 1) return;
+  function walkIn() {
     var t0 = performance.now();
     (function step(now) {
-      intro = clamp((now - t0) / 2800, 0, 1);
+      intro = clamp((now - t0) / 2600, 0, 1);
       if (intro < 1) requestAnimationFrame(step);
     })(t0);
     wake();
   }
 
-  // Hand over from the film to the garden scenes (once, whichever comes first)
-  var handedOver = false;
-  function handOver() {
-    if (handedOver) return;
-    handedOver = true;
-    KN.open();
-    measure();
-    startIntro();
-    gate.classList.add("gone");
-    setTimeout(function () { gate.remove(); startAuto(); }, 1100);
+  // Like the video: the I&N rises from the doors and settles at the top of the garden
+  function flyMono() {
+    var a = gateMono.getBoundingClientRect(), b = heroMono.getBoundingClientRect();
+    var dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+    var dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+    gateMono.style.transition = "transform 2.2s cubic-bezier(.45, 0, .2, 1)";
+    gateMono.style.transform = "translate(calc(-50% + " + dx + "px), calc(-50% + " + dy + "px)) scale(" + (b.width / a.width).toFixed(3) + ")";
   }
 
   var opening = false;
-  $("#gateOpen").addEventListener("click", function () {
+  gateMono.addEventListener("click", function () {
     if (opening) return;
     opening = true;
-    KN.emit("kn:gatevideo"); // inside the tap: unlocks audio, fades the music in (wow.js)
+    KN.emit("kn:gate"); // inside the tap: unlocks sound (wow.js: latch, creaking doors, chime)
     KN.buzz([18, 40, 18]);
     KN.playMusic();
-    gate.classList.add("opening"); // the I&N is carried towards the guest and dissolves
-    video.volume = .8;
-    var p = video.play();
-    if (p && p.catch) p.catch(function () { setTimeout(handOver, 1800); }); // can't play: skip the film
-    // Leave the film on its last frame for a breath, then glide into the garden
-    video.addEventListener("ended", function () { setTimeout(handOver, 250); });
-    setTimeout(handOver, 13000); // safety net (slow network, stalled video)
+    KN.open();          // the invitation underneath is live (nav, music pill, countdown)
+    measure();
+    gate.classList.add("opening");
+    walkIn();
+    setTimeout(flyMono, 250);
+    setTimeout(function () {
+      document.body.classList.remove("gate-closed");
+      gate.classList.add("gone");
+    }, 2600);
+    setTimeout(function () { gate.remove(); startAuto(); }, 3400);
   });
 })();
