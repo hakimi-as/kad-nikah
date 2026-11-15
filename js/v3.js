@@ -12,7 +12,7 @@
 
   var STEP = 0.9;                  // screens of scrolling from one scene to the next
   var SCENE_RATIO = 1144 / 2048;   // width / height of the scene pictures (assets/v3/real)
-  var ACTOR_RATIO = { couple: 900 / 1460, groom: 800 / 1982, bride: 800 / 2291 };
+  var ACTOR_RATIO = { couple: 1100 / 1783, groom: 1000 / 2481, bride: 1000 / 2858 };
   // The garden gate's opening (centre of the arch) in the gate pictures, 0–1
   var GATE = { x: .52, y: .53, zoom: 1.45, pushX: .52, pushY: .56, pushZoom: 3.4 };
 
@@ -330,24 +330,13 @@
     window.addEventListener(ev, stopAuto, { passive: true, capture: true });
   });
 
-  /* ---------- The gate ---------- */
+  /* ---------- The gate: a Veo clip of the real doors opening ---------- */
   var gate = $("#v3Gate");
-  var world = $("#gateWorld");
+  var video = $("#gateVideo");
   if (KN.guestName) { $("#gateGuest").textContent = KN.guestName; $("#gateTo").hidden = false; }
-
-  // The gate picture is framed like a scene: the arch brought to the centre of the screen
-  function gateCam(cx, cy, z) {
-    var gw = Math.max(innerWidth, innerHeight * SCENE_RATIO), gh = gw / SCENE_RATIO;
-    world.style.width = gw + "px";
-    world.style.height = gh + "px";
-    var tx = clamp(innerWidth / 2 - cx * gw * z, innerWidth - gw * z, 0);
-    var ty = clamp(innerHeight / 2 - cy * gh * z, innerHeight - gh * z, 0);
-    world.style.transform = "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0) scale(" + z + ")";
-  }
-  function frameGate() { if (!gate.classList.contains("opening")) gateCam(GATE.x, GATE.y, GATE.zoom); }
-  frameGate();
-  window.addEventListener("resize", frameGate);
   requestAnimationFrame(function () { gate.classList.add("ready"); });
+  // iOS only shows a paused video's first frame once it has loaded some data
+  try { video.load(); } catch (e) { /* ignore */ }
 
   function startIntro() {
     if (intro >= 1) return;
@@ -359,23 +348,31 @@
     wake();
   }
 
+  // Hand over from the film to the garden scenes (once, whichever comes first)
+  var handedOver = false;
+  function handOver() {
+    if (handedOver) return;
+    handedOver = true;
+    KN.open();
+    measure();
+    startIntro();
+    gate.classList.add("gone");
+    setTimeout(function () { gate.remove(); startAuto(); }, 1100);
+  }
+
   var opening = false;
   $("#gateOpen").addEventListener("click", function () {
     if (opening) return;
     opening = true;
-    KN.emit("kn:gate"); // inside the tap: unlocks sound (wow.js plays the doors)
+    KN.emit("kn:gatevideo"); // inside the tap: unlocks audio, fades the music in (wow.js)
     KN.buzz([18, 40, 18]);
     KN.playMusic();
-    // Like the video: the doors swing into the garden, the monogram floats forward and
-    // fades, then the camera walks through the arch into the garden
-    gate.classList.add("opening");
-    setTimeout(function () { gate.classList.add("mono-out"); }, 1500);
-    setTimeout(function () {
-      gate.classList.add("push");
-      gateCam(GATE.pushX, GATE.pushY, GATE.pushZoom);
-    }, 1700);
-    setTimeout(function () { KN.open(); measure(); startIntro(); }, 2300);
-    setTimeout(function () { gate.classList.add("gone"); }, 2700);
-    setTimeout(function () { gate.remove(); startAuto(); }, 3700);
+    gate.classList.add("opening"); // the I&N is carried towards the guest and dissolves
+    video.volume = .8;
+    var p = video.play();
+    if (p && p.catch) p.catch(function () { setTimeout(handOver, 1800); }); // can't play: skip the film
+    // Leave the film on its last frame for a breath, then glide into the garden
+    video.addEventListener("ended", function () { setTimeout(handOver, 250); });
+    setTimeout(handOver, 13000); // safety net (slow network, stalled video)
   });
 })();

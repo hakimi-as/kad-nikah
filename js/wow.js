@@ -349,6 +349,11 @@
     sfx.opening();
     fadeInMusic();
   });
+  // The gate film brings its own sound (doors, birds): just unlock audio and fade the music in
+  document.addEventListener("kn:gatevideo", function () {
+    audio();
+    fadeInMusic();
+  });
   document.addEventListener("kn:gate", function () {
     audio();
     sfx.gate();

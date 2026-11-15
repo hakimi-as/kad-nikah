@@ -41,6 +41,15 @@ def main():
     preview = sys.argv[4] if len(sys.argv) > 4 and sys.argv[4] != "-" else None
     screen = sys.argv[5] if len(sys.argv) > 5 else "green"
     im = key(Image.open(src), screen)
+    if screen == "green":  # a single figure: drop stray smudges the AI left on the screen
+        import cv2
+        a = np.asarray(im.getchannel("A"))
+        n, lab, stats, _ = cv2.connectedComponentsWithStats((a > 40).astype(np.uint8), connectivity=8)
+        if n > 2:
+            big = stats[1:, cv2.CC_STAT_AREA].max()
+            keep = np.isin(lab, [i for i in range(1, n) if stats[i, cv2.CC_STAT_AREA] > big * .05])
+            near = cv2.dilate(keep.astype(np.uint8), np.ones((9, 9), np.uint8)) > 0  # keep soft edges
+            im.putalpha(Image.fromarray(np.where(near, a, 0).astype(np.uint8)))
     im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 8 else 0).getbbox())
     if width and im.width != width:
         im = im.resize((width, round(im.height * width / im.width)), Image.LANCZOS)

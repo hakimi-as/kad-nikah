@@ -51,47 +51,46 @@ html.v3 .scroller.no-snap { scroll-snap-type: none; }
 .v3-gate.ready { opacity: 1; }
 .v3-gate.gone { opacity: 0; pointer-events: none; transition-duration: 1s; }
 
-/* The gate picture, framed by js/v3.js (gateCam); the camera pushes through the arch */
-.gate-world {
+/* The gate film (Veo): fills the screen, paused on its first frame until the tap */
+.gate-video {
   position: absolute;
-  left: 0;
-  top: 0;
-  transform-origin: 0 0;
-  will-change: transform;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #1d140c url("../assets/v3/video/gate-first.jpg") center / cover;
 }
-.gate-world > img:first-child { display: block; width: 100%; height: 100%; }
-.v3-gate.push .gate-world { transition: transform 2.2s cubic-bezier(.45, 0, .25, 1); }
 
-/* The two real door leaves, cut from the closed-gate picture (tools/prep-real.py) */
+/* The garden gate's door leaves in the closing scene, cut from the closed-gate picture
+   (tools/prep-real.py prints these boxes) */
 .leaf {
   position: absolute;
-  top: 33.008%;
-  height: 40.234%;
+  top: 32.994%;
+  height: 40.189%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
   will-change: transform;
 }
-.leaf-l { left: 31.119%; width: 20.804%; transform-origin: 0 50%; }
-.leaf-r { left: 51.923%; width: 21.154%; transform-origin: 100% 50%; }
-.v3-gate .leaf { transition: transform 2.3s cubic-bezier(.55, .02, .3, 1), filter 2.3s ease; }
-.v3-gate.opening .leaf-l { transform: perspective(900px) rotateY(105deg); filter: brightness(.55); }
-.v3-gate.opening .leaf-r { transform: perspective(900px) rotateY(-105deg); filter: brightness(.55); }
-
+.leaf-l { left: 31.12%; width: 20.833%; transform-origin: 0 50%; }
+.leaf-r { left: 51.953%; width: 21.094%; transform-origin: 100% 50%; }
 .gate-mono {
   position: absolute;
   left: 50%;
-  top: 46%;
+  top: 52%;
   z-index: 3;
-  width: min(78vw, 340px);
+  width: min(68vw, 300px);
   transform: translate(-50%, -50%);
-  transition: transform 1.9s cubic-bezier(.3, .6, .3, 1), opacity 1s ease;
 }
 .gate-mono .mono { width: 100%; animation: monoShine 3.6s ease-in-out infinite; }
-@keyframes monoShine { 50% { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)) brightness(1.15); } }
-/* The monogram floats towards the guest as the doors part, then fades */
-.v3-gate.opening .gate-mono { transform: translate(-50%, -56%) scale(1.15); }
+@keyframes monoShine { 50% { filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35)) brightness(1.18); } }
+/* Like the video: the I&N is carried towards the guest, past the camera, as the doors open */
+.v3-gate.opening .gate-mono { animation: monoCarry 2.4s cubic-bezier(.5, 0, .75, .3) .15s forwards; pointer-events: none; }
 .v3-gate.opening .gate-mono .mono { animation: none; }
-.v3-gate.mono-out .gate-mono { opacity: 0; transform: translate(-50%, -62%) scale(1.35); }
+@keyframes monoCarry {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 1; filter: blur(0); }
+  55% { opacity: 1; filter: blur(0); }
+  100% { transform: translate(-50%, -70%) scale(3.4); opacity: 0; filter: blur(6px); }
+}
 .gate-foot {
   position: absolute;
   left: 0;

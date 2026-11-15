@@ -25,9 +25,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Kaushan+Script&family=Montserrat:wght@400;500;600&family=Playball&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <script>(function(){var d=document.documentElement,done=function(){d.classList.add("fonts-ready")};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(done);else done();setTimeout(done,2500);})();</script>
   <!-- The first scene and the gate are needed straight away -->
-  <link rel="preload" as="image" href="assets/v3/real/gate-open.webp">
-  <link rel="preload" as="image" href="assets/v3/real/leaf-l.webp">
-  <link rel="preload" as="image" href="assets/v3/real/leaf-r.webp">
+  <link rel="preload" as="image" href="assets/v3/video/gate-first.jpg">
   <link rel="preload" as="image" href="assets/v3/mono.webp">
   <link rel="preload" as="image" href="assets/v3/real/house.webp">
   <link rel="stylesheet" href="css/style.css">
@@ -46,12 +44,10 @@
 
   <!-- ============ OPENING: carved wooden gate (tap to open) ============ -->
   <div class="v3-gate" id="v3Gate">
-    <!-- The garden gate: the open picture behind, the two real door leaves on top (they swing) -->
-    <div class="gate-world" id="gateWorld">
-      <img src="assets/v3/real/gate-open.webp" alt="">
-      <img class="leaf leaf-l" src="assets/v3/real/leaf-l.webp" alt="">
-      <img class="leaf leaf-r" src="assets/v3/real/leaf-r.webp" alt="">
-    </div>
+    <!-- The garden gate (a Veo clip): paused on its first frame until the guest taps;
+         then the doors swing open and the camera walks through into the garden -->
+    <video class="gate-video" id="gateVideo" src="assets/v3/video/gate.mp4" poster="assets/v3/video/gate-first.jpg"
+           playsinline webkit-playsinline preload="auto" aria-hidden="true"></video>
     <button class="gate-mono" id="gateOpen" type="button" data-t-aria="openInvite">
       <img class="mono" src="assets/v3/mono.webp" alt="">
     </button>

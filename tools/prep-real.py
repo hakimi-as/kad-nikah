@@ -15,10 +15,10 @@ ROOT = Path(__file__).resolve().parent.parent
 RAW = ROOT / "assets" / "v3" / "raw" / "real"
 OUT = ROOT / "assets" / "v3" / "real"
 OUT.mkdir(exist_ok=True)
-W, H = 1144, 2048  # scene size (all scenes share the 0.5586 aspect)
+W, H = 1536, 2752  # scene size: Gemini's full-size originals (aspect 0.558)
 
 
-def scene(src, name, q=80):
+def scene(src, name, q=74):
     im = Image.open(src).convert("RGB")
     if im.size != (W, H):
         im = im.resize((W, H), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.6, percent=70, threshold=2))
@@ -27,11 +27,9 @@ def scene(src, name, q=80):
     return im
 
 
-scene(RAW / "house.jpg", "house")
-for n in ("tree", "stairs", "table"):
-    scene(RAW / f"{n}-prev.png", n)
-scene(RAW / "gate-open-prev.png", "gate-open")
-closed = scene(RAW / "gate-prev.png", "gate-closed")
+for n in ("house", "tree", "stairs", "table", "gate-open"):
+    scene(RAW / f"full-{n}.jpg", n)
+closed = scene(RAW / "full-gate1.jpg", "gate-closed")
 
 # Door leaves cut from the closed gate, in preview-pixel units (572x1024) then scaled.
 # Arch: an ellipse centred on the seam; below its springline the leaves are straight.
@@ -59,8 +57,8 @@ leaf(SEAM, X1, "leaf-r")
 
 # Cut-outs on chroma screens
 chroma = [sys.executable, str(ROOT / "tools" / "chroma.py")]
-for src, dst, width, screen in (("couple-g.png", "couple.webp", 900, "green"),
-                                ("groom-g.png", "groom.webp", 800, "green"),
-                                ("bride-g.png", "bride.webp", 800, "green"),
-                                ("fg-m.png", "fg.webp", 1400, "magenta")):
+for src, dst, width, screen in (("full-couple-g.jpg", "couple.webp", 1100, "green"),
+                                ("full-groom-g.jpg", "groom.webp", 1000, "green"),
+                                ("full-bride-g.jpg", "bride.webp", 1000, "green"),
+                                ("full-fg-m.jpg", "fg.webp", 1800, "magenta")):
     subprocess.run(chroma + [str(RAW / src), str(OUT / dst), str(width), "-", screen], check=True)
