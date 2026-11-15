@@ -105,6 +105,7 @@
   var stage = $(".stage", track);
   var world = $("#worldPic");
   var couple = $("#couple");
+  var glued = $("#glued");
   var endL = $(".doors-end .leaf-l", track), endR = $(".doors-end .leaf-r", track);
   var cue = $(".v3-cue", track);
   var caps = $$(".cap", track).map(function (c) {
@@ -208,6 +209,7 @@
     world.style.height = bh.toFixed(1) + "px";
     world.style.fontSize = (bw / 1000).toFixed(3) + "px"; // 1em = 1/1000 of the garden's width
     world.style.transform = "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0)";
+    glued.style.transform = "scale(" + (bw / 1000).toFixed(5) + ")";
 
     // The couple walk slowly towards the camera through the story
     var ca = A.couple, cb = B.couple;

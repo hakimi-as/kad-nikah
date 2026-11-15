@@ -239,6 +239,19 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
 .sparkle i:nth-child(7) { left: 84%; top: 52%; animation-delay: 1s; }
 @keyframes twinkle { 0%, 100% { opacity: 0; transform: scale(.4); } 50% { opacity: .95; transform: scale(1); } }
 
+/* Things glued onto the picture: a fixed-size layer (1000px = the garden's width) that
+   js/v3.js only scales with a GPU transform, so its contents never re-round to new pixels
+   and can't jitter against the picture as the camera zooms */
+.glued {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1000px;
+  height: 494.5px; /* 1000 / (2912 / 1440) */
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+}
 /* Memories photos inside the gold frames on the table (fractions of the garden picture) */
 .frame-photo {
   position: absolute;
@@ -253,7 +266,7 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
   position: absolute;
   inset: 0;
   background: linear-gradient(125deg, rgba(255, 255, 255, .28) 0%, rgba(255, 255, 255, 0) 38%);
-  box-shadow: inset 0 0 .6em .2em rgba(40, 25, 10, .45);
+  box-shadow: inset 0 0 2px 1px rgba(40, 25, 10, .45);
 }
 .fp-1 { left: 22.04%; top: 64.95%; width: 1.66%; height: 4.14%; transform: rotate(-1.2deg); }
 .fp-2 { left: 24.27%; top: 63.58%; width: 1.93%; height: 5.08%; }
