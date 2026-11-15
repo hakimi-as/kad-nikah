@@ -174,7 +174,15 @@
     if (next === lang) return;
     lang = next;
     try { localStorage.setItem(LANG_KEY, lang); } catch (e) { /* storage blocked */ }
+    // Live preview from /admin → Details: the organisers' unsaved draft is laid over the
+  // settings and the page re-renders, without saving anything (see admin-details.js)
+  window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.type !== "kn-preview") return;
+    var d = e.data.data || {};
+    for (var k in d) if (k !== "supabaseUrl" && k !== "supabaseKey") C[k] = d[k];
     renderAll();
+  });
+  renderAll();
     if (hasDB) renderSeeAll();
     if (!revealed && foilReady) paintFoil();
   }
@@ -555,7 +563,9 @@
     lang: function () { return lang; },
     tr: tr,
     t: t,
-    openSheet: function (name) { openSheet(name); }
+    openSheet: function (name) { openSheet(name); },
+    // wedding-day mode (add #preview-day to the link to rehearse it)
+    isWeddingDay: function () { return location.hash === "#preview-day" || isWeddingDay(); }
   };
 
   /* ---------- Countdown ---------- */

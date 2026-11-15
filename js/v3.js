@@ -124,7 +124,9 @@
       g.drawImage(tileImgs[n], 0, 0);
       g.save();
       g.translate(-n * tw, 0); // draw in whole-garden coordinates
-      g.drawImage(drapeImg, DRAPE_AT[0] * ww, DRAPE_AT[1] * th, DRAPE_AT[2] * ww, DRAPE_AT[3] * th);
+      var dx = DRAPE_AT[0] * ww, dy = DRAPE_AT[1] * th, dw = DRAPE_AT[2] * ww, dh = DRAPE_AT[3] * th;
+      if (namesBaked() || !drapeBlank) g.drawImage(drapeImg, dx, dy, dw, dh);
+      else { g.drawImage(drapeBlank, dx, dy, dw, dh); stitchNames(g, dx, dy, dw, dh); }
       photos.forEach(function (ph, k) {
         if (!ph) return;
         var f = FRAMES_AT[k], x = f[0] * ww, y = f[1] * th, w = f[2] * ww, h = f[3] * th;
@@ -150,10 +152,74 @@
   }
   function fillFrames() {
     var srcs = $$("img", gallery).map(function (i) { return i.currentSrc || i.src; }).filter(Boolean).slice(0, 2);
-    if (srcs.join("|") === frameSrcs && canvases.length) return;
-    frameSrcs = srcs.join("|");
-    Promise.all(srcs.map(loadImg)).then(paintTiles);
+    var key = srcs.join("|") + "#" + C.groom + "&" + C.bride;
+    if (key === frameSrcs && canvases.length) return;
+    frameSrcs = key;
+    var extra = namesBaked() ? Promise.resolve() :
+      Promise.all([drapeBlank ? null : loadImg(drapeImg.src.replace("drape.webp", "drape-blank.webp")).then(function (i) { drapeBlank = i; }),
+                   document.fonts ? document.fonts.load('80px "Great Vibes"') : null]);
+    extra.then(function () { return Promise.all(srcs.map(loadImg)); }).then(paintTiles);
+    updateMonogram();
   }
+
+  /* ---------- If the names change in /admin ----------
+     The monogram (assets/v3/mono.webp) and the embroidered drape were made for these names.
+     With other names the site draws its own: silver calligraphy initials, and the names
+     stitched in gold onto a blank embroidered drape (assets/v3/world/drape-blank.webp). */
+  var BAKED = { groom: "Ikhmal", bride: "Natasha" };
+  var drapeBlank = null;
+  function same(a, b) { return String(a || "").trim().toLowerCase() === b.toLowerCase(); }
+  function namesBaked() { return same(C.groom, BAKED.groom) && same(C.bride, BAKED.bride); }
+  function initial(s) { return String(s || "").trim().charAt(0).toUpperCase(); }
+  function initialsBaked() { return initial(C.groom) === "I" && initial(C.bride) === "N"; }
+  function goldText(g, text, x, y, size, maxW) {
+    g.save();
+    g.font = size + 'px "Great Vibes", cursive';
+    var w = g.measureText(text).width;
+    if (w > maxW) { size *= maxW / w; g.font = size + 'px "Great Vibes", cursive'; }
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    var gr = g.createLinearGradient(x, y - size / 2, x, y + size / 2);
+    gr.addColorStop(0, "#f6e3a6"); gr.addColorStop(.45, "#d7b062"); gr.addColorStop(1, "#9c7430");
+    g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = size * .06; g.shadowOffsetY = size * .03;
+    g.fillStyle = gr;
+    g.fillText(text, x, y);
+    g.shadowColor = "transparent";
+    g.lineWidth = Math.max(1, size * .012);
+    g.strokeStyle = "rgba(255,240,200,.35)"; // the sheen of the thread
+    g.strokeText(text, x, y - size * .01);
+    g.restore();
+  }
+  function stitchNames(g, x, y, w, h) {
+    var cx = x + w * .43, size = h * .065, maxW = w * .3;
+    goldText(g, C.groom, cx, y + h * .52, size, maxW);
+    goldText(g, "&", cx, y + h * .578, size * .55, maxW);
+    goldText(g, C.bride, cx, y + h * .64, size, maxW);
+  }
+  var monoImgs = $$('img[src*="mono.webp"]'), monoBaked = monoImgs.length ? monoImgs[0].getAttribute("src") : "";
+  function updateMonogram() {
+    if (initialsBaked()) { monoImgs.forEach(function (i) { if (i.getAttribute("src") !== monoBaked) i.src = monoBaked; }); return; }
+    var a = initial(C.groom), b = initial(C.bride);
+    (document.fonts ? document.fonts.load('200px "Great Vibes"') : Promise.resolve()).then(function () {
+      var cv = document.createElement("canvas"), W2 = 760, H2 = 330, g = cv.getContext("2d");
+      cv.width = W2; cv.height = H2;
+      g.font = '250px "Great Vibes", cursive';
+      var wa = g.measureText(a).width;
+      var gr = g.createLinearGradient(0, 40, 0, 300);
+      gr.addColorStop(0, "#ffffff"); gr.addColorStop(.35, "#c9ced3"); gr.addColorStop(.5, "#f7f8f9");
+      gr.addColorStop(.7, "#8c939a"); gr.addColorStop(1, "#e3e6e9");
+      [[a, W2 / 2 - wa * .78, 250], [b, W2 / 2 - wa * .05, 285]].forEach(function (p) {
+        g.save();
+        g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 14; g.shadowOffsetY = 8;
+        g.lineWidth = 9; g.strokeStyle = "#5c6168"; g.strokeText(p[0], p[1], p[2]);
+        g.restore();
+        g.fillStyle = gr; g.fillText(p[0], p[1], p[2]);
+      });
+      var url = cv.toDataURL("image/png");
+      monoImgs.forEach(function (i) { i.src = url; });
+    });
+  }
+  document.addEventListener("kn:lang", fillFrames); // admin's live preview re-renders with new names
   [tileImgs[0], tileImgs[1], drapeImg].forEach(function (i) { i.addEventListener("load", fillFrames); });
   drapeImg.style.display = "none"; // it's painted into the tiles
   fillFrames();
@@ -312,7 +378,7 @@
       cp.el.style.visibility = o > 0 ? "visible" : "hidden";
       cp.el.style.transform = "translate3d(0," + (-d * 26).toFixed(1) + "px,0)";
       var on = o > .85;
-      if (on !== cp.on) { cp.on = on; cp.el.classList.toggle("on", on); }
+      if (on !== cp.on) { cp.on = on; cp.el.classList.toggle("on", on); if (on) KN.emit("kn:scene"); }
     });
 
     if (cue) cue.style.opacity = clamp(1 - p * 4, 0, 1);
@@ -571,6 +637,17 @@
   var opening = false;
   gateMono.addEventListener("click", openGate);
   if (window.__gateTapped) openGate(); // tapped before this script had loaded
+  // Admin's live preview (?preview=1): straight into the garden, no gate, no autoplay
+  if (/[?&]preview=1/.test(location.search)) {
+    opening = true;
+    KN.open();
+    gate.remove();
+    document.body.classList.remove("gate-closed");
+    intro = 1;
+    measure();
+    seal.hidden = false; dotsBox.hidden = false;
+    wake();
+  }
   function openGate() {
     if (opening) return;
     opening = true;
@@ -586,6 +663,17 @@
       document.body.classList.remove("gate-closed");
       gate.classList.add("gone");
     }, 2600);
-    setTimeout(function () { gate.remove(); seal.hidden = false; dotsBox.hidden = false; startAuto(); }, 3500);
+    setTimeout(function () {
+      gate.remove(); seal.hidden = false; dotsBox.hidden = false;
+      // On the wedding day guests mostly need directions: go to the venue, offer the
+      // directions and the programme, and don't make them sit through the story
+      if (KN.isWeddingDay && KN.isWeddingDay()) {
+        var bar = $("#todayBar");
+        bar.hidden = false;
+        requestAnimationFrame(function () { bar.classList.add("show"); });
+        $("#todayItin").addEventListener("click", function () { goTo(6); });
+        goTo(8);
+      } else startAuto();
+    }, 3500);
   }
 })();

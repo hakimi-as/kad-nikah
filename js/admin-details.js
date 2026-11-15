@@ -34,7 +34,28 @@
   function clone(v) { return JSON.parse(JSON.stringify(v)); }
   function bi(v) { return v && typeof v === "object" ? { en: v.en || "", ms: v.ms || "" } : { en: v || "", ms: v || "" }; }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
-  function markDirty() { dirty = true; $("#saveState").textContent = "Unsaved changes"; }
+  function markDirty() { dirty = true; $("#saveState").textContent = "Unsaved changes"; schedulePreview(); }
+
+  /* ---------- Live preview: the real invitation, fed the unsaved draft as you type ---------- */
+  var previewTimer = null;
+  function sendPreview() {
+    var f = $("#previewFrame");
+    if (!f || $("#orgPreview").hidden || !f.contentWindow) return;
+    var d;
+    try { d = finalize(); } catch (e) { return; } // half-filled (e.g. a name is blank): keep the last good one
+    f.contentWindow.postMessage({ type: "kn-preview", data: d }, location.origin);
+  }
+  function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(sendPreview, 400); }
+  function openPreview() {
+    var p = $("#orgPreview"), f = $("#previewFrame");
+    p.hidden = false;
+    document.body.classList.add("previewing");
+    if (!f.src) {
+      f.addEventListener("load", function () { setTimeout(sendPreview, 600); });
+      f.src = "./?preview=1";
+    } else sendPreview();
+  }
+  function closePreview() { $("#orgPreview").hidden = true; document.body.classList.remove("previewing"); }
 
   // "11:00" -> "11:00 AM" / "11:00 pagi" (short: itinerary abbreviations)
   function fmtTime(hm, lang, short) {
@@ -405,6 +426,8 @@
     if (!("music" in saved) && data.music === "assets/music.mp3") data.music = "";
     build();
     $("#saveDetails").addEventListener("click", save);
+    $("#previewBtn").addEventListener("click", openPreview);
+    $("#previewClose").addEventListener("click", closePreview);
     window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
   }
 

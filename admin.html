@@ -132,6 +132,7 @@
       <div class="org-panel" id="tab-details" hidden>
         <div class="org-savebar">
           <span class="org-savestate" id="saveState">Edit below, then save.</span>
+          <button class="btn btn-outline" id="previewBtn" type="button">Preview</button>
           <button class="btn btn-dark" id="saveDetails" type="button">Save changes</button>
         </div>
         <p class="org-help">Everything shown on the invitation. Changes go live for guests as soon as you save.</p>
@@ -140,6 +141,16 @@
       </div>
     </section>
   </main>
+
+  <!-- Live preview of the invitation with the unsaved details (admin-details.js) -->
+  <aside class="org-preview" id="orgPreview" hidden>
+    <div class="org-preview-bar">
+      <span>Live preview · not saved yet</span>
+      <button class="org-preview-close" id="previewClose" type="button" aria-label="Close preview">✕</button>
+    </div>
+    <div class="org-phone"><iframe id="previewFrame" title="Invitation preview"></iframe></div>
+    <p class="org-preview-tip">Tap the silver I&amp;N seal to jump to any scene.</p>
+  </aside>
 
   <!-- defer: Safari draws the page first instead of waiting for scripts -->
   <script>window.KADNIKAH_ADMIN = true;</script>

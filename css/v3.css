@@ -321,8 +321,8 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
 /* Little props pop in with their scene */
 .cap > .prop {
   display: block;
-  width: 62px;
-  height: auto;
+  height: 66px;
+  width: auto;
   margin: 0 auto 6px;
   filter: drop-shadow(0 4px 5px rgba(60, 30, 10, .25));
   transform: scale(.5) translateY(14px);
@@ -578,6 +578,30 @@ body.photos-mode .seal-btn, body.photos-mode .chapter-dots { display: none; }
 .v3-menu-actions .btn-v3 { margin: 0; padding: 13px 10px; }
 .btn-v3-ghost { background: transparent; border-color: rgba(233, 207, 142, .55); color: #f6ecd6; }
 .v3-menu .lang-toggle { transform: none !important; opacity: 1 !important; pointer-events: auto !important; }
+/* ---------- Wedding-day mode ---------- */
+.today-bar {
+  position: fixed;
+  z-index: 41;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 14px);
+  width: min(92vw, 420px);
+  padding: 12px 14px 14px;
+  border-radius: 18px;
+  text-align: center;
+  background: rgba(24, 14, 8, .72);
+  border: 1px solid rgba(233, 207, 142, .45);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  transform: translate(-50%, 140%);
+  transition: transform .7s cubic-bezier(.2, .8, .2, 1);
+}
+.today-bar.show { transform: translate(-50%, 0); }
+.today-bar p { font-family: var(--v3-script); font-size: 1.5rem; color: var(--v3-gold); }
+.today-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.today-btns .btn-v3 { margin: 0; padding: 11px 8px; }
+.today-btns .btn-v3:not(.btn-v3-solid) { background: transparent; color: #f6ecd6; border-color: rgba(233, 207, 142, .55); }
+
 @media (prefers-reduced-motion: reduce) {
   .v3-gate .leaf { transition-duration: .01s; }
   .gate-mono .mono, .gate-hint, .sparkle i, .v3-cue span, .fg-sway { animation: none; }

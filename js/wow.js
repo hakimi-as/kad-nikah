@@ -349,6 +349,70 @@
     sfx.opening();
     fadeInMusic();
   });
+  /* ================= The garden's ambience (design v3) =================
+     A soft breeze and the odd bird under the music, synthesised (no files to download).
+     It follows the music: pausing the music quiets the garden too. */
+  var amb = { on: false, gain: null, timer: null };
+  function chirp(t0, base) {
+    var a = actx, o = a.createOscillator(), g = a.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(base, t0);
+    o.frequency.exponentialRampToValueAtTime(base * 1.45, t0 + .05);
+    o.frequency.exponentialRampToValueAtTime(base * .9, t0 + .11);
+    g.gain.setValueAtTime(.0001, t0);
+    g.gain.exponentialRampToValueAtTime(.05, t0 + .015);
+    g.gain.exponentialRampToValueAtTime(.0001, t0 + .13);
+    o.connect(g); g.connect(amb.gain);
+    o.start(t0); o.stop(t0 + .15);
+  }
+  function birdSong() {
+    if (!amb.on || !actx) return;
+    var t = actx.currentTime + .05, base = 2600 + Math.random() * 1600, n = 2 + Math.floor(Math.random() * 4);
+    for (var i = 0; i < n; i++) chirp(t + i * (.13 + Math.random() * .06), base * (1 + (Math.random() - .5) * .12));
+    amb.timer = setTimeout(birdSong, 4500 + Math.random() * 7000);
+  }
+  function startAmbience() {
+    var a = audio();
+    if (!a || amb.gain) return;
+    amb.gain = a.createGain();
+    amb.gain.gain.value = 0.0001;
+    amb.gain.connect(master);
+    // breeze: noise through a low filter whose level drifts slowly
+    if (!noiseBuf) noise(.01, { vol: .0002 });
+    var src = a.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    var lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 520; lp.Q.value = .3;
+    var g = a.createGain(); g.gain.value = .05;
+    var lfo = a.createOscillator(), depth = a.createGain();
+    lfo.frequency.value = .09; depth.gain.value = .03;
+    lfo.connect(depth); depth.connect(g.gain);
+    src.connect(lp); lp.connect(g); g.connect(amb.gain);
+    src.start(); lfo.start();
+    setAmbience(true);
+  }
+  function setAmbience(on) {
+    if (!amb.gain) return;
+    amb.on = on;
+    var t = actx.currentTime;
+    amb.gain.gain.cancelScheduledValues(t);
+    amb.gain.gain.setValueAtTime(Math.max(.0001, amb.gain.gain.value), t);
+    amb.gain.gain.exponentialRampToValueAtTime(on ? .9 : .0001, t + (on ? 3 : .8));
+    clearTimeout(amb.timer);
+    if (on) amb.timer = setTimeout(birdSong, 2500);
+  }
+  var bgm = $("#bgm");
+  if (bgm) {
+    bgm.addEventListener("pause", function () { setAmbience(false); });
+    bgm.addEventListener("play", function () { if (amb.gain) setAmbience(true); });
+  }
+  // a very soft chime as each scene of the garden settles
+  var lastChime = 0;
+  document.addEventListener("kn:scene", function () {
+    if (!amb.on || performance.now() - lastChime < 1500) return;
+    lastChime = performance.now();
+    tone(1568, 1.6, { vol: .025 });
+    tone(2349, 1.3, { vol: .015, delay: .07 });
+  });
+
   // The gate film brings its own sound (doors, birds): just unlock audio and fade the music in
   document.addEventListener("kn:gatevideo", function () {
     audio();
@@ -358,6 +422,7 @@
     audio();
     sfx.gate();
     fadeInMusic();
+    startAmbience();
   });
   document.addEventListener("kn:scratch", function (e) { sfx.scratch(e.detail); });
   document.addEventListener("kn:reveal", function () { sfx.chime(); });

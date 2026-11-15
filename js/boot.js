@@ -36,6 +36,13 @@
     document.body.appendChild(s);
   }
 
+  // Keep a copy on the phone so it opens instantly next time (see sw.js)
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register(mainSrc.replace(/js\/main\.js$/, "sw.js")).catch(function () {});
+    });
+  }
+
   if (!(window.DB && DB.client)) return start();
 
   // Don't keep guests waiting on a slow connection

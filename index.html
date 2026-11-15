@@ -51,6 +51,14 @@
     <img src="assets/v3/mono.webp" alt="">
   </button>
   <div class="chapter-dots" id="chapterDots" hidden></div>
+  <!-- Wedding-day mode: shown only on the day itself (js/v3.js) -->
+  <div class="today-bar" id="todayBar" hidden>
+    <p data-t="todayBanner"></p>
+    <div class="today-btns">
+      <button class="btn-v3 btn-v3-solid" type="button" data-open="lokasi" data-t="todayWay"></button>
+      <button class="btn-v3" type="button" id="todayItin" data-t="itinerary"></button>
+    </div>
+  </div>
   <div class="v3-menu" id="v3Menu" role="dialog" aria-modal="true" hidden>
     <div class="v3-menu-panel">
       <header class="v3-menu-head">
