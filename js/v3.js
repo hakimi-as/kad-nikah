@@ -88,15 +88,73 @@
 
   /* The gold frames on the table show the first two Memories photos (main.js fills #gallery
      from admin → Memories; the frames follow whatever it shows, blank if there are none) */
+  /* They're painted INTO the garden picture (a canvas in place of the first two tiles),
+     together with the embroidered drape, so nothing sits on top of the picture that could
+     round to different pixels and shimmer against it as the camera moves. */
   var gallery = $("#gallery");
-  function fillFrames() {
-    var srcs = $$("img", gallery).map(function (i) { return i.currentSrc || i.src; }).filter(Boolean);
-    $$(".frame-photo").forEach(function (f, n) {
-      var s = srcs[n];
-      f.style.backgroundImage = s ? 'url("' + s.replace(/"/g, "%22") + '")' : "";
-      f.classList.toggle("has", !!s);
+  var tileImgs = $$(".world .tile");
+  var drapeImg = $(".world .drape");
+  // Positions as fractions of the whole garden: [left, top, width, height, rotation]
+  var FRAMES_AT = [[.2204, .6495, .0166, .0414, -1.2], [.2427, .6358, .0193, .0508, 0]];
+  var DRAPE_AT = [.29979, .07986, .17239, .62014];
+  function loadImg(src) {
+    return new Promise(function (ok) {
+      var i = new Image();
+      i.onload = function () { ok(i); };
+      i.onerror = function () { ok(null); };
+      i.src = src;
     });
   }
+  var canvases = [];
+  var frameSrcs = "";
+  function paintTiles(photos) {
+    if (!tileImgs[0].complete || !tileImgs[1].complete || !drapeImg.complete) return;
+    var tw = tileImgs[0].naturalWidth, th = tileImgs[0].naturalHeight, ww = tw * 4;
+    [0, 1].forEach(function (n) {
+      var cv = canvases[n];
+      if (!cv) {
+        cv = canvases[n] = document.createElement("canvas");
+        cv.className = "tile";
+        cv.width = tw;
+        cv.height = th;
+        tileImgs[n].parentNode.replaceChild(cv, tileImgs[n]);
+      }
+      var g = cv.getContext("2d");
+      g.drawImage(tileImgs[n], 0, 0);
+      g.save();
+      g.translate(-n * tw, 0); // draw in whole-garden coordinates
+      g.drawImage(drapeImg, DRAPE_AT[0] * ww, DRAPE_AT[1] * th, DRAPE_AT[2] * ww, DRAPE_AT[3] * th);
+      photos.forEach(function (ph, k) {
+        if (!ph) return;
+        var f = FRAMES_AT[k], x = f[0] * ww, y = f[1] * th, w = f[2] * ww, h = f[3] * th;
+        g.save();
+        g.translate(x + w / 2, y + h / 2);
+        g.rotate(f[4] * Math.PI / 180);
+        g.beginPath(); g.rect(-w / 2, -h / 2, w, h); g.clip();
+        // cover-fit the photo, warmed to the garden's light
+        var s = Math.max(w / ph.naturalWidth, h / ph.naturalHeight);
+        g.filter = "saturate(.9) sepia(.12) brightness(.97)";
+        g.drawImage(ph, -ph.naturalWidth * s / 2, -ph.naturalHeight * s / 2, ph.naturalWidth * s, ph.naturalHeight * s);
+        g.filter = "none";
+        // a sliver of glass glare and the frame's inner shadow
+        var gl = g.createLinearGradient(-w / 2, -h / 2, w / 4, h / 6);
+        gl.addColorStop(0, "rgba(255,255,255,.28)"); gl.addColorStop(1, "rgba(255,255,255,0)");
+        g.fillStyle = gl; g.fillRect(-w / 2, -h / 2, w, h);
+        g.strokeStyle = "rgba(40,25,10,.45)"; g.lineWidth = Math.max(2, w * .04);
+        g.strokeRect(-w / 2, -h / 2, w, h);
+        g.restore();
+      });
+      g.restore();
+    });
+  }
+  function fillFrames() {
+    var srcs = $$("img", gallery).map(function (i) { return i.currentSrc || i.src; }).filter(Boolean).slice(0, 2);
+    if (srcs.join("|") === frameSrcs && canvases.length) return;
+    frameSrcs = srcs.join("|");
+    Promise.all(srcs.map(loadImg)).then(paintTiles);
+  }
+  [tileImgs[0], tileImgs[1], drapeImg].forEach(function (i) { i.addEventListener("load", fillFrames); });
+  drapeImg.style.display = "none"; // it's painted into the tiles
   fillFrames();
   new MutationObserver(fillFrames).observe(gallery, { childList: true, subtree: true });
 
@@ -105,7 +163,6 @@
   var stage = $(".stage", track);
   var world = $("#worldPic");
   var couple = $("#couple");
-  var glued = $("#glued");
   var endL = $(".doors-end .leaf-l", track), endR = $(".doors-end .leaf-r", track);
   var cue = $(".v3-cue", track);
   var caps = $$(".cap", track).map(function (c) {
@@ -209,7 +266,6 @@
     world.style.height = bh.toFixed(1) + "px";
     world.style.fontSize = (bw / 1000).toFixed(3) + "px"; // 1em = 1/1000 of the garden's width
     world.style.transform = "translate3d(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px,0)";
-    glued.style.transform = "scale(" + (bw / 1000).toFixed(5) + ")";
 
     // The couple walk slowly towards the camera through the story
     var ca = A.couple, cb = B.couple;
