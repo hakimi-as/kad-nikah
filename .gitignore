@@ -8,3 +8,4 @@ idea.txt
 /assets/flowers/
 # Gemini originals for design v3; tools/prep-v3.py makes the web copies in assets/v3
 /assets/v3/raw/
+__pycache__/
