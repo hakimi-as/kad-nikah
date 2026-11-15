@@ -22,6 +22,7 @@
 
   function state(s) { booth.setAttribute("data-state", s); }
   function open() {
+    shot.hidden = true;
     booth.hidden = false;
     document.body.classList.add("sheet-open");
     requestAnimationFrame(function () { booth.classList.add("open"); });
@@ -105,6 +106,7 @@
     shot.src = cv.toDataURL("image/jpeg", .92);
     shot.hidden = false;
     state("done");
+    stopCamera(); // the photo is taken: switch the camera off
   }
 
   function blob() { return new Promise(function (ok) { result.toBlob(ok, "image/jpeg", .92); }); }
@@ -134,6 +136,9 @@
 
   $("#boothShutter").addEventListener("click", shoot);
   $("#boothClose").addEventListener("click", close);
+  $("#boothX").addEventListener("click", close);
+  $("#boothDone").addEventListener("click", close);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !booth.hidden) close(); });
   $("#boothRetake").addEventListener("click", function () { shot.hidden = true; state("live"); if (!stream) startCamera(); });
   $("#boothShare").addEventListener("click", share);
   $("#boothSave").addEventListener("click", save);

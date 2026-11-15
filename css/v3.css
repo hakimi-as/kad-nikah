@@ -831,6 +831,20 @@ html.after .cap-hero .v3-eyebrow { display: none; }
 .v3-btns.stack > :nth-child(2):last-child,
 .v3-btns.stack > :nth-child(2):has(+ [hidden]) { grid-column: 1 / -1; }
 
+.booth-x {
+  position: absolute;
+  z-index: 6;
+  top: calc(env(safe-area-inset-top) + 14px);
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(233, 207, 142, .55);
+  background: rgba(0, 0, 0, .35);
+  color: #f6ecd6;
+  font-size: 1.1rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .v3-gate .leaf { transition-duration: .01s; }
   .gate-mono .mono, .gate-hint, .sparkle i, .v3-cue span, .fg-sway { animation: none; }
