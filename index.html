@@ -77,6 +77,29 @@
     </div>
   </div>
 
+  <!-- Photo booth (js/booth.js) -->
+  <div class="booth" id="booth" data-state="live" hidden>
+    <div class="booth-stage">
+      <video id="boothVideo" playsinline muted autoplay></video>
+      <img class="booth-shot" id="boothShot" alt="" hidden>
+      <img class="booth-frame" src="assets/v3/booth-frame.webp" alt="">
+      <div class="booth-count" id="boothCount"></div>
+      <div class="booth-flash"></div>
+    </div>
+    <p class="booth-nocam" data-t="boothNoCam"></p>
+    <div class="booth-btns booth-live">
+      <label class="btn-v3 booth-pick"><input type="file" id="boothFile" accept="image/*" hidden><span data-t="boothPick"></span></label>
+      <button class="booth-shutter" id="boothShutter" type="button" data-t-aria="boothBtn"></button>
+      <button class="btn-v3 booth-close" id="boothClose" type="button" data-t="close"></button>
+    </div>
+    <div class="booth-btns booth-done">
+      <button class="btn-v3 btn-v3-solid" id="boothShare" type="button" data-t="share"></button>
+      <button class="btn-v3" id="boothSave" type="button" data-t="boothSave"></button>
+      <button class="btn-v3" id="boothAdd" type="button" data-t="boothAdd"></button>
+      <button class="btn-v3" id="boothRetake" type="button" data-t="boothRetake"></button>
+    </div>
+  </div>
+
   <!-- ============ OPENING: the carved gate (tap the I&N) ============
        The carved doors swing into the garden and the camera walks through the arch. -->
   <div class="v3-gate" id="v3Gate">
@@ -85,7 +108,8 @@
       <img class="mono" src="assets/v3/mono.webp" alt="">
     </button>
     <div class="gate-foot">
-      <p class="gate-to" id="gateTo" hidden><small data-t="dearLabel"></small><b id="gateGuest"></b></p>
+      <!-- personal links (?to=Name&seats=2): an engraved brass plaque on the gate -->
+      <div class="plaque" id="gateTo" hidden><i class="screw"></i><i class="screw"></i><small data-t="dearLabel"></small><b id="gateGuest"></b><em id="gateSeats" hidden></em><i class="screw"></i><i class="screw"></i></div>
       <p class="gate-hint" data-t="tapToOpen"></p>
     </div>
   </div>
@@ -122,6 +146,12 @@
         <div class="cap cap-hero" data-at="0">
           <img class="mono mono-sm" src="assets/v3/mono.webp" alt="">
           <p class="v3-eyebrow">Walimatul Urus</p>
+          <!-- after the wedding: a thank-you instead of an invitation -->
+          <div class="after-only v3-after">
+            <p class="v3-title" data-t="thanks"></p>
+            <p class="v3-body" data-t="countdownOver"></p>
+            <button class="btn-v3 btn-v3-solid" type="button" data-photos data-t="seePhotos"></button>
+          </div>
         </div>
         <div class="v3-cue" aria-hidden="true"><b data-t="scrollDown"></b><span></span></div>
 
@@ -193,7 +223,7 @@
           <img class="prop" src="assets/v3/prop-envelope.webp" alt="">
           <p class="v3-title">RSVP</p>
           <p class="v3-body" data-c="rsvpNote"></p>
-          <button class="btn-v3 btn-v3-solid" type="button" data-open="rsvp" data-t="rsvpCta"></button>
+          <button class="btn-v3 btn-v3-solid before-only" type="button" data-open="rsvp" data-t="rsvpCta"></button>
           <div class="v3-cd" id="countdown">
             <p class="cd-note" id="cdNote" hidden></p>
             <div class="cd-grid">
@@ -234,6 +264,7 @@
             <p class="guest-empty" id="guestEmpty" data-t="guestEmpty" hidden></p>
             <div class="v3-btns">
               <button class="btn-v3 btn-v3-solid" type="button" data-open="upload" data-t="sharePhotos"></button>
+              <button class="btn-v3 btn-booth" type="button" data-booth data-t="boothBtn"></button>
               <button class="btn-v3" id="seeAll" type="button" data-photos hidden></button>
             </div>
           </section>

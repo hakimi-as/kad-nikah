@@ -602,9 +602,190 @@ body.photos-mode .seal-btn, body.photos-mode .chapter-dots { display: none; }
 .today-btns .btn-v3 { margin: 0; padding: 11px 8px; }
 .today-btns .btn-v3:not(.btn-v3-solid) { background: transparent; color: #f6ecd6; border-color: rgba(233, 207, 142, .55); }
 
+/* Personal links: the guest's name engraved on a brass plaque on the gate */
+.plaque {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 210px;
+  max-width: 82vw;
+  margin-bottom: 14px;
+  padding: 10px 26px 11px;
+  border-radius: 6px;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, .0) 30%, rgba(255, 250, 220, .45) 46%, rgba(255, 255, 255, 0) 60%),
+    linear-gradient(180deg, #e9cf86, #c39a45 45%, #a07a2e 70%, #d6b663);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -2px 3px rgba(80, 50, 10, .45), 0 6px 14px rgba(0, 0, 0, .55);
+  color: #4a320d;
+  text-shadow: 0 1px 0 rgba(255, 240, 200, .6), 0 -1px 0 rgba(60, 35, 5, .35); /* engraved */
+}
+.plaque::before { content: ""; position: absolute; inset: 4px; border: 1px solid rgba(90, 60, 15, .45); border-radius: 4px; pointer-events: none; }
+.plaque small { font-family: var(--sans); font-size: .58rem; letter-spacing: .26em; text-transform: uppercase; }
+.plaque b { font-family: var(--v3-script); font-weight: 400; font-size: 1.75rem; line-height: 1.15; }
+.plaque em { font-family: var(--v3-sans); font-style: normal; font-weight: 700; font-size: .66rem; letter-spacing: .12em; text-transform: uppercase; }
+.plaque .screw {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff2c8, #8a6522 70%);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .4);
+}
+.plaque .screw:nth-of-type(1) { left: 8px; top: 8px; }
+.plaque .screw:nth-of-type(2) { right: 8px; top: 8px; }
+.plaque .screw:nth-of-type(3) { left: 8px; bottom: 8px; }
+.plaque .screw:nth-of-type(4) { right: 8px; bottom: 8px; }
+.gate-foot .plaque { text-shadow: 0 1px 0 rgba(255, 240, 200, .6), 0 -1px 0 rgba(60, 35, 5, .35); }
+
+/* Evening: the gate, the couple and the flowers in front take on the night's light */
+html.v3 { --night: 0; }
+.v3-gate .gate-scene, .fg-layer { filter: brightness(calc(1 - var(--night) * .4)) saturate(calc(1 - var(--night) * .2)); }
+html.night .world .couple { filter: brightness(.58) saturate(.75) sepia(.18) drop-shadow(0 0 1.2em rgba(255, 190, 110, .3)); }
+
+/* ---------- Wishes as lanterns rising from the fountain (js/v3.js) ---------- */
+.lanterns { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.lantern {
+  position: absolute;
+  top: 56%;
+  width: 11em;
+  height: 15em;
+  margin-left: -5.5em;
+  padding: 0;
+  border: 0;
+  pointer-events: auto;
+  background: none;
+  animation: lanternRise var(--dur, 34s) linear var(--delay, 0s) infinite;
+  opacity: 0;
+}
+.lantern::before { /* the paper body, lit from inside */
+  content: "";
+  position: absolute;
+  inset: 1.6em 0 1.2em;
+  border-radius: 45% 45% 38% 38% / 30% 30% 22% 22%;
+  background:
+    repeating-linear-gradient(90deg, rgba(160, 60, 10, .18) 0 .25em, transparent .25em 2.2em),
+    radial-gradient(circle at 50% 62%, #fff4cf 0%, #ffcf6e 30%, #f08a2b 70%, #b5501a 100%);
+  box-shadow: 0 0 2.4em .8em rgba(255, 170, 70, calc(.25 + var(--night, 0) * .45)), 0 0 7em 2em rgba(255, 150, 60, calc(.08 + var(--night, 0) * .3));
+  animation: lanternFlicker 2.6s ease-in-out infinite alternate;
+}
+.lantern::after { /* the little rim at the top */
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  top: .9em;
+  height: 1.1em;
+  border-radius: .3em;
+  background: linear-gradient(#5a2d12, #8a4a1c);
+}
+@keyframes lanternRise {
+  0% { transform: translate(0, 0) scale(.55); opacity: 0; }
+  6% { opacity: 1; }
+  50% { transform: translate(calc(var(--dx, 20em) * .5), -150em) scale(.85) rotate(calc(var(--rot, 4deg) * -1)); }
+  88% { opacity: .95; }
+  100% { transform: translate(var(--dx, 20em), -290em) scale(1) rotate(var(--rot, 4deg)); opacity: 0; }
+}
+@keyframes lanternFlicker { from { filter: brightness(.95); } to { filter: brightness(1.12); } }
+
+/* Wedding day: what's happening now in the programme */
+.v3-tl li { position: relative; transition: opacity .4s; }
+.v3-tl li.done { opacity: .45; }
+.v3-tl li.now {
+  margin: 2px -10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border-bottom-color: transparent;
+  background: linear-gradient(90deg, rgba(233, 207, 142, .35), rgba(233, 207, 142, .12));
+  box-shadow: 0 0 0 1px rgba(176, 138, 60, .55), 0 0 14px rgba(233, 190, 90, .45);
+  animation: nowGlow 2.4s ease-in-out infinite alternate;
+}
+.v3-tl li.now::after {
+  content: attr(data-now);
+  position: absolute;
+  top: -8px;
+  right: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--v3-maroon);
+  color: #fff;
+  font: 700 .52rem var(--v3-sans);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+@keyframes nowGlow { to { box-shadow: 0 0 0 1px rgba(176, 138, 60, .8), 0 0 22px rgba(233, 190, 90, .7); } }
+
+/* After the wedding: the opening scene says thank you */
+.after-only { display: none; }
+html.after .after-only { display: block; }
+html.after .before-only { display: none !important; }
+html.after .cap-hero .v3-eyebrow { display: none; }
+.v3-after { margin: 6px auto 0; max-width: 320px; padding: 14px 18px 16px; border-radius: 22px; background: rgba(255, 255, 255, .72); box-shadow: 0 0 30px 10px rgba(255, 255, 255, .5); }
+.v3-after .v3-body { margin: 4px 0 10px; }
+
+/* ---------- Photo booth (js/booth.js) ---------- */
+.booth {
+  position: fixed;
+  z-index: 80;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 18px);
+  background: radial-gradient(circle at 50% 35%, #3a2414, #120b06 75%);
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.booth.open { opacity: 1; }
+.booth-stage {
+  position: relative;
+  width: min(92vw, calc((100dvh - 190px) * .8), 460px);
+  aspect-ratio: 4 / 5;
+}
+.booth-stage video, .booth-shot {
+  position: absolute;
+  left: var(--ox); top: var(--oy); width: var(--ow); height: var(--oh);
+  object-fit: cover;
+  background: #2a1b10;
+}
+.booth-stage video { transform: scaleX(-1); } /* like a mirror */
+.booth-shot { left: 0; top: 0; width: 100%; height: 100%; z-index: 3; box-shadow: 0 18px 40px rgba(0, 0, 0, .55); }
+.booth-frame { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; filter: drop-shadow(0 14px 24px rgba(0, 0, 0, .6)); }
+.booth-count {
+  position: absolute; inset: 0; z-index: 4;
+  display: grid; place-items: center;
+  font: 400 7rem var(--v3-script); color: #fff;
+  text-shadow: 0 4px 20px rgba(0, 0, 0, .6);
+  pointer-events: none;
+}
+.booth-flash { position: absolute; inset: -40px; z-index: 5; background: #fff; opacity: 0; pointer-events: none; }
+.booth.flash .booth-flash { animation: boothFlash .45s ease-out; }
+@keyframes boothFlash { from { opacity: .95; } to { opacity: 0; } }
+.booth-btns { display: none; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; max-width: 460px; }
+.booth[data-state="live"] .booth-live, .booth[data-state="counting"] .booth-live, .booth[data-state="nocam"] .booth-live { display: flex; }
+.booth[data-state="done"] .booth-done { display: flex; }
+.booth[data-state="counting"] .booth-btns { visibility: hidden; }
+.booth .btn-v3 { margin: 0; background: rgba(255, 255, 255, .12); color: #f6ecd6; border-color: rgba(233, 207, 142, .5); }
+.booth .btn-v3-solid { background: var(--v3-maroon); border-color: var(--v3-maroon); color: #fff; }
+.booth-shutter {
+  width: 74px; height: 74px; border-radius: 50%;
+  border: 4px solid #e9cf8e;
+  background: radial-gradient(circle, #fff 0 52%, transparent 54%);
+  box-shadow: 0 0 0 4px rgba(0, 0, 0, .3), 0 6px 18px rgba(0, 0, 0, .5);
+}
+.booth-shutter:active { transform: scale(.94); }
+.booth-nocam { display: none; color: #f6ecd6; font: 500 .85rem var(--v3-sans); text-align: center; }
+.booth[data-state="nocam"] .booth-nocam { display: block; }
+.booth[data-state="nocam"] .booth-shutter { display: none; }
+.booth-pick { cursor: pointer; }
+.btn-booth { background: rgba(233, 207, 142, .25); }
+
 @media (prefers-reduced-motion: reduce) {
   .v3-gate .leaf { transition-duration: .01s; }
   .gate-mono .mono, .gate-hint, .sparkle i, .v3-cue span, .fg-sway { animation: none; }
+  .lantern { display: none; }
   .cap > * { filter: none; transition-duration: .01s; }
 }
 .v3-menu-list li:last-child:nth-child(odd) { grid-column: 1 / -1; }

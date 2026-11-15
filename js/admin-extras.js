@@ -100,10 +100,13 @@
     try { localStorage.setItem("kadnikah-guest-names", $("#linkNames").value); } catch (err) { /* ignore */ }
     var list = $("#linkList");
     list.innerHTML = "";
-    names.forEach(function (name) {
-      var link = location.origin + "/?to=" + encodeURIComponent(name) + (lang === "ms" ? "&lang=ms" : "");
+    names.forEach(function (line) {
+      // "Pak Ali & Family | 4" → name + reserved seats
+      var parts = line.split("|"), name = parts[0].trim(), seats = parseInt(parts[1], 10);
+      if (!name) return;
+      var link = location.origin + "/?to=" + encodeURIComponent(name) + (seats > 0 ? "&seats=" + Math.min(20, seats) : "") + (lang === "ms" ? "&lang=ms" : "");
       var li = el("li", "org-rsvp");
-      li.appendChild(el("b", "", name));
+      li.appendChild(el("b", "", name + (seats > 0 ? " · " + seats + (seats > 1 ? " seats" : " seat") : "")));
       var input = el("input", "org-linkbox");
       input.readOnly = true;
       input.value = link;

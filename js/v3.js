@@ -108,25 +108,86 @@
   }
   var canvases = [];
   var frameSrcs = "";
+
+  /* ---------- Day and night ----------
+     The garden follows Malaysia's real time of day: day, a glowing dusk, and a night with
+     fairy lights, lanterns and candles (assets/v3/world/n0–n3, the same garden at night).
+     #night or #dusk on the link previews it. */
+  function nightAmount() {
+    if (/night/.test(location.hash)) return 1;
+    if (/dusk/.test(location.hash)) return .5;
+    var d = new Date(Date.now() + 8 * 3600e3), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    if (m >= 18 * 60 + 45 && m < 19 * 60 + 45) return (m - (18 * 60 + 45)) / 60; // dusk
+    if (m >= 19 * 60 + 45 || m < 6 * 60 + 15) return 1;                         // night
+    if (m < 7 * 60 + 15) return 1 - (m - (6 * 60 + 15)) / 60;                    // dawn
+    return 0;
+  }
+  // tiles are placed explicitly (the night pictures get slotted in between them)
+  tileImgs.forEach(function (t, i) { t.style.left = i * 25 + "%"; });
+  // after the wedding the invitation becomes a thank-you (see css: html.after)
+  var AFTER = !!(KN.isOver && KN.isOver());
+  document.documentElement.classList.toggle("after", AFTER);
+  var NIGHT = nightAmount();
+  var nightTiles = [];
+  if (NIGHT > 0) {
+    document.documentElement.classList.toggle("night", NIGHT > .5);
+    document.documentElement.style.setProperty("--night", NIGHT.toFixed(3));
+    // tiles 3 and 4 get a night picture laid over them; tiles 1 and 2 are painted (below)
+    [2, 3].forEach(function (n) {
+      var im = el("img", "tile ntile");
+      im.src = tileImgs[n].src.replace(/w(\d)\.webp/, "n$1.webp");
+      im.alt = "";
+      im.style.opacity = NIGHT.toFixed(3);
+      im.style.left = n * 25 + "%";
+      tileImgs[n].parentNode.insertBefore(im, tileImgs[n].nextSibling);
+    });
+  }
+  function loadNight() {
+    if (!NIGHT || nightTiles.length) return Promise.resolve();
+    var base = tileImgs[0].src.replace(/w0\.webp.*$/, "");
+    return Promise.all([loadImg(base + "n0.webp"), loadImg(base + "n1.webp"),
+      loadImg(base + "drape-cloth.webp"), loadImg(base + "drape-blank-cloth.webp")]).then(function (r) { nightTiles = r; });
+  }
+  // a darker, bluer version of a picture, for the evening light
+  function dusk(g, x, y, w, h) {
+    if (!NIGHT) return;
+    g.save();
+    g.globalCompositeOperation = "source-atop";
+    g.fillStyle = "rgba(14, 18, 44, " + (.55 * NIGHT).toFixed(3) + ")";
+    g.fillRect(x, y, w, h);
+    g.restore();
+  }
+
   function paintTiles(photos) {
     if (!tileImgs[0].complete || !tileImgs[1].complete || !drapeImg.complete) return;
     var tw = tileImgs[0].naturalWidth, th = tileImgs[0].naturalHeight, ww = tw * 4;
+    var dx = DRAPE_AT[0] * ww, dy = DRAPE_AT[1] * th, dw = DRAPE_AT[2] * ww, dh = DRAPE_AT[3] * th;
+    // the embroidered drape, drawn once off-screen (with other names stitched on, and dusk)
+    var drape = document.createElement("canvas"), dg = drape.getContext("2d");
+    drape.width = Math.round(dw); drape.height = Math.round(dh);
+    var night = NIGHT > 0 && nightTiles.length;
+    var src = namesBaked() || !drapeBlank ? (night ? nightTiles[2] : drapeImg) : (night ? nightTiles[3] : drapeBlank);
+    if (src) dg.drawImage(src, 0, 0, drape.width, drape.height);
+    if (!namesBaked() && drapeBlank) stitchNames(dg, 0, 0, drape.width, drape.height);
+    if (night) dusk(dg, 0, 0, drape.width, drape.height);
+
     [0, 1].forEach(function (n) {
       var cv = canvases[n];
       if (!cv) {
         cv = canvases[n] = document.createElement("canvas");
         cv.className = "tile";
+        cv.style.left = n * 25 + "%";
         cv.width = tw;
         cv.height = th;
         tileImgs[n].parentNode.replaceChild(cv, tileImgs[n]);
       }
       var g = cv.getContext("2d");
+      g.globalAlpha = 1;
       g.drawImage(tileImgs[n], 0, 0);
+      if (night && nightTiles[n]) { g.globalAlpha = NIGHT; g.drawImage(nightTiles[n], 0, 0, tw, th); g.globalAlpha = 1; }
       g.save();
       g.translate(-n * tw, 0); // draw in whole-garden coordinates
-      var dx = DRAPE_AT[0] * ww, dy = DRAPE_AT[1] * th, dw = DRAPE_AT[2] * ww, dh = DRAPE_AT[3] * th;
-      if (namesBaked() || !drapeBlank) g.drawImage(drapeImg, dx, dy, dw, dh);
-      else { g.drawImage(drapeBlank, dx, dy, dw, dh); stitchNames(g, dx, dy, dw, dh); }
+      g.drawImage(drape, dx, dy, dw, dh);
       photos.forEach(function (ph, k) {
         if (!ph) return;
         var f = FRAMES_AT[k], x = f[0] * ww, y = f[1] * th, w = f[2] * ww, h = f[3] * th;
@@ -139,6 +200,7 @@
         g.filter = "saturate(.9) sepia(.12) brightness(.97)";
         g.drawImage(ph, -ph.naturalWidth * s / 2, -ph.naturalHeight * s / 2, ph.naturalWidth * s, ph.naturalHeight * s);
         g.filter = "none";
+        if (night) { g.fillStyle = "rgba(14, 18, 44, " + (.45 * NIGHT).toFixed(3) + ")"; g.fillRect(-w / 2, -h / 2, w, h); }
         // a sliver of glass glare and the frame's inner shadow
         var gl = g.createLinearGradient(-w / 2, -h / 2, w / 4, h / 6);
         gl.addColorStop(0, "rgba(255,255,255,.28)"); gl.addColorStop(1, "rgba(255,255,255,0)");
@@ -151,14 +213,16 @@
     });
   }
   function fillFrames() {
-    var srcs = $$("img", gallery).map(function (i) { return i.currentSrc || i.src; }).filter(Boolean).slice(0, 2);
+    // the frames hold the couple's memories; after the wedding, the guests' photos of the day
+    var pool = AFTER ? $$("#guestStack img").concat($$("img", gallery)) : $$("img", gallery);
+    var srcs = pool.map(function (i) { return i.currentSrc || i.src; }).filter(Boolean).slice(0, 2);
     var key = srcs.join("|") + "#" + C.groom + "&" + C.bride;
     if (key === frameSrcs && canvases.length) return;
     frameSrcs = key;
     var extra = namesBaked() ? Promise.resolve() :
       Promise.all([drapeBlank ? null : loadImg(drapeImg.src.replace("drape.webp", "drape-blank.webp")).then(function (i) { drapeBlank = i; }),
                    document.fonts ? document.fonts.load('80px "Great Vibes"') : null]);
-    extra.then(function () { return Promise.all(srcs.map(loadImg)); }).then(paintTiles);
+    extra.then(loadNight).then(function () { return Promise.all(srcs.map(loadImg)); }).then(paintTiles);
     updateMonogram();
   }
 
@@ -224,6 +288,7 @@
   drapeImg.style.display = "none"; // it's painted into the tiles
   fillFrames();
   new MutationObserver(fillFrames).observe(gallery, { childList: true, subtree: true });
+  if ($("#guestStack")) new MutationObserver(fillFrames).observe($("#guestStack"), { childList: true, subtree: true });
 
   /* ---------- The world and its camera ---------- */
   var track = $("#world");
@@ -378,7 +443,7 @@
       cp.el.style.visibility = o > 0 ? "visible" : "hidden";
       cp.el.style.transform = "translate3d(0," + (-d * 26).toFixed(1) + "px,0)";
       var on = o > .85;
-      if (on !== cp.on) { cp.on = on; cp.el.classList.toggle("on", on); if (on) KN.emit("kn:scene"); }
+      if (on !== cp.on) { cp.on = on; cp.el.classList.toggle("on", on); if (on) KN.emit("kn:scene", cp.at); }
     });
 
     if (cue) cue.style.opacity = clamp(1 - p * 4, 0, 1);
@@ -544,6 +609,59 @@
     else if (k === "ArrowUp" || k === "PageUp") { e.preventDefault(); stepBy(-1); }
   });
 
+  /* ---------- Wishes become lanterns ----------
+     Each approved wish is a paper lantern that rises from the fountain into the sky;
+     tapping one flies the camera to the Ucapan scene and shows that wish. */
+  document.addEventListener("kn:wishes", function (e) {
+    var list = (e.detail || []).slice(0, 10);
+    var box = $(".lanterns", world);
+    if (!box) { box = el("div", "lanterns"); world.appendChild(box); }
+    box.innerHTML = "";
+    if (reduce) return;
+    if (!list.length) return;
+    // at least 7 in the sky, cycling through the wishes
+    var count = Math.max(7, list.length);
+    for (var j = 0; j < count; j++) (function (i, w) {
+      var b = el("button", "lantern");
+      b.type = "button";
+      b.setAttribute("aria-label", (w.name || "") + ": " + (w.message || ""));
+      var dur = 28 + Math.random() * 14;
+      b.style.left = (44.5 + Math.random() * 5).toFixed(2) + "%";
+      b.style.setProperty("--dur", dur.toFixed(1) + "s");
+      b.style.setProperty("--delay", (-(j / count) * dur).toFixed(1) + "s"); // already spread up the sky
+      b.style.setProperty("--dx", ((Math.random() - .5) * 220).toFixed(0) + "em");
+      b.style.setProperty("--rot", ((Math.random() - .5) * 14).toFixed(1) + "deg");
+      b.addEventListener("click", function () { KN.showWish && KN.showWish(i); goTo(11); });
+      box.appendChild(b);
+    })(j % list.length, list[j % list.length]);
+  });
+  if (window.__knWishes) document.dispatchEvent(new CustomEvent("kn:wishes", { detail: window.__knWishes })); // loaded before this script
+
+  /* ---------- Wedding day: the programme follows the clock ---------- */
+  function itemMinutes(it) {
+    var s = it.t || (it.time && (it.time.en || it.time)) || "";
+    var m = /(\d{1,2})[:.](\d{2})\s*(am|pm)?/i.exec(s);
+    if (!m) return null;
+    var h = +m[1] % 12, ap = (m[3] || "").toLowerCase();
+    if (ap === "pm" || (!ap && +m[1] >= 12)) h += 12;
+    if (!ap && +m[1] < 12 && !it.t) h = +m[1]; // already 24-hour
+    return h * 60 + +m[2];
+  }
+  function liveProgramme() {
+    if (!(KN.isWeddingDay && KN.isWeddingDay())) return;
+    var d = new Date(Date.now() + 8 * 3600e3), now = d.getUTCHours() * 60 + d.getUTCMinutes();
+    var items = $$("#itinerary li"), times = (C.itinerary || []).map(itemMinutes), cur = -1;
+    times.forEach(function (m, i) { if (m != null && m <= now) cur = i; });
+    items.forEach(function (li, i) {
+      li.classList.toggle("done", i < cur);
+      li.classList.toggle("now", i === cur);
+      li.setAttribute("data-now", KN.t("nowLabel"));
+    });
+  }
+  liveProgramme();
+  setInterval(liveProgramme, 30000);
+  document.addEventListener("kn:lang", liveProgramme);
+
   /* ---------- Navigation: the seal menu and the chapter dots ---------- */
   var CHAPTERS = [[1, "welcome"], [2, "chInvite"], [3, "chCouple"], [5, "date"], [6, "itinerary"],
     [7, "contact"], [8, "location"], [9, "memories"], [10, "RSVP"], [11, "wishesTitle"],
@@ -605,7 +723,17 @@
   var gate = $("#v3Gate");
   var gateMono = $("#gateOpen");
   var heroMono = $(".cap-hero .mono", track);
-  if (KN.guestName) { $("#gateGuest").textContent = KN.guestName; $("#gateTo").hidden = false; }
+  if (KN.guestName) {
+    $("#gateGuest").textContent = KN.guestName;
+    $("#gateTo").hidden = false;
+    if (KN.guestSeats) {
+      var seatsEl = $("#gateSeats");
+      var seatsText = function () { seatsEl.textContent = KN.t("reservedFor").replace("{n}", KN.guestSeats); };
+      seatsText();
+      seatsEl.hidden = false;
+      document.addEventListener("kn:lang", seatsText);
+    }
+  }
   // While the gate is closed the page must not move: iOS ignores overflow:hidden on the
   // page, so swipes on the gate are stopped here (otherwise the garden underneath scrolls
   // and the browser bars slide, showing space around the gate)
