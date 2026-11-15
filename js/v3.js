@@ -27,7 +27,7 @@
   var FAR = [.565, .9, .34, 1];
   var STOPS = [
     { cam: [.57, .5, 1], couple: FAR, hold: 4200 },                         // 0 arrival
-    { cam: [.37, .42, 1.35], couple: FAR, hold: 4500 },                     // 1 welcome drape on the tree
+    { cam: [.37, .38, 1.3], couple: FAR, hold: 4500 },                     // 1 welcome drape on the tree
     { cam: [.58, .5, 1.06], couple: [.565, .96, .48, 1], hold: 8000 },      // 2 the invitation
     { cam: [.51, .63, 2.3], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 3 the groom
     { cam: [.63, .63, 2.3], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 4 the bride
@@ -38,10 +38,11 @@
     { cam: [.24, .66, 2.4], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 9 memories, the photo frames
     { cam: [.715, .6, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 10 RSVP, the staircase
     { cam: [.47, .64, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 11 wishes, by the fountain
-    { cam: [.1, .24, 1.45], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 12 the verse, up in the palms
-    { cam: [.58, .5, 1.04], couple: [.565, .94, .44, 1], hold: 5500 },      // 13 thank you
-    { cam: [.57, .5, 1], couple: FAR },                                     // 14 farewell (autoplay stops)
-    { cam: [.57, .5, 1], couple: FAR, doors: 1 }                            // 15 the gate swings shut
+    { cam: [.64, .62, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 12 guest photos, under the house
+    { cam: [.1, .24, 1.45], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 13 the verse, up in the palms
+    { cam: [.58, .5, 1.04], couple: [.565, .94, .44, 1], hold: 5500 },      // 14 thank you
+    { cam: [.57, .5, 1], couple: FAR },                                     // 15 farewell (autoplay stops)
+    { cam: [.57, .5, 1], couple: FAR, doors: 1 }                            // 16 the gate swings shut
   ];
   var INTRO_ZOOM = 1.22; // the camera starts just behind the gate and walks in
 
@@ -188,6 +189,7 @@
     });
 
     if (cue) cue.style.opacity = clamp(1 - p * 4, 0, 1);
+    syncDots(p);
   }
 
   // Door leaves: 1 = shut, 0 = swung open towards the guest and out of the picture
@@ -224,18 +226,26 @@
   wake();
 
   /* ---------- Autoplay: the story plays itself until the guest takes over ---------- */
-  var auto = { on: false, timer: null, raf: null };
+  var auto = { on: false, timer: null, raf: null, glide: 0 };
   function setSnap(on) { scroller.classList.toggle("no-snap", !on); }
   function glide(toY, ms, done) {
-    var fromY = scroller.scrollTop, t0 = performance.now();
+    var fromY = scroller.scrollTop, t0 = performance.now(), id = ++auto.glide;
     setSnap(false); // snapping would yank a gradual scroll back to the nearest stop
     (function step(now) {
       var k = clamp((now - t0) / ms, 0, 1);
       scroller.scrollTop = fromY + (toY - fromY) * ease(k);
-      if (k < 1 && auto.on) { auto.raf = requestAnimationFrame(step); return; }
+      if (k < 1 && id === auto.glide) { auto.raf = requestAnimationFrame(step); return; }
       setSnap(true);
       if (k >= 1 && done) done();
     })(t0);
+  }
+  // Fly the camera to a stop (menu, chapter dots)
+  function goTo(i) {
+    stopAuto();
+    var from = Math.round(progress());
+    var a = STOPS[from].cam, b = STOPS[i].cam;
+    var dist = Math.hypot((b[0] - a[0]) * WORLD_RATIO, b[1] - a[1]) + Math.abs(i - from) * .05;
+    glide(top + i * STEP * H, clamp(1200 + dist * 900, 1200, 2600));
   }
   function scheduleFrom(i) {
     var s = STOPS[i];
@@ -253,15 +263,64 @@
     scheduleFrom(0);
   }
   function stopAuto() {
+    clearTimeout(auto.timer);
+    auto.glide++;
+    cancelAnimationFrame(auto.raf);
     if (!auto.on) return;
     auto.on = false;
-    clearTimeout(auto.timer);
-    cancelAnimationFrame(auto.raf);
     setSnap(true);
   }
   ["touchstart", "wheel", "keydown", "mousedown"].forEach(function (ev) {
-    window.addEventListener(ev, stopAuto, { passive: true, capture: true });
+    window.addEventListener(ev, function (e) {
+      // taps on the menu and dots start their own camera move
+      if (e.target.closest && e.target.closest(".v3-menu, .chapter-dots, .seal-btn")) return;
+      stopAuto();
+    }, { passive: true, capture: true });
   });
+
+  /* ---------- Navigation: the seal menu and the chapter dots ---------- */
+  var CHAPTERS = [[1, "welcome"], [2, "chInvite"], [3, "chCouple"], [5, "date"], [6, "itinerary"],
+    [7, "contact"], [8, "location"], [9, "memories"], [10, "RSVP"], [11, "wishesTitle"],
+    [12, "guestPhotos"], [13, "chDoa"], [14, "thanks"]];
+  var seal = $("#sealBtn"), menu = $("#v3Menu"), list = $("#v3MenuList"), dotsBox = $("#chapterDots");
+  var dots = CHAPTERS.map(function (c) {
+    var d = el("button", "dot");
+    d.type = "button";
+    d.addEventListener("click", function () { goTo(c[0]); });
+    dotsBox.appendChild(d);
+    return d;
+  });
+  function label(key) { return key === "RSVP" ? "RSVP" : KN.t(key); }
+  function renderMenu() {
+    list.innerHTML = "";
+    CHAPTERS.forEach(function (c, n) {
+      var li = el("li"), b = el("button", "", label(c[1]));
+      b.type = "button";
+      b.insertBefore(el("small", "", (n + 1 < 10 ? "0" : "") + (n + 1)), b.firstChild);
+      b.addEventListener("click", function () { closeMenu(); setTimeout(function () { goTo(c[0]); }, 250); });
+      li.appendChild(b);
+      list.appendChild(li);
+      dots[n].setAttribute("aria-label", label(c[1]));
+    });
+  }
+  renderMenu();
+  document.addEventListener("kn:lang", renderMenu);
+  function openMenu() { stopAuto(); menu.hidden = false; requestAnimationFrame(function () { menu.classList.add("open"); }); }
+  function closeMenu() { menu.classList.remove("open"); setTimeout(function () { menu.hidden = true; }, 350); }
+  seal.addEventListener("click", openMenu);
+  $("#v3MenuClose").addEventListener("click", closeMenu);
+  menu.addEventListener("click", function (e) { if (e.target === menu) closeMenu(); });
+  // Light up the chapter the camera is at
+  var lastDot = -1;
+  function syncDots(p) {
+    if (!dots) return; // first frame draws before the menu exists
+    var best = 0;
+    CHAPTERS.forEach(function (c, n) { if (p >= c[0] - .5) best = n; });
+    if (p < .5) best = -1;
+    if (best === lastDot) return;
+    lastDot = best;
+    dots.forEach(function (d, n) { d.classList.toggle("on", n === best); });
+  }
 
   /* ---------- The gate ---------- */
   var gate = $("#v3Gate");
@@ -307,6 +366,6 @@
       document.body.classList.remove("gate-closed");
       gate.classList.add("gone");
     }, 2600);
-    setTimeout(function () { gate.remove(); startAuto(); }, 3400);
+    setTimeout(function () { gate.remove(); seal.hidden = false; dotsBox.hidden = false; startAuto(); }, 3400);
   }
 })();

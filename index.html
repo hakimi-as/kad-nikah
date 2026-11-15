@@ -43,6 +43,22 @@
     <button type="button" data-lang="ms" aria-pressed="false">BM</button>
   </div>
 
+  <!-- Design v3 navigation: a silver seal opens the chapter menu; dots on the right show
+       where the camera is in the garden (built by js/v3.js) -->
+  <button class="seal-btn" id="sealBtn" type="button" data-t-aria="menu" hidden>
+    <img src="assets/v3/mono.webp" alt="">
+  </button>
+  <div class="chapter-dots" id="chapterDots" hidden></div>
+  <div class="v3-menu" id="v3Menu" role="dialog" aria-modal="true" hidden>
+    <img class="v3-menu-mono" src="assets/v3/mono.webp" alt="">
+    <ol class="v3-menu-list" id="v3MenuList"></ol>
+    <div class="lang-toggle v3-menu-lang" role="group" aria-label="Language / Bahasa">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ms" aria-pressed="false">BM</button>
+    </div>
+    <button class="v3-menu-close" id="v3MenuClose" type="button" data-t-aria="close">✕</button>
+  </div>
+
   <!-- ============ OPENING: the carved gate (tap the I&N) ============
        The doors swing open towards the guest; behind them is the garden itself. -->
   <div class="v3-gate" id="v3Gate">
@@ -76,11 +92,8 @@
           <img class="tile" src="assets/v3/world/w1.webp" alt="">
           <img class="tile" src="assets/v3/world/w2.webp" alt="">
           <img class="tile" src="assets/v3/world/w3.webp" alt="">
-          <div class="banner-text">
-            <small data-t="welcome"></small>
-            <span data-t="weddingOf"></span>
-            <b data-c="groom"></b><i>&amp;</i><b data-c="bride"></b>
-          </div>
+          <!-- the velvet drape, embroidered in gold (Gemini; regenerate if the names change) -->
+          <img class="drape" src="assets/v3/world/drape.webp" alt="">
           <div class="sparkle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <img class="couple" id="couple" src="assets/v3/world/couple.webp" alt="">
         </div>
@@ -182,10 +195,10 @@
           </div>
         </div>
 
-        <!-- Wishes and guest photos: by the fountain (shown once Supabase answers) -->
+        <!-- Wishes: by the fountain -->
         <div class="cap cap-top mist cap-wide" data-at="11">
+          <p class="v3-title" data-t="wishesTitle"></p>
           <section id="wishesSection" hidden>
-            <p class="v3-title" data-t="wishesTitle"></p>
             <div class="wish-stage" id="wishStage">
               <figure class="wish-card" id="wishCard">
                 <blockquote id="wishText"></blockquote>
@@ -193,10 +206,15 @@
               </figure>
             </div>
             <div class="wish-dots" id="wishDots" aria-hidden="true"></div>
-            <button class="btn-v3" type="button" data-open="rsvp" data-t="leaveWish"></button>
           </section>
+          <button class="btn-v3 btn-v3-solid" type="button" data-open="rsvp" data-t="leaveWish"></button>
+        </div>
+
+        <!-- Guest photos: under the house (shown once Supabase answers) -->
+        <div class="cap cap-top mist cap-wide" data-at="12">
+          <p class="v3-title" data-t="guestPhotos"></p>
           <section id="guestSection" hidden>
-            <p class="v3-subtitle" data-t="guestPhotos"></p>
+            <p class="v3-body" data-t="guestPhotosNote"></p>
             <button class="photo-stack" id="guestStack" type="button" data-photos data-t-aria="viewAll" hidden></button>
             <p class="guest-empty" id="guestEmpty" data-t="guestEmpty" hidden></p>
             <div class="v3-btns">
@@ -205,26 +223,25 @@
             </div>
           </section>
         </div>
-
-        <div class="cap cap-top mist" data-at="12">
+        <div class="cap cap-top mist" data-at="13">
           <p class="v3-verse-ar" lang="ar">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً</p>
           <p class="v3-verse" data-t="verse"></p>
           <p class="v3-small" data-t="verseRef"></p>
           <p class="v3-body v3-doa" data-t="doa"></p>
         </div>
 
-        <div class="cap cap-top mist" data-at="13">
+        <div class="cap cap-top mist" data-at="14">
           <p class="v3-title" data-t="thanks"></p>
           <p class="v3-body" data-t="thanksNote"></p>
           <p class="v3-hashtag" data-c="hashtag"></p>
         </div>
 
-        <div class="cap cap-hero" data-at="14">
+        <div class="cap cap-hero" data-at="15">
           <img class="mono mono-sm" src="assets/v3/mono.webp" alt="">
           <p class="v3-farewell" data-t="footerFinal"></p>
         </div>
 
-        <div class="cap cap-closed" data-at="15" data-late>
+        <div class="cap cap-closed" data-at="16" data-late>
           <img class="mono" src="assets/v3/mono.webp" alt="">
         </div>
       </div>
