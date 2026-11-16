@@ -15,7 +15,7 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   var base = (document.currentScript && document.currentScript.src || "").replace(/js\/v4\.js.*$/, "") + "assets/v4/world/";
   var NIGHT = parseFloat(getComputedStyle(root).getPropertyValue("--night")) || 0;
-  var DPR = Math.min(2, window.devicePixelRatio || 1);
+  var DPR = Math.min(1.5, window.devicePixelRatio || 1); // the live layers only: light enough for phones to keep up
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
   function loadImg(src) {
@@ -55,8 +55,8 @@
     "  float tip = exp(-abs(prog - t) / .004) * step(t, prog + .002);",
     "  vec3 tn = texture2D(tint, uv).rgb;",
     "  // watercolour blooms in blotches, wet edges first",
-    "  float n = fbm(uv * vec2(ar, 1.) * 5.);",
-    "  float w = smoothstep(n * .7, n * .7 + .18, wash * 1.2);",
+    "  float w = 0.;",
+    "  if (wash > 0.) { float n = fbm(uv * vec2(ar, 1.) * 5.); w = smoothstep(n * .7, n * .7 + .18, wash * 1.2); }",
     "  vec3 col = mix(vec3(1.), tn, w);",
     "  vec3 day = paper * col;",
     "  day = mix(day, sepia * (.55 + .45 * col), a * shown);",
@@ -136,11 +136,14 @@
 
   // One timeline: pen 0 → 1 over `draw` ms, then the watercolour over `paint` ms
   function play(pen, opts) {
-    var t0 = null, done = false, stopAt = null;
+    // The pen's time only moves on frames that are actually drawn (each counts at most
+    // 1/25 s): if the phone stutters while the doors swing, the drawing waits for it
+    // instead of jumping ahead and appearing all at once.
+    var t = 0, last = null, done = false, stopAt = null;
     function frame(now) {
       if (done) return;
-      if (t0 === null) t0 = now;
-      var t = now - t0;
+      if (last !== null) t += Math.min(now - last, 40);
+      last = now;
       if (stopAt !== null) t = Math.max(t, stopAt); // hurried: jump to the end
       var prog = clamp(t / opts.draw, 0, 1) * 1.03;
       var wash = ease(clamp((t - opts.draw * .82) / opts.paint, 0, 1));
@@ -152,7 +155,6 @@
     requestAnimationFrame(frame);
     return { hurry: function () { stopAt = opts.draw * .82 + opts.paint; } };
   }
-
   /* ---------- The gate draws itself ---------- */
   var gate = $("#v3Gate");
   var gateScene = gate && $(".gate-scene", gate);

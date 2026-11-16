@@ -188,8 +188,16 @@
     var at = flip ? flip.getCurrentPageIndex() : 0;
     if (flip) { try { flip.destroy(); } catch (e) { /* ok */ } flip = null; }
     stage.innerHTML = "";
+    // the book around the pages: cover board, cloth spine, page edges, and the pile of
+    // pages already turned (StPageFlip only draws the page in hand)
+    var body = el("div", "album-body");
+    body.appendChild(el("i", "ab-board"));
+    body.appendChild(el("i", "ab-edges"));
+    body.appendChild(el("i", "ab-turned"));
+    body.appendChild(el("i", "ab-spine"));
     var bookEl = el("div", "album-book");
-    stage.appendChild(bookEl);
+    body.appendChild(bookEl);
+    stage.appendChild(body);
     var pages = [coverFront(), endpaper(KN.t("albumNote"))];
     for (var i = 0, n = 0; i < tiles.length; i += PER, n++) pages.push(photoPage(tiles.slice(i, i + PER), n));
     pages.push(lastPage(!tiles.length));
@@ -198,7 +206,8 @@
     pages.forEach(function (p) { bookEl.appendChild(p); });
     pageCount = pages.length;
     photoPages = Math.ceil(tiles.length / PER);
-    var w = Math.min(Math.round(window.innerWidth * .84), 390), h = Math.round(w * 1.42);
+    var w = Math.min(Math.round(window.innerWidth * .8), 380), h = Math.round(w * 1.42);
+    body.style.width = w + "px"; body.style.height = h + "px";
     if (!window.St || reduce) {           // no library: pages simply stack, one at a time
       bookEl.classList.add("no-flip");
       return status(0);
@@ -224,6 +233,9 @@
     next.disabled = i >= pageCount - 1;
     hint.textContent = i <= 0 ? KN.t("albumOpen") : KN.t("albumSwipe");
     album.classList.toggle("is-open", i > 0);
+    // the pile on the left grows as pages are turned, the one on the right shrinks
+    album.style.setProperty("--turned", Math.min(7, Math.max(0, i - 1) * .9).toFixed(1) + "px");
+    album.style.setProperty("--left", Math.min(7, Math.max(1, pageCount - i - 2) * .9).toFixed(1) + "px");
     if (more && !more.hidden && !more.disabled && i >= pageCount - 4) more.click();
   }
   prev.addEventListener("click", function () { if (flip) flip.flipPrev("bottom"); });

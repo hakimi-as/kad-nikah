@@ -831,3 +831,81 @@ html.v4 .stage.revealing .world-clip { animation: v4Reveal 2.4s cubic-bezier(.4,
   from { clip-path: circle(0% at 50% 110%); filter: sepia(.4) brightness(1.15); }
   to { clip-path: circle(150% at 50% 110%); filter: none; }
 }
+
+/* ---------- The book around the pages (js/album.js) ---------- */
+.album-stage { padding: 14px 0 6px; }
+.album-body { position: relative; margin-left: 10px; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.album-body > i { position: absolute; pointer-events: none; }
+.album-body .album-book { position: relative; z-index: 3; }
+/* the back cover board: overhangs the pages, deep maroon bookcloth */
+.ab-board {
+  z-index: 0;
+  inset: -9px -11px -12px -18px;
+  border-radius: 5px 11px 11px 5px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 40% 30%, #7d2436, #4a111e 80%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 0 18px rgba(0, 0, 0, .35), 0 18px 34px rgba(25, 10, 5, .45), 0 3px 6px rgba(25, 10, 5, .3);
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+/* the stack of pages still to come, seen along the fore-edge and the foot */
+.ab-edges {
+  z-index: 1;
+  top: 2px;
+  left: 0;
+  right: calc(var(--left, 6px) * -1);
+  bottom: calc(var(--left, 6px) * -1);
+  border-radius: 0 4px 4px 0;
+  background:
+    repeating-linear-gradient(90deg, #f6ecd7 0 1px, #dccbaa 1px 2px),
+    #efe3cb;
+  box-shadow: 1px 1px 0 rgba(120, 90, 50, .4), 2px 3px 6px rgba(40, 25, 10, .25);
+  transition: right .5s, bottom .5s;
+}
+/* the pages already turned, piling up against the spine */
+.ab-turned {
+  z-index: 2;
+  top: 1px;
+  bottom: -2px;
+  left: calc(var(--turned, 0px) * -1);
+  width: var(--turned, 0px);
+  background: repeating-linear-gradient(90deg, #f6ecd7 0 1px, #d6c4a0 1px 2px);
+  box-shadow: -1px 1px 2px rgba(40, 25, 10, .25);
+  transition: width .5s, left .5s;
+}
+/* the spine: rounded cloth with two raised bands */
+.ab-spine {
+  z-index: 4;
+  top: -9px;
+  bottom: -12px;
+  left: -18px;
+  width: 16px;
+  border-radius: 5px 0 0 5px;
+  background:
+    linear-gradient(0deg, transparent 12%, rgba(236, 196, 120, .55) 12.4%, rgba(236, 196, 120, .55) 13%, transparent 13.4%, transparent 86.6%, rgba(236, 196, 120, .55) 87%, rgba(236, 196, 120, .55) 87.6%, transparent 88%),
+    linear-gradient(90deg, #3a0d18, #7a2234 40%, #571526 70%, #3a0d18);
+  box-shadow: inset -2px 0 3px rgba(0, 0, 0, .4), 2px 0 3px rgba(0, 0, 0, .25);
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.album.is-open .ab-board, .album.is-open .ab-spine { opacity: 1; }
+/* closed: a thick hardcover (the cover is the board; the page block shows at the edges) */
+.album:not(.is-open) .ab-edges { top: 6px; right: -7px; bottom: -7px; border-radius: 0 3px 3px 0; }
+.album-page.book-cover {
+  border-radius: 3px 8px 8px 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 6px 0 8px rgba(0, 0, 0, .35), inset -1px 0 0 rgba(255, 255, 255, .08);
+}
+.album-page.book-cover::after { /* the hinge groove next to the spine */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 7%;
+  width: 3px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .35), rgba(255, 255, 255, .06));
+}
+/* inner pages: paper with a gutter shadow against the spine */
+.album-page.paper-page, .album-page.endpaper { border-radius: 0 3px 3px 0; }
+.stf__item { box-shadow: none; }
