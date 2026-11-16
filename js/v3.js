@@ -29,8 +29,8 @@
     { cam: [.57, .5, 1], couple: FAR, hold: 4200 },                         // 0 arrival
     { cam: [.37, .38, 1.3], couple: FAR, hold: 4500 },                     // 1 welcome drape on the tree
     { cam: [.58, .5, 1.06], couple: [.565, .96, .48, 1], hold: 8000 },      // 2 the invitation
-    { cam: [.51, .63, 2.3], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 3 the groom
-    { cam: [.63, .63, 2.3], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 4 the bride
+    { cam: [.515, .62, 1.5], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 3 the groom
+    { cam: [.619, .62, 1.5], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 4 the bride
     { cam: [.73, .4, 1.45], couple: [.565, 1.03, .64, 0], hold: 5500 },     // 5 date, by the staircase
     { cam: [.2, .52, 1.25], couple: FAR.slice(0, 3).concat(0), hold: 7500 }, // 6 itinerary, dessert table
     { cam: [.18, .64, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 6000 }, // 7 contacts, at the table
