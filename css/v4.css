@@ -352,3 +352,328 @@ html.v4.night .gb-page figcaption { color: rgba(236, 196, 120, .85); }
 html.v4 .cap-hero::before { inset: -34px -2% -40px; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(246, 238, 223, .97), rgba(246, 238, 223, .85) 55%, rgba(246, 238, 223, .4) 80%, transparent); }
 html.v4.night .cap-hero::before { background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(20, 30, 58, .97), rgba(20, 30, 58, .85) 55%, rgba(20, 30, 58, .4) 80%, transparent); }
 html.v4 .v3-farewell { max-width: 270px; margin: 8px auto 0; font-size: 1.85rem; line-height: 1.25; }
+
+/* ============================================================
+   Round 3: polish
+   ============================================================ */
+
+/* ---------- The gate: the whole gate in view (it was cropped to fill the screen) ---------- */
+html.v4 .gate-scene { width: min(104vw, 55.81vh); width: min(104cqw, 55.81cqh); }
+
+/* ---------- Script titles: never cut off ----------
+   (text clipped to a gold gradient, and masks, both cut the swashes that reach past the
+   letter box: solid gold ink instead, and the write-in is a clip that reaches past it) */
+html.v4 .v3-big, html.v4 .v3-title, html.v4 .cap.on > .v3-big, html.v4 .cap.on > .v3-title {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: #94681f;
+  filter: none;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 0 1px rgba(120, 80, 20, .25);
+  padding: 0 .3em;
+  overflow: visible;
+}
+html.v4.night .v3-big, html.v4.night .v3-title, html.v4.night .cap.on > .v3-big, html.v4.night .cap.on > .v3-title {
+  color: #ecc478;
+  text-shadow: 0 0 12px rgba(236, 196, 120, .35);
+}
+html.v4 .cap > .v3-title, html.v4 .cap > .v3-big, html.v4 .cap > .v3-venue, html.v4 .cap > .v3-host {
+  -webkit-mask-image: none;
+  mask-image: none;
+  clip-path: inset(-40% 115% -40% -20%);
+  transition: opacity .3s ease, filter .6s ease, transform .9s cubic-bezier(.2, .8, .2, 1), clip-path 1.6s cubic-bezier(.45, 0, .3, 1);
+}
+html.v4 .cap.on > .v3-title, html.v4 .cap.on > .v3-big, html.v4 .cap.on > .v3-venue, html.v4 .cap.on > .v3-host {
+  clip-path: inset(-40% -20% -40% -20%);
+}
+html.v4 .cap { overflow: visible; }
+
+/* ---------- Washi tape (assets/v4/tape-*.webp) ---------- */
+.tape {
+  position: absolute;
+  z-index: 3;
+  width: 86px;
+  height: 24px;
+  background: center / 100% 100% no-repeat;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(59, 41, 26, .18));
+}
+.tape-top { top: -12px; left: 50%; margin-left: -43px; transform: rotate(var(--tr, -4deg)); }
+
+/* ---------- Memories: a deck of taped prints (js/album.js) ---------- */
+html.v4 .gallery.deck {
+  display: block;
+  position: relative;
+  height: 360px;
+  overflow: visible;
+  padding: 0;
+  margin: 18px auto 4px;
+  max-width: 300px;
+  touch-action: pan-y;
+}
+html.v4 .deck .polaroid {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 224px;
+  margin-left: -112px;
+  padding: 10px 10px 0;
+  border-radius: 2px;
+  background: #fffdf7;
+  box-shadow: 0 1px 2px rgba(59, 41, 26, .2), 0 10px 22px rgba(59, 41, 26, .22);
+  transform-origin: 50% 80%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html.v4 .deck .polaroid::before { display: none; }
+html.v4 .deck .polaroid img { -webkit-user-drag: none; pointer-events: none; }
+html.v4 .deck .polaroid p { font-family: "Great Vibes", cursive; font-size: 1.5rem; color: var(--ink); padding: 8px 0 12px; }
+html.v4 .gallery-dots i { background: rgba(59, 41, 26, .25); }
+html.v4 .gallery-dots i.on { background: var(--gold); }
+html.v4.night .deck .polaroid { box-shadow: 0 10px 26px rgba(0, 0, 0, .5); }
+html.v4.night .gallery-dots i { background: rgba(243, 230, 200, .3); }
+
+/* ---------- Guest photos in the garden: taped prints ---------- */
+html.v4 .print {
+  padding: 8px 8px 0;
+  border-radius: 2px;
+  background: #fffdf7;
+  box-shadow: 0 1px 2px rgba(59, 41, 26, .2), 0 10px 20px rgba(59, 41, 26, .22);
+}
+html.v4 .print .tape-top { width: 64px; height: 18px; margin-left: -32px; top: -9px; }
+html.v4 .print figcaption { font-family: "Great Vibes", cursive; color: var(--ink); }
+html.v4 .print img { background: #efe3cc; }
+html.v4.night .print { box-shadow: 0 10px 24px rgba(0, 0, 0, .5); }
+html.v4 #seeAll { font-family: var(--v4-label); }
+
+/* ---------- The album: a cloth-bound book of taped photos (js/album.js) ---------- */
+html.v4 .photos-view { min-height: 100vh; min-height: 100dvh; }
+html.v4 .photos-view .guest-grid, html.v4 .photos-view #pvMore, html.v4 .photos-view #pvEmpty, html.v4 .photos-view .btn-row { display: none !important; }
+html.v4 .pv-body { padding: 0; }
+.album {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 0 calc(env(safe-area-inset-bottom) + 26px);
+  overflow: hidden;
+}
+.album-book {
+  position: relative;
+  width: min(84vw, 380px);
+  aspect-ratio: 3 / 4.25;
+  perspective: 2200px;
+  transform: translateX(0);
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* once opened, the spine moves to the left edge so the open page is centred */
+.album.is-open .album-book { transform: translateX(5%); }
+.album-book .page-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.album-book .face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 2px 8px 8px 2px;
+}
+.album-book .face.back { transform: rotateY(180deg); border-radius: 8px 2px 2px 8px; }
+.album-book .shade { position: absolute; inset: 0; z-index: 9; pointer-events: none; background: linear-gradient(90deg, rgba(40, 25, 10, .5), rgba(40, 25, 10, .15) 40%, rgba(255, 255, 255, .08)); opacity: var(--shade, 0); }
+/* pages: cream paper with a soft gutter shadow along the spine */
+.album-book .page, .album-book .endpaper {
+  background:
+    linear-gradient(90deg, rgba(90, 60, 25, .2), rgba(90, 60, 25, 0) 7%),
+    radial-gradient(ellipse at 60% 40%, #fffaf0, #f3e8d2);
+  box-shadow: inset 0 0 0 1px rgba(176, 138, 62, .25), 0 2px 8px rgba(59, 41, 26, .18);
+}
+.album-book .endpaper {
+  background:
+    linear-gradient(270deg, rgba(90, 60, 25, .2), rgba(90, 60, 25, 0) 7%),
+    repeating-linear-gradient(45deg, rgba(176, 138, 62, .07) 0 2px, transparent 2px 14px),
+    radial-gradient(ellipse at 40% 40%, #fbf3e2, #efe2c6);
+}
+.endpaper-note {
+  position: absolute;
+  inset: 30% 14% auto;
+  font-family: "Great Vibes", cursive;
+  font-size: 1.7rem;
+  line-height: 1.35;
+  color: #6e5640;
+  text-align: center;
+}
+/* the cover: deep maroon bookcloth, gold foil */
+.album-book .book-cover {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 40% 30%, #7d2436, #4d1220 75%);
+  box-shadow: inset 6px 0 10px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(0, 0, 0, .3), 0 12px 30px rgba(30, 10, 10, .4);
+  color: #ecc478;
+}
+.cover-inner {
+  position: absolute;
+  inset: 7%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(236, 196, 120, .7);
+  outline: 1px solid rgba(236, 196, 120, .35);
+  outline-offset: 5px;
+  text-align: center;
+}
+.cover-mono { width: 62%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.cover-title { margin-top: 10px; font-family: "Great Vibes", cursive; font-size: 2.6rem; line-height: 1; }
+.cover-names { font-family: "Cormorant Garamond", serif; font-size: 1.15rem; letter-spacing: .06em; }
+.cover-date { font-family: "Quicksand", sans-serif; font-size: .62rem; letter-spacing: .3em; opacity: .85; }
+.cover-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3%;
+  font-family: "Quicksand", sans-serif;
+  font-size: .56rem;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(236, 196, 120, .8);
+  animation: hintPulse 2.2s ease-in-out infinite;
+}
+/* taped snapshots on a page */
+.snap {
+  position: absolute;
+  width: 58%;
+  margin: 0;
+  padding: 7px 7px 0;
+  background: #fffdf7;
+  box-shadow: 0 1px 2px rgba(59, 41, 26, .22), 0 6px 14px rgba(59, 41, 26, .2);
+  cursor: zoom-in;
+}
+.snap-0 { left: 9%; top: 7%; transform: rotate(-3.5deg); }
+.snap-1 { right: 8%; top: 46%; transform: rotate(3deg); }
+.snap:only-of-type { left: 18%; top: 16%; width: 64%; }
+.snap-ph { aspect-ratio: 4 / 5; overflow: hidden; background: #efe3cc; }
+.snap-ph img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.snap figcaption { padding: 4px 2px 6px; font-family: "Great Vibes", cursive; font-size: 1.25rem; line-height: 1.1; color: var(--ink); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.snap:not(:has(figcaption)) { padding-bottom: 16px; }
+.snap .tape-a { top: -10px; left: 50%; width: 70px; height: 20px; margin-left: -35px; transform: rotate(var(--tr)); }
+.snap .tape-b { bottom: 12%; right: -18px; width: 54px; height: 16px; transform: rotate(calc(90deg + var(--tr))); }
+.page-no { position: absolute; left: 0; right: 0; bottom: 2.5%; text-align: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: .9rem; color: #8a7055; }
+.last-inner { position: absolute; inset: 20% 10% auto; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.last-icon { width: 96px; }
+.last-title { font-family: "Great Vibes", cursive; font-size: 2rem; line-height: 1.15; color: var(--ink); }
+.album-nav { display: flex; align-items: center; gap: 22px; }
+.album-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(59, 41, 26, .4);
+  background: rgba(255, 255, 255, .4);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--ink);
+}
+.album-arrow:disabled { opacity: .25; }
+.album-count { min-width: 4em; text-align: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 1rem; color: var(--ink-soft); }
+.album-hint { min-height: 1em; font-family: "Quicksand", sans-serif; font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+html.v4.night .photos-view { background: radial-gradient(ellipse at 50% 35%, #24315a, #141e3a 70%); color: #f3e6c8; }
+html.v4.night .pv-head { background: rgba(20, 30, 58, .94); border-bottom-color: rgba(236, 196, 120, .35); }
+html.v4.night .pv-title, html.v4.night .pv-back { color: #f3e6c8; }
+html.v4.night .album-arrow { border-color: rgba(236, 196, 120, .5); background: rgba(20, 30, 58, .5); color: #f3e6c8; }
+html.v4.night .album-count, html.v4.night .album-hint { color: #d9c9a4; }
+html.v4 .photos-view .pv-share { background: var(--ink); color: #f6eedf; border-color: var(--ink); }
+html.v4.night .photos-view .pv-share { background: #ecc478; color: #141e3a; border-color: #ecc478; }
+
+/* ---------- Sheets (RSVP, share photos, guestbook, voice, location, calendar, contact) ---------- */
+html.v4 .sheet-backdrop { background: rgba(40, 28, 15, .45); }
+html.v4 .sheet-panel {
+  background:
+    linear-gradient(rgba(176, 138, 62, .0), rgba(176, 138, 62, 0)),
+    radial-gradient(ellipse at 50% 0%, #fffaf0, #f3e8d2 80%);
+  border-top: 1px solid rgba(176, 138, 62, .55);
+  box-shadow: 0 -10px 30px rgba(40, 28, 15, .25), inset 0 6px 0 -5px rgba(176, 138, 62, .4);
+  color: var(--ink);
+}
+html.v4 .sheet-panel::before { background: rgba(59, 41, 26, .25); }
+html.v4 .sheet-title { font-size: 2.7rem; color: #94681f; text-align: center; }
+html.v4 .sheet-title::after { content: ""; display: block; width: 80px; height: 1px; margin: 4px auto 0; background: linear-gradient(90deg, transparent, #b08a3e, transparent); }
+html.v4 .sheet-sub, html.v4 .sheet-note { font-family: "Cormorant Garamond", serif; color: var(--ink-soft); text-align: center; }
+html.v4 .sheet-close { color: var(--ink); }
+html.v4 .field > span { font-family: "Quicksand", sans-serif; font-size: .62rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #6e5640; }
+html.v4 .field input[type="text"], html.v4 .field select, html.v4 .field textarea {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(59, 41, 26, .45);
+  border-radius: 0;
+  padding: .55rem .2rem;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+html.v4 .field textarea { border: 1px solid rgba(59, 41, 26, .3); border-radius: 4px; background: rgba(255, 255, 255, .35); padding: .6rem .7rem; }
+html.v4 .field input:focus, html.v4 .field select:focus, html.v4 .field textarea:focus { border-color: #b08a3e; box-shadow: 0 1px 0 #b08a3e; }
+html.v4 .pill span { border: 1px solid rgba(59, 41, 26, .35); border-radius: 999px; background: transparent; font-family: "Cormorant Garamond", serif; font-size: 1.1rem; color: var(--ink); }
+html.v4 .pill input:checked + span { background: var(--ink); border-color: var(--ink); color: #f6eedf; }
+html.v4 .btn { font-family: "Quicksand", sans-serif; letter-spacing: .14em; }
+html.v4 .btn-dark { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px rgba(217, 180, 94, .75); }
+html.v4 .file-pick span { border: 1px dashed rgba(59, 41, 26, .45); border-radius: 6px; background: rgba(255, 255, 255, .35); color: var(--ink); font-family: "Cormorant Garamond", serif; font-size: 1.15rem; }
+html.v4 .pp-item { border-radius: 2px; background: #fffdf7; padding: 4px; box-shadow: 0 2px 6px rgba(59, 41, 26, .2); }
+html.v4 .sign-pad { background: repeating-linear-gradient(0deg, transparent 0 37px, rgba(59, 41, 26, .12) 37px 38px), #fffaf0; box-shadow: inset 0 0 0 1px rgba(176, 138, 62, .45); border-radius: 4px; }
+html.v4 .rec-btn { border-color: var(--ink); background: #fffaf0; }
+html.v4 .rec-btn span { background: #7a2433; }
+html.v4 .rec-clock { color: var(--ink); font-family: "Cormorant Garamond", serif; }
+html.v4 .ks-status { color: #7a2433; font-family: "Cormorant Garamond", serif; }
+html.v4 .map { border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(176, 138, 62, .45); }
+html.v4 .contacts a, html.v4 .contacts button { color: var(--ink); }
+/* at night the sheets are midnight paper with gold */
+html.v4.night .sheet-backdrop { background: rgba(5, 8, 20, .55); }
+html.v4.night .sheet-panel { background: radial-gradient(ellipse at 50% 0%, #24315a, #141e3a 80%); border-top-color: rgba(236, 196, 120, .55); color: #f3e6c8; }
+html.v4.night .sheet-panel::before { background: rgba(243, 230, 200, .3); }
+html.v4.night .sheet-title { color: #ecc478; }
+html.v4.night .sheet-sub, html.v4.night .sheet-note, html.v4.night .field > span, html.v4.night .loc-venue { color: #d9c9a4; }
+html.v4.night .sheet-close { color: #f3e6c8; }
+html.v4.night .field input[type="text"], html.v4.night .field select, html.v4.night .field textarea { color: #f3e6c8; border-color: rgba(236, 196, 120, .45); }
+html.v4.night .field textarea { background: rgba(255, 255, 255, .04); }
+html.v4.night .field select option { color: #141e3a; }
+html.v4.night .pill span { color: #f3e6c8; border-color: rgba(236, 196, 120, .45); }
+html.v4.night .pill input:checked + span, html.v4.night .btn-dark { background: #ecc478; border-color: #ecc478; color: #141e3a; box-shadow: none; }
+html.v4.night .btn-outline { color: #f3e6c8; border-color: rgba(236, 196, 120, .5); }
+html.v4.night .file-pick span { color: #f3e6c8; border-color: rgba(236, 196, 120, .45); background: rgba(255, 255, 255, .04); }
+html.v4.night .rec-clock, html.v4.night .contacts a, html.v4.night .contacts button { color: #f3e6c8; }
+
+/* ---------- The lightbox: a print on paper (or on the night) ---------- */
+html.v4 .lightbox { background: radial-gradient(ellipse at 50% 40%, #fbf5e7, #ead9bb); box-shadow: 0 0 0 100vh #ead9bb; }
+html.v4 .lb-close, html.v4 .lb-nav { color: var(--ink); border-color: rgba(59, 41, 26, .4); }
+html.v4 .lb-print { position: relative; background: #fffdf7; border-radius: 2px; box-shadow: 0 2px 4px rgba(59, 41, 26, .2), 0 20px 40px rgba(59, 41, 26, .3); }
+html.v4 .lb-cap { font-family: "Great Vibes", cursive; color: var(--ink); }
+html.v4 .lb-count { color: var(--ink-soft); font-family: "Cormorant Garamond", serif; font-style: italic; }
+html.v4.night .lightbox { background: radial-gradient(ellipse at 50% 40%, #24315a, #141e3a); box-shadow: 0 0 0 100vh #141e3a; }
+html.v4.night .lb-close, html.v4.night .lb-nav, html.v4.night .lb-count { color: #f3e6c8; border-color: rgba(236, 196, 120, .45); }
+
+/* ---------- The chapter menu at night ---------- */
+html.v4.night .v3-menu { background: rgba(20, 30, 58, .95); }
+html.v4.night .v3-menu-close { color: #f3e6c8; border-color: rgba(236, 196, 120, .45); }
+html.v4.night .v3-menu-list button { color: #f3e6c8; border-color: rgba(236, 196, 120, .22); background: rgba(255, 255, 255, .04); }
+html.v4.night .v3-menu-list button.here { border-color: #ecc478; background: rgba(236, 196, 120, .12); }
+html.v4.night .btn-v3-ghost { color: #f3e6c8; border-color: rgba(236, 196, 120, .5); }
+html.v4.night .v3-menu .lang-toggle button { color: #f3e6c8; }
+html.v4.night .v3-menu .lang-toggle button[aria-pressed="true"] { background: #ecc478; color: #141e3a; }
+html.v4.night .today-bar { background: rgba(20, 30, 58, .95); border-color: rgba(236, 196, 120, .5); }
+html.v4.night .today-bar p { color: #ecc478; }
+html.v4.night .today-btns .btn-v3:not(.btn-v3-solid) { color: #f3e6c8; border-color: rgba(236, 196, 120, .5); }
+
+/* the wish card and its counter */
+html.v4 .wish-card { background: #fffdf7; border-radius: 2px; box-shadow: 0 1px 2px rgba(59, 41, 26, .2), 0 10px 22px rgba(59, 41, 26, .2); }
+html.v4 .wish-card blockquote { font-family: "Cormorant Garamond", serif; }
+html.v4 .wish-card figcaption { font-family: "Great Vibes", cursive; color: #94681f; }
+html.v4 .sheet-close { background: transparent; border: 1px solid rgba(59, 41, 26, .35); }
+html.v4.night .sheet-close { background: rgba(20, 30, 58, .6); border-color: rgba(236, 196, 120, .5); color: #f3e6c8; }

@@ -8,7 +8,9 @@ Inputs in assets/v4/raw (Gemini originals, kept out of git):
   world-wash-1.jpg      the same garden with watercolour (only its colour is used)
   gate-sketch-1.jpg     the gate in ink;  gate-wash-1.jpg  with watercolour
   couple-sketch-1.jpg   the couple in ink;  couple-wash-1.jpg  with watercolour
-  icons-1.jpg           12 small ink-and-watercolour vignettes, 4 per row
+  icons-blue.jpg        12 small ink-and-watercolour vignettes, 4 per row, on flat blue
+  couple-blue.jpg       the couple on flat blue (cut out by colour key: clean edges)
+  tape-blue.jpg         6 strips of washi tape on flat blue (the photo album)
 
 Every drawing is finished the same way: cream paper x watercolour tint x sepia ink, so the
 page can draw it in live (WebGL, js/v4.js) and land exactly on the finished picture.
@@ -219,6 +221,30 @@ def cut_paper(img, lo=10, hi=42):
     return a
 
 
+def key_blue(img):
+    """Cut a drawing off a flat pure-blue background (Gemini, #0000FF): alpha from how much
+    blue each pixel has beyond its red and green, then the blue taken back out of the
+    soft edges (pixel = colour * a + blue * (1 - a)), so no blue fringe is left."""
+    f = img.astype(np.float32)
+    b, g, r = f[..., 0], f[..., 1], f[..., 2]
+    bg = np.median(np.concatenate([f[:12].reshape(-1, 3), f[-12:].reshape(-1, 3), f[:, :12].reshape(-1, 3), f[:, -12:].reshape(-1, 3)]), axis=0)
+    k_bg = bg[0] - max(bg[1], bg[2])
+    k = b - np.maximum(g, r)
+    a = 1 - np.clip((k - 18) / (k_bg - 40), 0, 1)
+    a = cv2.GaussianBlur(a, (0, 0), .5)
+    # specks of background left inside: none; a lone noisy blue pixel inside a figure stays opaque
+    solid = cv2.morphologyEx((a > .5).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(solid)
+    keep = np.zeros(n, bool)
+    keep[1:] = stats[1:, cv2.CC_STAT_AREA] > 300  # crumbs of noise in the blue go
+    a = a * keep[lab].astype(np.float32) + a * (cv2.dilate(keep[lab].astype(np.uint8), np.ones((9, 9), np.uint8)) * (1 - keep[lab]))
+    ac = np.clip(a, 1e-3, 1)[..., None]
+    col = np.clip((f - (1 - ac) * bg) / ac, 0, 255)
+    col[..., 0] = np.minimum(col[..., 0], np.maximum(col[..., 1], col[..., 2]) + 12)  # no blue tinge on edges
+    out = np.dstack([col, a * 255]).astype(np.uint8)
+    return out
+
+
 def paper_of(img):
     """The paper's colour at every pixel: the sheet is shaded unevenly, so it's estimated
     from the clearly-bare paper around the drawing and smoothly filled in under it."""
@@ -278,66 +304,73 @@ def fill_holes(alpha, close=25):
 
 
 def couple():
-    ink = cv2.imread(str(RAW / "couple-sketch-1.jpg"), cv2.IMREAD_GRAYSCALE)
-    wash = align(ink, cv2.imread(str(RAW / "couple-wash-1.jpg")))
-    a, solid, raw = matte(wash, 7)  # small closing: the gaps between legs and arms stay open
-    # the space between the two of them, under their joined hands, is closed in by their
-    # arms and the shadow at their feet, so it got filled: it is paper, not cloth. Flood
-    # it from a point between them, stopping at the pen lines (the trouser and skirt edges)
-    H2, W2 = a.shape
-    lines = ((255 - ink.astype(np.float32)) > 70).astype(np.uint8)
-    lines = cv2.dilate(lines, np.ones((5, 5), np.uint8))  # close little breaks in the outline
-    free = (1 - lines) * (raw < .45)
-    seeds = [(round(.475 * W2), round(fy * H2)) for fy in (.62, .7, .78, .86)]
-    gap = np.zeros((H2 + 2, W2 + 2), np.uint8)
-    for sx, sy in seeds:
-        if free[sy, sx] and not gap[sy + 1, sx + 1]:
-            cv2.floodFill(free.copy(), gap, (sx, sy), 1, flags=4 | (255 << 8) | cv2.FLOODFILL_MASK_ONLY)
-    gap = gap[1:-1, 1:-1] > 0
-    if gap.sum() < .08 * H2 * W2:  # (a leak through a broken outline would be huge: then skip)
-        gap = cv2.dilate(gap.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0  # up to the line itself
-        a[gap] = raw[gap]
-        solid[gap] = 0
-    print("gap px", int(gap.sum()))
-    ys, xs = np.where(a > .05)
-    x0, x1, y0, y1 = max(xs.min() - 8, 0), xs.max() + 8, max(ys.min() - 8, 0), ys.max() + 8
-    out = cv2.cvtColor(unmix(wash, a, solid), cv2.COLOR_BGR2BGRA)
-    out[..., 3] = (a * 255).astype(np.uint8)
-    out = out[y0:y1, x0:x1]
+    out = key_blue(cv2.imread(str(RAW / "couple-blue.jpg")))
+    ys, xs = np.where(out[..., 3] > 10)
+    out = out[max(ys.min() - 6, 0):ys.max() + 6, max(xs.min() - 6, 0):xs.max() + 6]
     webp(OUT / "world" / "couple.webp", out, 92)
-
+    print("couple", out.shape[1], "x", out.shape[0], "(ratio", round(out.shape[1] / out.shape[0], 4), ")")
 
 ICONS = ["ring", "calendar", "watch", "phone", "pin", "camera", "envelope", "quill", "book", "lantern", "moon", "rings"]
 
 
-def icons():
-    """Each vignette is found as one shape (the sheet's grid isn't exact), filled solid
-    inside (cream paper inside a drawing would otherwise turn see-through)."""
-    img = cv2.imread(str(RAW / "icons-1.jpg"))
-    img = img[:round(img.shape[0] * .74)]  # the first three rows (Gemini repeated a fourth)
-    a, solid, _ = matte(img, 9)
-    clean = unmix(img, a, solid)
-    blobs = cv2.dilate((a > .08).astype(np.uint8), np.ones((21, 21), np.uint8))
-    n, lab, stats, cent = cv2.connectedComponentsWithStats(blobs)
+def pieces(sheet, rows, cols, names, size, prefix, keep_rows=None):
+    """Cut a sheet of drawings on blue into separate pictures, one per grid cell."""
+    img = cv2.imread(str(RAW / sheet))
+    if keep_rows:
+        img = img[:round(img.shape[0] * keep_rows)]
+    cut = key_blue(img)
+    a = cut[..., 3]
     H, W = a.shape
-    cell = {}  # every shape belongs to the grid cell its centre is in
+    n, lab, stats, cent = cv2.connectedComponentsWithStats(cv2.dilate((a > 20).astype(np.uint8), np.ones((15, 15), np.uint8)))
+    cell = {}
     for k in range(1, n):
-        if stats[k, cv2.CC_STAT_AREA] < 400:
+        if stats[k, cv2.CC_STAT_AREA] < 600:
             continue
-        key = (min(int(cent[k][1] / (H / 3)), 2), min(int(cent[k][0] / (W / 4)), 3))
+        key = (min(int(cent[k][1] / (H / rows)), rows - 1), min(int(cent[k][0] / (W / cols)), cols - 1))
         cell.setdefault(key, []).append(k)
-    for idx, name in enumerate(ICONS):
-        ks = cell.get(divmod(idx, 4), [])
-        m = np.isin(lab, ks)
-        ys, xs = np.where(m)
-        x0, x1, y0, y1 = max(xs.min() - 14, 0), min(xs.max() + 15, W), max(ys.min() - 14, 0), min(ys.max() + 15, H)  # a margin, so the hole filling starts outside the drawing
-        cell_a = a[y0:y1, x0:x1] * m[y0:y1, x0:x1]
-        out = cv2.cvtColor(clean[y0:y1, x0:x1], cv2.COLOR_BGR2BGRA)
-        out[..., 3] = (cell_a * 255).astype(np.uint8)
-        s = 320 / max(out.shape[:2])
+    for idx, name in enumerate(names):
+        m = np.isin(lab, cell.get(divmod(idx, cols), []))
+        ys, xs = np.where(m & (a > 10))
+        x0, x1, y0, y1 = max(xs.min() - 4, 0), min(xs.max() + 5, W), max(ys.min() - 4, 0), min(ys.max() + 5, H)
+        out = cut[y0:y1, x0:x1].copy()
+        out[..., 3] = (out[..., 3] * m[y0:y1, x0:x1]).astype(np.uint8)
+        s = size / max(out.shape[:2])
         out = cv2.resize(out, (round(out.shape[1] * s), round(out.shape[0] * s)), interpolation=cv2.INTER_AREA)
-        webp(OUT / f"icon-{name}.webp", out, 90)
-    print("icons", len(ICONS))
+        webp(OUT / f"{prefix}{name}.webp", out, 90)
+    print(prefix, len(names))
+
+
+def icons():
+    pieces("icons-blue.jpg", 3, 4, ICONS, 320, "icon-", keep_rows=.74)  # (Gemini repeated a 4th row)
+
+
+TAPES = ["sprig", "sage", "blush", "kraft", "stripe", "jasmine"]
+
+
+def tapes():
+    # (Gemini drew a few icons between the tapes: only the long strips are taken)
+    cut = key_blue(cv2.imread(str(RAW / "tape-blue.jpg")))
+    a = cut[..., 3]
+    core = cv2.erode((a > 40).astype(np.uint8), np.ones((19, 19), np.uint8))  # unstick strips from icons touching them
+    n, lab, stats, cent = cv2.connectedComponentsWithStats(core)
+    lab = cv2.dilate(lab.astype(np.float32), np.ones((21, 21), np.uint8)).astype(np.int32) * (a > 0)
+    for k in range(1, n):  # a strip still stuck to an icon above it: keep the strip's own band
+        x, y, w, h = stats[k, :4]
+        if w > 600 and h > 400:
+            stats[k, 1], stats[k, 3] = y + h - 256, 256
+            cent[k][1] = y + h - 135
+    strips = [k for k in range(1, n) if stats[k, cv2.CC_STAT_WIDTH] > 2.4 * stats[k, cv2.CC_STAT_HEIGHT] and stats[k, cv2.CC_STAT_AREA] > 20000]
+    strips.sort(key=lambda k: (round(cent[k][1] / 300), cent[k][0]))
+    for name, k in zip(TAPES, strips):
+        x, y, w, h = stats[k, :4]
+        out = cut[y:y + h, x:x + w].copy()
+        out[..., 3] = (out[..., 3] * (lab[y:y + h, x:x + w] == k)).astype(np.uint8)
+        ys = np.where(out[..., 3].max(axis=1) > 40)[0]
+        out = out[ys.min():ys.max() + 1]; h = out.shape[0]
+        out[..., 3] = (out[..., 3] * .88).astype(np.uint8)  # tape is a little see-through
+        s = 360 / w
+        webp(OUT / f"tape-{name}.webp", cv2.resize(out, (360, round(h * s)), interpolation=cv2.INTER_AREA), 88)
+    print("tapes", len(strips))
 
 def mono():
     """The chosen Edwardian I&N (assets/v3/mono.webp, chrome) recoloured as gold foil."""
@@ -355,6 +388,6 @@ def mono():
 
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "all"
-    for fn in (world, gate, couple, icons, mono):
+    for fn in (world, gate, couple, icons, tapes, mono):
         if what in ("all", fn.__name__):
             fn()

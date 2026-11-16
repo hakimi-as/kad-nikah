@@ -15,7 +15,7 @@
 
   var STEP = 0.9;                // screens of scrolling from one stop to the next
   var WORLD_RATIO = 5504 / 3072; // width / height of the garden picture
-  var COUPLE_RATIO = 1447 / 2196;
+  var COUPLE_RATIO = 1330 / 2146;
 
   /* Camera stops, in fractions of the garden picture.
      cam:    [x, y, zoom]   the point brought to the centre of the screen; zoom 1 = the
@@ -94,6 +94,8 @@
      round to different pixels and shimmer against it as the camera moves. */
   var gallery = $("#gallery");
   var tileImgs = $$(".world .tile");
+  // the first two strips as downloaded (on screen they get swapped for painted copies)
+  var baseTiles = tileImgs.slice(0, 2).map(function (t) { var i = new Image(); i.src = t.getAttribute("src"); return i; });
   var drapeImg = $(".world .drape");
   // Positions as fractions of the whole garden: [left, top, width, height, rotation]
   var FRAMES_AT = [[.221, .6374, .0158, .0412, -3], [.2448, .6258, .0174, .049, 0]];
@@ -145,7 +147,7 @@
   }
   function loadNight() {
     if (!NIGHT || nightTiles.length) return Promise.resolve();
-    var base = tileImgs[0].src.replace(/w0\.webp.*$/, "");
+    var base = baseTiles[0].src.replace(/w0\.webp.*$/, "");
     var files = ["n0.webp", "n1.webp"].concat(drapeImg ? ["drape-gold.webp", "drape-blank-gold.webp"] : []);
     return Promise.all(files.map(function (f) { return loadImg(base + f); })).then(function (r) { nightTiles = r; });
   }
@@ -160,8 +162,8 @@
   }
 
   function paintTiles(photos) {
-    if (!tileImgs[0].complete || !tileImgs[1].complete || (drapeImg && !drapeImg.complete)) return;
-    var tw = tileImgs[0].naturalWidth, th = tileImgs[0].naturalHeight, ww = tw * 4;
+    if (!baseTiles[0].complete || !baseTiles[1].complete || (drapeImg && !drapeImg.complete)) return;
+    var tw = baseTiles[0].naturalWidth, th = baseTiles[0].naturalHeight, ww = tw * 4;
     var dx = DRAPE_AT[0] * ww, dy = DRAPE_AT[1] * th, dw = DRAPE_AT[2] * ww, dh = DRAPE_AT[3] * th;
     // (design v4 has no drape picture: its banner is part of the drawing, the names are
     // written on it live by js/v4.js)
@@ -178,18 +180,18 @@
     // at night: only the gold threads, laid on the night garden's own velvet
     var gold = night && drapeImg ? drapeLayer(namesBaked() || !drapeBlank ? nightTiles[2] : nightTiles[3]) : null;
     [0, 1].forEach(function (n) {
+      // Painted off-screen, then shown as an ordinary picture: a <canvas> on screen is
+      // scaled by the phone differently from the <img> strips next to it, and the seam
+      // between them showed as a line down the middle of the garden
       var cv = canvases[n];
       if (!cv) {
         cv = canvases[n] = document.createElement("canvas");
-        cv.className = "tile";
-        cv.style.left = n * 25 + "%";
         cv.width = tw;
         cv.height = th;
-        tileImgs[n].parentNode.replaceChild(cv, tileImgs[n]);
       }
       var g = cv.getContext("2d");
       g.globalAlpha = 1;
-      g.drawImage(tileImgs[n], 0, 0);
+      g.drawImage(baseTiles[n], 0, 0);
       if (night && nightTiles[n]) { g.globalAlpha = NIGHT; g.drawImage(nightTiles[n], 0, 0, tw, th); g.globalAlpha = 1; }
       g.save();
       g.translate(-n * tw, 0); // draw in whole-garden coordinates
@@ -224,6 +226,13 @@
         g.restore();
       });
       g.restore();
+      cv.toBlob(function (b) {
+        if (!b) return;
+        var url = URL.createObjectURL(b), old = tileImgs[n].dataset.painted;
+        tileImgs[n].dataset.painted = url;
+        tileImgs[n].src = url;
+        if (old) URL.revokeObjectURL(old);
+      }, "image/jpeg", .93);
     });
   }
   function fillFrames() {
@@ -305,7 +314,7 @@
     });
   }
   document.addEventListener("kn:lang", fillFrames); // admin's live preview re-renders with new names
-  [tileImgs[0], tileImgs[1], drapeImg].filter(Boolean).forEach(function (i) { i.addEventListener("load", fillFrames); });
+  [baseTiles[0], baseTiles[1], drapeImg].filter(Boolean).forEach(function (i) { i.addEventListener("load", fillFrames); });
   if (drapeImg) drapeImg.style.display = "none"; // it's painted into the tiles
   fillFrames();
   new MutationObserver(fillFrames).observe(gallery, { childList: true, subtree: true });
