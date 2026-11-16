@@ -867,7 +867,7 @@
         requestAnimationFrame(function () { bar.classList.add("show"); });
         $("#todayItin").addEventListener("click", function () { goTo(6); });
         goTo(8);
-      } else startAuto();
+      } else (KN.whenDrawn || Promise.resolve()).then(startAuto); // after the garden has been drawn (design v4)
     }, 3500);
   }
 })();

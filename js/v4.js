@@ -207,6 +207,9 @@
      give out anyway (lost context, no WebGL, textures too slow), the finished garden is
      revealed softly from the path upwards instead: never blank, never a sudden pop. */
   var CROP = [.3, .7];
+  // the camera tour (js/v3.js) waits until the garden is drawn
+  var drawn; KN.whenDrawn = new Promise(function (ok) { drawn = ok; });
+  setTimeout(function () { drawn(); }, 30000); // never wait forever
   var stage = $("#world .stage");
   var worldEl = $("#worldPic");
   function softReveal() {
@@ -215,13 +218,14 @@
     stage.classList.add("revealing");
     setTimeout(function () { stage.classList.remove("revealing"); }, 2600);
   }
-  if (stage && worldEl && !reduce && !/[?&]preview=1/.test(location.search)) {
+  if (!(stage && worldEl && !reduce && !/[?&]preview=1/.test(location.search))) drawn();
+  else {
     var wcv = document.createElement("canvas");
     wcv.className = "pen-layer pen-world";
     var clip = $(".world-clip", stage);
     stage.insertBefore(wcv, clip.nextSibling);
     var wpen = makePen(wcv, "world");
-    if (!wpen) wcv.remove();
+    if (!wpen) { wcv.remove(); drawn(); }
     else {
       stage.classList.add("drawing");
       var started = false, ready = false, frames = 0, gaveUp = false;
@@ -232,6 +236,7 @@
         wcv.remove();
         try { wpen.free(); } catch (e) { /* ok */ }
         softReveal();
+        setTimeout(drawn, 2400);
       };
       wcv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); giveUp("lost"); });
       var rect = function () {
@@ -257,11 +262,12 @@
       };
       var run = function () {
         play(wpen, {
-          draw: 6500, paint: 2400, night: NIGHT > .5 ? 1 : 0,
+          draw: 8000, paint: 2600, night: NIGHT > .5 ? 1 : 0,
           rect: function () { frames++; return rect(); },
           end: function () {
             if (gaveUp) return;
             stage.classList.remove("drawing");  // the couple and the finished garden appear…
+            setTimeout(drawn, 1200);
             wcv.classList.add("off");          // …as the live layer fades away
             setTimeout(function () { wcv.remove(); wpen.free(); }, 900);
           }

@@ -5,7 +5,7 @@
    - The page, scripts and styles: from the network first, so updates show straight away;
      the saved copy is only used when there is no connection.
    - Supabase (RSVPs, photos, settings) is never cached here. */
-var CACHE = "kadnikah-v10";
+var CACHE = "kadnikah-v11";
 var CORE = ["./", "index.html", "css/style.css", "css/stationery.css", "css/wow.css", "css/v3.css",
   "js/config.js", "js/i18n.js", "js/db.js", "js/boot.js", "js/main.js", "js/wow.js", "js/v3.js", "js/v4.js", "js/vendor/page-flip-2.0.7.js", "js/album.js", "css/v4.css",
   "js/vendor/supabase-2.113.0.min.js", "assets/v4/mono-gold.webp",

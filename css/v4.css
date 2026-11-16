@@ -909,3 +909,7 @@ html.v4 .stage.revealing .world-clip { animation: v4Reveal 2.4s cubic-bezier(.4,
 /* inner pages: paper with a gutter shadow against the spine */
 .album-page.paper-page, .album-page.endpaper { border-radius: 0 3px 3px 0; }
 .stf__item { box-shadow: none; }
+
+/* the gate's paper backdrop lifts the moment the doors start to open: the garden being
+   sketched behind them shows through the opening (it was hidden until the gate went) */
+html.v4 .v3-gate.opening, html.v4.night .v3-gate.opening { background: transparent; }
