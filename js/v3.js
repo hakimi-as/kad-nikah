@@ -29,8 +29,8 @@
     { cam: [.57, .5, 1], couple: FAR, hold: 4200 },                         // 0 arrival
     { cam: [.37, .38, 1.3], couple: FAR, hold: 4500 },                     // 1 welcome drape on the tree
     { cam: [.58, .5, 1.06], couple: [.565, .96, .48, 1], hold: 8000 },      // 2 the invitation
-    { cam: [.51, .63, 2.3], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 3 the groom
-    { cam: [.63, .63, 2.3], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 4 the bride
+    { cam: [.515, .62, 1.5], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 3 the groom
+    { cam: [.619, .62, 1.5], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 4 the bride
     { cam: [.73, .4, 1.45], couple: [.565, 1.03, .64, 0], hold: 5500 },     // 5 date, by the staircase
     { cam: [.2, .52, 1.25], couple: FAR.slice(0, 3).concat(0), hold: 7500 }, // 6 itinerary, dessert table
     { cam: [.18, .64, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 6000 }, // 7 contacts, at the table
@@ -108,25 +108,85 @@
   }
   var canvases = [];
   var frameSrcs = "";
+
+  /* ---------- Day and night ----------
+     The garden follows Malaysia's real time of day: day, a glowing dusk, and a night with
+     fairy lights, lanterns and candles (assets/v3/world/n0–n3, the same garden at night).
+     #night or #dusk on the link previews it. */
+  function nightAmount() {
+    if (/night/.test(location.hash)) return 1;
+    if (/dusk/.test(location.hash)) return .5;
+    var d = new Date(Date.now() + 8 * 3600e3), m = d.getUTCHours() * 60 + d.getUTCMinutes();
+    if (m >= 18 * 60 + 45 && m < 19 * 60 + 45) return (m - (18 * 60 + 45)) / 60; // dusk
+    if (m >= 19 * 60 + 45 || m < 6 * 60 + 15) return 1;                         // night
+    if (m < 7 * 60 + 15) return 1 - (m - (6 * 60 + 15)) / 60;                    // dawn
+    return 0;
+  }
+  // tiles are placed explicitly (the night pictures get slotted in between them)
+  tileImgs.forEach(function (t, i) { t.style.left = i * 25 + "%"; });
+  var NIGHT = nightAmount();
+  var nightTiles = [];
+  if (NIGHT > 0) {
+    document.documentElement.classList.toggle("night", NIGHT > .5);
+    document.documentElement.style.setProperty("--night", NIGHT.toFixed(3));
+    // tiles 3 and 4 get a night picture laid over them; tiles 1 and 2 are painted (below)
+    [2, 3].forEach(function (n) {
+      var im = el("img", "tile ntile");
+      im.src = tileImgs[n].src.replace(/w(\d)\.webp/, "n$1.webp");
+      im.alt = "";
+      im.style.opacity = NIGHT.toFixed(3);
+      im.style.left = n * 25 + "%";
+      tileImgs[n].parentNode.insertBefore(im, tileImgs[n].nextSibling);
+    });
+  }
+  function loadNight() {
+    if (!NIGHT || nightTiles.length) return Promise.resolve();
+    var base = tileImgs[0].src.replace(/w0\.webp.*$/, "");
+    return Promise.all([loadImg(base + "n0.webp"), loadImg(base + "n1.webp"),
+      loadImg(base + "drape-gold.webp"), loadImg(base + "drape-blank-gold.webp")]).then(function (r) { nightTiles = r; });
+  }
+
   function paintTiles(photos) {
     if (!tileImgs[0].complete || !tileImgs[1].complete || !drapeImg.complete) return;
     var tw = tileImgs[0].naturalWidth, th = tileImgs[0].naturalHeight, ww = tw * 4;
+    var dx = DRAPE_AT[0] * ww, dy = DRAPE_AT[1] * th, dw = DRAPE_AT[2] * ww, dh = DRAPE_AT[3] * th;
+    // the embroidered drape, drawn once off-screen (with other names stitched on)
+    var night = NIGHT > 0 && nightTiles.length;
+    function drapeLayer(img) {
+      var c = document.createElement("canvas"), cg = c.getContext("2d");
+      c.width = Math.round(dw); c.height = Math.round(dh);
+      if (img) cg.drawImage(img, 0, 0, c.width, c.height);
+      if (!namesBaked() && drapeBlank) stitchNames(cg, 0, 0, c.width, c.height);
+      return c;
+    }
+    var drape = drapeLayer(namesBaked() || !drapeBlank ? drapeImg : drapeBlank);
+    // at night: only the gold threads, laid on the night garden's own velvet
+    var gold = night ? drapeLayer(namesBaked() || !drapeBlank ? nightTiles[2] : nightTiles[3]) : null;
     [0, 1].forEach(function (n) {
       var cv = canvases[n];
       if (!cv) {
         cv = canvases[n] = document.createElement("canvas");
         cv.className = "tile";
+        cv.style.left = n * 25 + "%";
         cv.width = tw;
         cv.height = th;
         tileImgs[n].parentNode.replaceChild(cv, tileImgs[n]);
       }
       var g = cv.getContext("2d");
+      g.globalAlpha = 1;
       g.drawImage(tileImgs[n], 0, 0);
+      if (night && nightTiles[n]) { g.globalAlpha = NIGHT; g.drawImage(nightTiles[n], 0, 0, tw, th); g.globalAlpha = 1; }
       g.save();
       g.translate(-n * tw, 0); // draw in whole-garden coordinates
-      var dx = DRAPE_AT[0] * ww, dy = DRAPE_AT[1] * th, dw = DRAPE_AT[2] * ww, dh = DRAPE_AT[3] * th;
-      if (namesBaked() || !drapeBlank) g.drawImage(drapeImg, dx, dy, dw, dh);
-      else { g.drawImage(drapeBlank, dx, dy, dw, dh); stitchNames(g, dx, dy, dw, dh); }
+      g.globalAlpha = 1 - (gold ? NIGHT : 0);
+      g.drawImage(drape, dx, dy, dw, dh);
+      if (gold) {
+        g.globalAlpha = NIGHT;
+        g.shadowColor = "rgba(255, 196, 110, .55)"; g.shadowBlur = 10; // fairy lights catching the thread
+        g.drawImage(gold, dx, dy, dw, dh);
+        g.shadowColor = "transparent"; g.shadowBlur = 0;
+      }
+      g.globalAlpha = 1;
       photos.forEach(function (ph, k) {
         if (!ph) return;
         var f = FRAMES_AT[k], x = f[0] * ww, y = f[1] * th, w = f[2] * ww, h = f[3] * th;
@@ -139,6 +199,7 @@
         g.filter = "saturate(.9) sepia(.12) brightness(.97)";
         g.drawImage(ph, -ph.naturalWidth * s / 2, -ph.naturalHeight * s / 2, ph.naturalWidth * s, ph.naturalHeight * s);
         g.filter = "none";
+        if (night) { g.fillStyle = "rgba(14, 18, 44, " + (.45 * NIGHT).toFixed(3) + ")"; g.fillRect(-w / 2, -h / 2, w, h); }
         // a sliver of glass glare and the frame's inner shadow
         var gl = g.createLinearGradient(-w / 2, -h / 2, w / 4, h / 6);
         gl.addColorStop(0, "rgba(255,255,255,.28)"); gl.addColorStop(1, "rgba(255,255,255,0)");
@@ -158,7 +219,7 @@
     var extra = namesBaked() ? Promise.resolve() :
       Promise.all([drapeBlank ? null : loadImg(drapeImg.src.replace("drape.webp", "drape-blank.webp")).then(function (i) { drapeBlank = i; }),
                    document.fonts ? document.fonts.load('80px "Great Vibes"') : null]);
-    extra.then(function () { return Promise.all(srcs.map(loadImg)); }).then(paintTiles);
+    extra.then(loadNight).then(function () { return Promise.all(srcs.map(loadImg)); }).then(paintTiles);
     updateMonogram();
   }
 

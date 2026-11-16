@@ -280,6 +280,7 @@ body.gate-closed .cap-hero .mono { visibility: hidden; } /* the gate's own I&N f
 .cap-mid { top: 50%; margin-top: -170px; }
 .cap-left { top: 37%; left: 4px; right: 40%; }
 .cap-right { top: 37%; right: 4px; left: 40%; }
+.cap-low { top: auto; bottom: calc(env(safe-area-inset-bottom) + 5%); } /* groom and bride: names over the legs, the faces stay clear */
 .cap-closed { top: 50%; left: 0; right: 0; margin-top: calc(min(78vw, 340px) * -.23); }
 .cap-closed .mono { width: min(78vw, 340px); }
 
@@ -609,3 +610,8 @@ body.photos-mode .seal-btn, body.photos-mode .chapter-dots { display: none; }
 }
 .v3-menu-list li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 .v3-menu-list li:last-child:nth-child(odd) button { align-items: center; }
+
+/* Evening: the gate, the couple and the flowers in front take on the night's light (js/v3.js) */
+html.v3 { --night: 0; }
+.v3-gate .gate-scene, .fg-layer { filter: brightness(calc(1 - var(--night) * .4)) saturate(calc(1 - var(--night) * .2)); }
+html.night .world .couple { filter: brightness(.58) saturate(.75) sepia(.18) drop-shadow(0 0 1.2em rgba(255, 190, 110, .3)); }
