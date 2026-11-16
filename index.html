@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" class="invite v3">
+<html lang="en" class="invite v3 v4">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#2b1a10">
+  <meta name="theme-color" content="#f6eedf">
   <title>Walimatul Urus · Ikhmal &amp; Natasha</title>
   <meta name="description" content="With great honour, you are invited to our wedding reception.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3b2e'/%3E%3Cpath d='M18 54V28a14 14 0 0 1 28 0v26z' fill='none' stroke='%23c9a45c' stroke-width='3'/%3E%3Cpath d='M32 30l5 6-5 6-5-6z' fill='%23e8d39f'/%3E%3C/svg%3E">
@@ -25,17 +25,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Great+Vibes&family=Kaushan+Script&family=Montserrat:wght@400;500;600&family=Playball&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
   <script>(function(){var d=document.documentElement,done=function(){d.classList.add("fonts-ready")};if(document.fonts&&document.fonts.ready)document.fonts.ready.then(done);else done();setTimeout(done,2500);})();</script>
   <!-- The first scene and the gate are needed straight away -->
-  <link rel="preload" as="image" href="assets/v3/world/gate-frame.webp">
-  <link rel="preload" as="image" href="assets/v3/world/leaf-l.webp">
-  <link rel="preload" as="image" href="assets/v3/world/leaf-r.webp">
-  <link rel="preload" as="image" href="assets/v3/world/w2.webp">
-  <link rel="preload" as="image" href="assets/v3/mono.webp">
-  <link rel="preload" as="image" href="assets/v3/real/house.webp">
+  <link rel="preload" as="image" href="assets/v4/world/gate-frame.webp">
+  <link rel="preload" as="image" href="assets/v4/world/leaf-l.webp">
+  <link rel="preload" as="image" href="assets/v4/world/leaf-r.webp">
+  <link rel="preload" as="image" href="assets/v4/world/w2.webp">
+  <link rel="preload" as="image" href="assets/v4/mono-gold.webp">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/stationery.css">
   <link rel="stylesheet" href="css/wow.css">
   <!-- Design v3: a garden scene the camera moves through (see js/v3.js) -->
   <link rel="stylesheet" href="css/v3.css">
+  <!-- Design v4: the same garden, hand-drawn in ink and watercolour (see js/v4.js) -->
+  <link rel="stylesheet" href="css/v4.css">
 </head>
 <body class="locked">
 
@@ -48,7 +49,7 @@
   <!-- Design v3 navigation: a silver seal opens the chapter menu; dots on the right show
        where the camera is in the garden (built by js/v3.js) -->
   <button class="seal-btn" id="sealBtn" type="button" data-t-aria="menu" hidden>
-    <img src="assets/v3/mono.webp" alt="">
+    <img src="assets/v4/mono-gold.webp" alt="">
   </button>
   <div class="chapter-dots" id="chapterDots" hidden></div>
   <!-- Wedding-day mode: shown only on the day itself (js/v3.js) -->
@@ -66,7 +67,7 @@
           <button type="button" data-lang="en" aria-pressed="true">EN</button>
           <button type="button" data-lang="ms" aria-pressed="false">BM</button>
         </div>
-        <img class="v3-menu-mono" src="assets/v3/mono.webp" alt="">
+        <img class="v3-menu-mono" src="assets/v4/mono-gold.webp" alt="">
         <button class="v3-menu-close" id="v3MenuClose" type="button" data-t-aria="close">✕</button>
       </header>
       <ol class="v3-menu-list" id="v3MenuList"></ol>
@@ -105,9 +106,9 @@
   <!-- ============ OPENING: the carved gate (tap the I&N) ============
        The carved doors swing into the garden and the camera walks through the arch. -->
   <div class="v3-gate" id="v3Gate">
-    <div class="gate-scene" aria-hidden="true"><img class="gate-frame" src="assets/v3/world/gate-frame.webp" alt=""><div class="leaf leaf-l"><img src="assets/v3/world/leaf-l.webp" alt=""><i class="edge"></i></div><div class="leaf leaf-r"><img src="assets/v3/world/leaf-r.webp" alt=""><i class="edge"></i></div></div>
+    <div class="gate-scene" aria-hidden="true"><img class="gate-frame" src="assets/v4/world/gate-frame.webp" alt=""><div class="leaf leaf-l"><img src="assets/v4/world/leaf-l.webp" alt=""><i class="edge"></i></div><div class="leaf leaf-r"><img src="assets/v4/world/leaf-r.webp" alt=""><i class="edge"></i></div></div>
     <button class="gate-mono" id="gateOpen" type="button" data-t-aria="openInvite" onclick="window.__gateTapped=1">
-      <img class="mono" src="assets/v3/mono.webp" alt="">
+      <img class="mono" src="assets/v4/mono-gold.webp" alt="">
     </button>
     <div class="gate-foot">
       <!-- personal links (?to=Name&seats=2): an engraved brass plaque on the gate -->
@@ -129,24 +130,22 @@
     <section class="track" id="world">
       <div class="stage">
         <div class="world-clip"><div class="world" id="worldPic">
-          <img class="tile" src="assets/v3/world/w0.webp" alt="">
-          <img class="tile" src="assets/v3/world/w1.webp" alt="">
-          <img class="tile" src="assets/v3/world/w2.webp" alt="">
-          <img class="tile" src="assets/v3/world/w3.webp" alt="">
-          <!-- the velvet drape, embroidered in gold (Gemini; regenerate if the names change) -->
-          <img class="drape" src="assets/v3/world/drape.webp" alt="">
+          <img class="tile" src="assets/v4/world/w0.webp" alt="">
+          <img class="tile" src="assets/v4/world/w1.webp" alt="">
+          <img class="tile" src="assets/v4/world/w2.webp" alt="">
+          <img class="tile" src="assets/v4/world/w3.webp" alt="">
           <div class="sparkle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <img class="couple" id="couple" src="assets/v3/world/couple.webp" alt="">
+          <img class="couple" id="couple" src="assets/v4/world/couple.webp" alt="">
         </div></div>
         <div class="fg" aria-hidden="true">
           <div class="fg-layer fg-back"><div class="fg-sway"></div></div>
           <div class="fg-layer fg-front"><div class="fg-sway"></div></div>
         </div>
         <!-- the same gate, swinging shut at the very end -->
-        <div class="gate-scene gate-end" aria-hidden="true"><img class="gate-frame" src="assets/v3/world/gate-frame.webp" alt="" loading="lazy"><div class="leaf leaf-l"><img src="assets/v3/world/leaf-l.webp" alt="" loading="lazy"><i class="edge"></i></div><div class="leaf leaf-r"><img src="assets/v3/world/leaf-r.webp" alt="" loading="lazy"><i class="edge"></i></div></div>
+        <div class="gate-scene gate-end" aria-hidden="true"><img class="gate-frame" src="assets/v4/world/gate-frame.webp" alt="" loading="lazy"><div class="leaf leaf-l"><img src="assets/v4/world/leaf-l.webp" alt="" loading="lazy"><i class="edge"></i></div><div class="leaf leaf-r"><img src="assets/v4/world/leaf-r.webp" alt="" loading="lazy"><i class="edge"></i></div></div>
 
         <div class="cap cap-hero" data-at="0">
-          <img class="mono mono-sm" src="assets/v3/mono.webp" alt="">
+          <img class="mono mono-sm" src="assets/v4/mono-gold.webp" alt="">
           <p class="v3-eyebrow">Walimatul Urus</p>
           <!-- after the wedding: a thank-you instead of an invitation -->
           <div class="after-only v3-after">
@@ -167,7 +166,7 @@
         </div>
 
         <div class="cap cap-left cap-low mist" data-at="3">
-          <img class="prop" src="assets/v3/prop-ring.webp" alt="">
+          <img class="prop" src="assets/v4/icon-ring.webp" alt="">
           <p class="v3-big" data-c="groom"></p>
           <p class="v3-full" data-c="groomFull"></p>
           <p class="v3-small" data-t="sonOf"></p>
@@ -175,7 +174,7 @@
         </div>
 
         <div class="cap cap-right cap-low mist" data-at="4">
-          <img class="prop" src="assets/v3/prop-ring.webp" alt="">
+          <img class="prop" src="assets/v4/icon-rings.webp" alt="">
           <p class="v3-big" data-c="bride"></p>
           <p class="v3-full" data-c="brideFull"></p>
           <p class="v3-small" data-t="daughterOf"></p>
@@ -183,7 +182,7 @@
         </div>
 
         <div class="cap cap-top mist" data-at="5">
-          <img class="prop" src="assets/v3/prop-calendar.webp" alt="">
+          <img class="prop" src="assets/v4/icon-calendar.webp" alt="">
           <p class="v3-title" data-c="dayText"></p>
           <p class="v3-date" data-c="dateText"></p>
           <p class="v3-small" data-c="hijriText"></p>
@@ -192,19 +191,19 @@
         </div>
 
         <div class="cap cap-top mist" data-at="6">
-          <img class="prop" src="assets/v3/prop-clock.webp" alt="">
+          <img class="prop" src="assets/v4/icon-watch.webp" alt="">
           <p class="v3-title" data-t="itinerary"></p>
           <ol class="v3-tl" id="itinerary"></ol>
         </div>
 
         <div class="cap cap-top mist" data-at="7">
-          <img class="prop" src="assets/v3/prop-phone.webp" alt="">
+          <img class="prop" src="assets/v4/icon-phone.webp" alt="">
           <p class="v3-title" data-t="contact"></p>
           <ul class="v3-contacts" id="v3Contacts"></ul>
         </div>
 
         <div class="cap cap-top mist" data-at="8">
-          <img class="prop" src="assets/v3/prop-pin.webp" alt="">
+          <img class="prop" src="assets/v4/icon-pin.webp" alt="">
           <p class="v3-title" data-t="location"></p>
           <p class="v3-venue" data-c="venue"></p>
           <p class="v3-body" data-c="address"></p>
@@ -222,7 +221,7 @@
         </div>
 
         <div class="cap cap-top mist" data-at="10">
-          <img class="prop" src="assets/v3/prop-envelope.webp" alt="">
+          <img class="prop" src="assets/v4/icon-envelope.webp" alt="">
           <p class="v3-title">RSVP</p>
           <p class="v3-body" data-c="rsvpNote"></p>
           <button class="btn-v3 btn-v3-solid before-only" type="button" data-open="rsvp" data-t="rsvpCta"></button>
@@ -244,6 +243,7 @@
 
         <!-- Wishes: by the fountain -->
         <div class="cap cap-top mist cap-wide" data-at="11">
+          <img class="prop" src="assets/v4/icon-quill.webp" alt="">
           <p class="v3-title" data-t="wishesTitle"></p>
           <section id="wishesSection" hidden>
             <div class="wish-stage" id="wishStage">
@@ -259,6 +259,7 @@
 
         <!-- Guestbook: signatures in gold ink, and voice wishes (js/keepsake.js) -->
         <div class="cap cap-top mist cap-wide" data-at="12">
+          <img class="prop" src="assets/v4/icon-book.webp" alt="">
           <p class="v3-title" data-t="guestbook"></p>
           <div class="gb-page" id="gbPage"><p class="gb-empty" data-t="gbEmpty"></p></div>
           <div class="v3-btns stack">
@@ -268,6 +269,7 @@
         </div>
         <!-- Guest photos: under the house (shown once Supabase answers) -->
         <div class="cap cap-top mist cap-wide" data-at="13">
+          <img class="prop" src="assets/v4/icon-camera.webp" alt="">
           <p class="v3-title" data-t="guestPhotos"></p>
           <section id="guestSection" hidden>
             <p class="v3-body" data-t="guestPhotosNote"></p>
@@ -281,6 +283,7 @@
           </section>
         </div>
         <div class="cap cap-top mist" data-at="14">
+          <img class="prop" src="assets/v4/icon-moon.webp" alt="">
           <p class="v3-verse-ar" lang="ar">وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُمْ مِنْ أَنْفُسِكُمْ أَزْوَاجًا لِتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُمْ مَوَدَّةً وَرَحْمَةً</p>
           <p class="v3-verse" data-t="verse"></p>
           <p class="v3-small" data-t="verseRef"></p>
@@ -288,18 +291,19 @@
         </div>
 
         <div class="cap cap-top mist" data-at="15">
+          <img class="prop" src="assets/v4/icon-lantern.webp" alt="">
           <p class="v3-title" data-t="thanks"></p>
           <p class="v3-body" data-t="thanksNote"></p>
           <p class="v3-hashtag" data-c="hashtag"></p>
         </div>
 
         <div class="cap cap-hero" data-at="16">
-          <img class="mono mono-sm" src="assets/v3/mono.webp" alt="">
+          <img class="mono mono-sm" src="assets/v4/mono-gold.webp" alt="">
           <p class="v3-farewell" data-t="footerFinal"></p>
         </div>
 
         <div class="cap cap-closed" data-at="17" data-late>
-          <img class="mono" src="assets/v3/mono.webp" alt="">
+          <img class="mono" src="assets/v4/mono-gold.webp" alt="">
         </div>
       </div>
     </section>

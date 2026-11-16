@@ -9,3 +9,5 @@ idea.txt
 # Gemini originals for design v3; tools/prep-v3.py makes the web copies in assets/v3
 /assets/v3/raw/
 __pycache__/
+# Gemini originals for design v4; tools/v4-prep.py makes the web copies in assets/v4
+/assets/v4/raw/

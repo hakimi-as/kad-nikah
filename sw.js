@@ -5,13 +5,13 @@
    - The page, scripts and styles: from the network first, so updates show straight away;
      the saved copy is only used when there is no connection.
    - Supabase (RSVPs, photos, settings) is never cached here. */
-var CACHE = "kadnikah-v2";
+var CACHE = "kadnikah-v4";
 var CORE = ["./", "index.html", "css/style.css", "css/stationery.css", "css/wow.css", "css/v3.css",
-  "js/config.js", "js/i18n.js", "js/db.js", "js/boot.js", "js/main.js", "js/wow.js", "js/v3.js",
-  "js/vendor/supabase-2.113.0.min.js", "assets/v3/mono.webp",
-  "assets/v3/world/gate-frame.webp", "assets/v3/world/leaf-l.webp", "assets/v3/world/leaf-r.webp",
-  "assets/v3/world/w0.webp", "assets/v3/world/w1.webp", "assets/v3/world/w2.webp", "assets/v3/world/w3.webp",
-  "assets/v3/world/couple.webp", "assets/v3/world/drape.webp", "assets/v3/world/fg-strip.webp"];
+  "js/config.js", "js/i18n.js", "js/db.js", "js/boot.js", "js/main.js", "js/wow.js", "js/v3.js", "js/v4.js", "css/v4.css",
+  "js/vendor/supabase-2.113.0.min.js", "assets/v4/mono-gold.webp",
+  "assets/v4/world/gate-frame.webp", "assets/v4/world/leaf-l.webp", "assets/v4/world/leaf-r.webp",
+  "assets/v4/world/w0.webp", "assets/v4/world/w1.webp", "assets/v4/world/w2.webp", "assets/v4/world/w3.webp",
+  "assets/v4/world/couple.webp", "assets/v4/world/gate-ink.webp", "assets/v4/world/gate-time.png", "assets/v4/world/gate-tint.webp"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).catch(function () {}));

@@ -1,0 +1,247 @@
+/* ============================================================
+   Design v4: the garden hand-drawn in sepia ink and watercolour.
+   Layered over v3.css (same camera and scenes, js/v3.js); the live drawing-in is
+   js/v4.js. Everything is paper, ink and a little gold.
+   ============================================================ */
+html.v4 {
+  --paper: #f6eedf;
+  --paper-deep: #efe3cc;
+  --ink: #3b291a;
+  --ink-soft: #6e5640;
+  --gold: #b08a3e;
+  --gold-bright: #d9b45e;
+  --berry: #7a2433;
+  --v3-ink: var(--ink);
+  --v3-ink-soft: var(--ink-soft);
+  --v3-maroon: var(--berry);
+  --v3-gold: var(--gold-bright);
+  --v3-script: "Great Vibes", "Playball", cursive;
+  --v3-sans: "Cormorant Garamond", Georgia, serif;
+  --v4-label: "Quicksand", "Montserrat", system-ui, sans-serif;
+  --foil: linear-gradient(100deg, #6b4510 0%, #a8782a 28%, #d8ad55 46%, #9c6e22 64%, #6b4510 100%);
+}
+html.v4, html.v4 body, html.v4 .app, html.v4 .stage { background: var(--paper); }
+html.v4.night, html.v4.night body, html.v4.night .app, html.v4.night .stage { background: #141e3a; }
+
+/* ---------- The gate: an ink-and-watercolour drawing on paper ---------- */
+html.v4 .gate-scene { aspect-ratio: 1536 / 2752; width: max(100vw, 55.81vh); width: max(100cqw, 55.81cqh); filter: none; }
+html.v4 .leaf { top: 25%; height: 73.51%; width: 44.531%; }
+html.v4 .leaf-l { left: 5.469%; }
+html.v4 .leaf .edge { background: linear-gradient(90deg, #6b4520, #b98a52 40%, #7d5228); }
+html.v4 .v3-gate { background: var(--paper); }
+/* until the pen has drawn it, the finished gate stays hidden (js/v4.js); a safety net
+   shows it anyway if the drawing can't run */
+html.v4 .v3-gate:not(.drawn) .gate-scene { visibility: hidden; animation: v4Show 0s 9s forwards; }
+@keyframes v4Show { to { visibility: visible; } }
+html.v4 .v3-gate.opening .leaf-l, html.v4 .v3-gate.opening .leaf-r { filter: brightness(.82) sepia(.15); }
+html.v4 .gate-mono .mono { animation: v4Foil 4.2s ease-in-out infinite; filter: drop-shadow(0 3px 6px rgba(90, 60, 20, .35)); }
+@keyframes v4Foil { 50% { filter: drop-shadow(0 3px 8px rgba(160, 110, 30, .55)) brightness(1.12); } }
+html.v4 .gate-foot { color: var(--ink); text-shadow: 0 0 10px var(--paper), 0 0 18px var(--paper); }
+html.v4 .gate-hint {
+  border-color: rgba(59, 41, 26, .45);
+  background: rgba(246, 238, 223, .82);
+  font-family: var(--v4-label);
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity .8s ease;
+}
+html.v4 .v3-gate.drawn .gate-hint { opacity: 1; }
+html.v4 .v3-gate:not(.drawn) .gate-hint { animation: none; }
+
+/* The live pen layers (js/v4.js) */
+.pen-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .8s ease; }
+.pen-gate { z-index: 2; }
+.pen-world { z-index: 2; }
+.pen-layer.off { opacity: 0; }
+/* while the garden is being drawn the couple wait (they appear with the finished picture) */
+html.v4 .stage.drawing .couple { opacity: 0 !important; }
+
+/* ---------- The garden ---------- */
+html.v4 .fg { display: none; } /* no photographic flowers in front of a drawing */
+html.v4 .couple { filter: drop-shadow(0 .8em .7em rgba(80, 55, 25, .18)); }
+html.v4.night .world .couple { filter: brightness(.86) saturate(.85) drop-shadow(0 0 1.2em rgba(236, 196, 120, .45)); } /* lit by the lanterns */
+html.v4 .sparkle i { background: #fff3c8; box-shadow: 0 0 1.4em .45em rgba(217, 180, 94, .7); }
+html.v4 .sparkle { left: 44.6%; top: 57%; width: 5.8%; height: 11%; }
+
+/* The banner on the big tree: the couple's names written in gold ink (js/v4.js) */
+.banner-names { position: absolute; overflow: visible; pointer-events: none; }
+.banner-names text {
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: #e2c172;
+  fill-opacity: 0;
+  stroke: #e9cd86;
+  stroke-width: .5;
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+}
+.banner-names .bn-name, .banner-names .bn-amp { font-family: "Great Vibes", cursive; }
+.banner-names .bn-amp { font-size: 22px; }
+.banner-names .bn-small { font-family: "Cormorant Garamond", serif; font-size: 8.5px; letter-spacing: 2.4px; text-transform: uppercase; stroke-width: .25; }
+.banner-names .bn-rule { stroke: #d9b45e; stroke-width: .6; stroke-dasharray: 40; stroke-dashoffset: 40; }
+.banner-names.written text { animation: v4Write 2.8s cubic-bezier(.5, 0, .3, 1) forwards, v4Fill .9s ease forwards; }
+.banner-names.written .bn-small { animation-delay: 0s, 1.2s; animation-duration: 1.4s, .9s; }
+.banner-names.written .bn-name:nth-of-type(2) { animation-delay: .5s, 2.4s; }
+.banner-names.written .bn-amp { animation-delay: 1.9s, 2.8s; animation-duration: 1s, .9s; }
+.banner-names.written .bn-name:nth-of-type(4) { animation-delay: 2.4s, 4.3s; }
+.banner-names.written .bn-rule { animation: v4Write 1.2s ease forwards; animation-delay: .2s; }
+.banner-names.written .bn-rule:last-of-type { animation-delay: 4.6s; }
+.banner-names.instant text, .banner-names.instant .bn-rule { animation-duration: .01s !important; animation-delay: 0s !important; }
+@keyframes v4Write { to { stroke-dashoffset: 0; } }
+@keyframes v4Fill { to { fill-opacity: 1; stroke-opacity: .55; } }
+
+/* ---------- Captions: ink on a soft pool of paper ---------- */
+html.v4 .mist::before {
+  inset: -18px -26px;
+  background: radial-gradient(closest-side, rgba(246, 238, 223, .96), rgba(246, 238, 223, .86) 52%, rgba(246, 238, 223, .45) 78%, transparent);
+}
+html.v4 .mist::after { background: rgba(246, 238, 223, .55); }
+html.v4.night .mist::before { background: radial-gradient(closest-side, rgba(20, 30, 58, .95), rgba(20, 30, 58, .85) 52%, rgba(20, 30, 58, .4) 78%, transparent); }
+html.v4.night .mist::after { background: rgba(20, 30, 58, .5); }
+html.v4.night .cap { color: #f3e6c8; }
+
+/* words come in like ink soaking into paper: from a soft gold blur to crisp ink */
+html.v4 .cap > * { filter: blur(5px); transform: translateY(6px); letter-spacing: .02em; }
+html.v4 .cap.on > * { filter: none; transform: none; letter-spacing: normal; }
+html.v4 .cap-hero > *, html.v4 .cap-closed > * { filter: none; }
+
+/* the little drawings at the top of each scene sketch in from left to right */
+html.v4 .cap > .prop {
+  height: 74px;
+  transform: none;
+  filter: drop-shadow(0 3px 4px rgba(80, 55, 25, .18));
+  -webkit-mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  transition: -webkit-mask-position 1.4s cubic-bezier(.5, 0, .3, 1) .1s, mask-position 1.4s cubic-bezier(.5, 0, .3, 1) .1s, opacity .3s;
+}
+html.v4 .cap.on > .prop { -webkit-mask-position: 0 0; mask-position: 0 0; transform: none; }
+
+/* hero: the gold monogram over the drawn sky */
+html.v4 .cap-hero { color: var(--ink); }
+html.v4 .cap-hero::before { background: radial-gradient(closest-side, rgba(246, 238, 223, .9), rgba(246, 238, 223, .6) 60%, transparent); }
+html.v4.night .cap-hero { color: #f3e6c8; }
+html.v4.night .cap-hero::before { background: radial-gradient(closest-side, rgba(20, 30, 58, .85), rgba(20, 30, 58, .5) 60%, transparent); }
+html.v4 .cap-hero .mono, html.v4 .mono { filter: drop-shadow(0 2px 4px rgba(90, 60, 20, .35)); }
+html.v4 .v3-eyebrow { font-family: var(--v4-label); color: var(--ink-soft); text-shadow: none; }
+html.v4.night .v3-eyebrow { color: #e8d29a; }
+html.v4 .v3-farewell { color: var(--ink); text-shadow: 0 0 12px var(--paper); font-size: 2.3rem; }
+html.v4.night .v3-farewell { color: #f3e6c8; text-shadow: 0 0 12px #141e3a; }
+
+/* type */
+html.v4 .v3-big, html.v4 .v3-title {
+  font-family: var(--v3-script);
+  font-weight: 400;
+  background: var(--foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--gold);
+  text-shadow: none;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)) drop-shadow(0 0 1px rgba(80, 50, 10, .35));
+  padding: 0 .12em; /* script swashes stay inside the clip */
+}
+html.v4 .v3-big { font-size: 3.6rem; }
+html.v4 .v3-title { font-size: 3rem; }
+html.v4.night .v3-big, html.v4.night .v3-title { filter: drop-shadow(0 0 6px rgba(236, 196, 120, .35)); }
+html.v4 .cap.on > .v3-big, html.v4 .cap.on > .v3-title { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)) drop-shadow(0 0 1px rgba(80, 50, 10, .35)); }
+html.v4 .v3-body, html.v4 .v3-verse { font-family: var(--v3-sans); font-size: 1.12rem; font-weight: 500; line-height: 1.45; color: inherit; }
+html.v4 .v3-body em { font-style: italic; color: var(--ink-soft); }
+html.v4 .v3-host, html.v4 .v3-parents, html.v4 .v3-venue { font-family: var(--v3-script); font-weight: 400; }
+html.v4 .v3-host { font-size: 1.75rem; }
+html.v4 .v3-parents { font-size: 1.45rem; }
+html.v4 .v3-venue { font-size: 2rem; color: var(--berry); }
+html.v4 .v3-full { font-family: var(--v3-sans); font-size: 1.12rem; font-weight: 600; }
+html.v4 .v3-small, html.v4 .v3-hashtag { font-family: var(--v4-label); }
+html.v4 .v3-date { font-family: var(--v3-sans); font-weight: 600; font-size: 1.9rem; letter-spacing: .06em; }
+html.v4 .v3-tl .tl-title { font-family: var(--v3-sans); font-size: 1.1rem; }
+html.v4 .v3-tl .tl-note { font-family: var(--v3-sans); font-size: .95rem; }
+html.v4 .v3-tl .tl-time { font-family: var(--v4-label); color: var(--gold); }
+html.v4 .v3-tl li { border-bottom-color: rgba(59, 41, 26, .18); }
+html.v4 .v3-contacts .who { font-family: var(--v3-sans); font-size: 1.25rem; }
+html.v4 .v3-cd .cd-box b { font-family: var(--v3-sans); font-weight: 600; font-size: 2rem; color: var(--ink); }
+html.v4.night .v3-cd .cd-box b, html.v4.night .v3-tl .tl-title { color: #f3e6c8; }
+html.v4.night .v3-body em, html.v4.night .v3-small, html.v4.night .v3-tl .tl-note { color: #d9c9a4; }
+
+/* buttons: ink on paper, the main one solid ink with a gold hairline */
+html.v4 .btn-v3 {
+  font-family: var(--v4-label);
+  border: 1px solid rgba(59, 41, 26, .55);
+  background: rgba(246, 238, 223, .78);
+  color: var(--ink);
+  box-shadow: none;
+}
+html.v4 .btn-v3-solid {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #f6eedf;
+  box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px rgba(217, 180, 94, .75), 0 6px 14px rgba(59, 41, 26, .22);
+}
+html.v4 .v3-btns.stack > :not(:first-child) { background: rgba(246, 238, 223, .85); }
+html.v4.night .btn-v3 { background: rgba(20, 30, 58, .6); border-color: rgba(236, 196, 120, .6); color: #f3e6c8; }
+html.v4.night .btn-v3-solid { background: #ecc478; border-color: #ecc478; color: #141e3a; box-shadow: 0 6px 14px rgba(0, 0, 0, .3); }
+
+/* scroll cue */
+html.v4 .v3-cue { color: var(--ink); text-shadow: 0 0 8px var(--paper); font-family: var(--v4-label); }
+html.v4 .v3-cue span { background: linear-gradient(var(--ink), transparent); }
+html.v4.night .v3-cue { color: #f3e6c8; text-shadow: none; }
+html.v4.night .v3-cue span { background: linear-gradient(#f3e6c8, transparent); }
+
+/* ---------- Navigation: a paper seal, ink dots, a paper menu ---------- */
+html.v4 .seal-btn {
+  background: radial-gradient(circle at 35% 30%, #fffaf0, #efe3cc);
+  border: 1px solid rgba(176, 138, 62, .7);
+  box-shadow: 0 3px 10px rgba(59, 41, 26, .2), inset 0 0 0 3px #f6eedf, inset 0 0 0 4px rgba(176, 138, 62, .45);
+}
+html.v4 .seal-btn img { filter: none; }
+html.v4 .chapter-dots .dot::before { background: rgba(59, 41, 26, .55); box-shadow: none; }
+html.v4 .chapter-dots .dot.on::before { background: var(--gold); }
+html.v4.night .chapter-dots .dot::before { background: rgba(243, 230, 200, .6); }
+html.v4 .v3-menu { background: rgba(246, 238, 223, .93); }
+html.v4 .v3-menu-mono { filter: none; }
+html.v4 .v3-menu-close { border-color: rgba(59, 41, 26, .4); color: var(--ink); }
+html.v4 .v3-menu-list button {
+  border-color: rgba(59, 41, 26, .18);
+  background: rgba(255, 255, 255, .45);
+  font-family: var(--v3-script);
+  font-size: 1.4rem;
+  color: var(--ink);
+}
+html.v4 .v3-menu-list button small { font-family: var(--v4-label); color: var(--gold); }
+html.v4 .v3-menu-list button.here { border-color: var(--gold); background: rgba(217, 180, 94, .16); }
+html.v4 .btn-v3-ghost { background: transparent; border-color: rgba(59, 41, 26, .5); color: var(--ink); }
+html.v4 .v3-menu .lang-toggle { background: rgba(59, 41, 26, .08); }
+html.v4 .v3-menu .lang-toggle button { color: var(--ink); }
+html.v4 .v3-menu .lang-toggle button[aria-pressed="true"] { background: var(--ink); color: #f6eedf; }
+
+/* wedding day bar */
+html.v4 .today-bar { background: rgba(246, 238, 223, .95); border-color: rgba(176, 138, 62, .6); box-shadow: 0 10px 30px rgba(59, 41, 26, .25); }
+html.v4 .today-bar p { color: var(--ink); }
+html.v4 .today-btns .btn-v3:not(.btn-v3-solid) { color: var(--ink); border-color: rgba(59, 41, 26, .5); }
+
+/* ---------- Sheets and forms: ink instead of emerald ---------- */
+html.v4 .sheet-title { color: var(--ink); font-family: "Great Vibes", cursive; }
+html.v4 .loc-venue { color: var(--berry); }
+html.v4 .btn-dark { background: var(--ink); border-color: var(--ink); color: #f6eedf; }
+html.v4 .btn-outline { color: var(--ink); border-color: rgba(59, 41, 26, .5); }
+html.v4 .pill input:checked + span { background: var(--ink); border-color: var(--ink); color: #f6eedf; }
+html.v4 .field input:focus, html.v4 .field select:focus, html.v4 .field textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(176, 138, 62, .15); }
+
+/* the brass plaque reads as engraved on the paper gate */
+html.v4 .gate-foot .plaque { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -2px 3px rgba(80, 50, 10, .45), 0 6px 14px rgba(59, 41, 26, .35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-names text, .banner-names .bn-rule { animation-duration: .01s !important; animation-delay: 0s !important; }
+  html.v4 .cap > .prop { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* the music pill: paper and ink */
+html.v4 .music-player { background: rgba(246, 238, 223, .94); border: 1px solid rgba(176, 138, 62, .55); color: var(--ink); box-shadow: 0 4px 14px rgba(59, 41, 26, .18); }
+html.v4 .music-player .mp-title small { color: var(--gold); }
+html.v4 .music-player .mp-title span { color: var(--ink); }
+html.v4 .music-player svg { fill: var(--ink); stroke: var(--ink); }
+html.v4 .mp-disc { background: radial-gradient(circle, #f6eedf 0 18%, #3b291a 20% 100%); }
+html.v4 .mp-disc svg { fill: #f6eedf; stroke: none; }

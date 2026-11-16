@@ -14,8 +14,8 @@
   var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   var STEP = 0.9;                // screens of scrolling from one stop to the next
-  var WORLD_RATIO = 2912 / 1440; // width / height of the garden picture
-  var COUPLE_RATIO = 1600 / 2593;
+  var WORLD_RATIO = 5504 / 3072; // width / height of the garden picture
+  var COUPLE_RATIO = 1447 / 2196;
 
   /* Camera stops, in fractions of the garden picture.
      cam:    [x, y, zoom]   the point brought to the centre of the screen; zoom 1 = the
@@ -24,28 +24,27 @@
                             come closer as the story goes on)
      doors:  0 open … 1 shut
      hold:   ms the autoplay lingers here */
-  var FAR = [.565, .9, .34, 1];
+  var FAR = [.56, .93, .3, 1];
   var STOPS = [
-    { cam: [.57, .5, 1], couple: FAR, hold: 4200 },                         // 0 arrival
-    { cam: [.37, .38, 1.3], couple: FAR, hold: 4500 },                     // 1 welcome drape on the tree
-    { cam: [.58, .5, 1.06], couple: [.565, .96, .48, 1], hold: 8000 },      // 2 the invitation
-    { cam: [.515, .62, 1.5], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 3 the groom
-    { cam: [.619, .62, 1.5], couple: [.565, 1.03, .64, 1], hold: 5500 },     // 4 the bride
-    { cam: [.73, .4, 1.45], couple: [.565, 1.03, .64, 0], hold: 5500 },     // 5 date, by the staircase
-    { cam: [.2, .52, 1.25], couple: FAR.slice(0, 3).concat(0), hold: 7500 }, // 6 itinerary, dessert table
-    { cam: [.18, .64, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 6000 }, // 7 contacts, at the table
-    { cam: [.31, .38, 1.35], couple: FAR.slice(0, 3).concat(0), hold: 6000 }, // 8 location, the big tree
-    { cam: [.235, .55, 2.1], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 9 memories, the photo frames
-    { cam: [.715, .6, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 10 RSVP, the staircase
-    { cam: [.47, .64, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 11 wishes, by the fountain
-    { cam: [.86, .66, 1.7], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 12 guestbook, by the roses
-    { cam: [.64, .62, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 12 guest photos, under the house
-    { cam: [.1, .24, 1.45], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 13 the verse, up in the palms
-    { cam: [.58, .5, 1.04], couple: [.565, .94, .44, 1], hold: 5500 },      // 14 thank you
-    { cam: [.57, .5, 1], couple: FAR },                                     // 15 farewell (autoplay stops)
-    { cam: [.57, .5, 1], couple: FAR, doors: 1 }                            // 16 the gate swings shut
-  ];
-  var INTRO_ZOOM = 1.22; // the camera starts just behind the gate and walks in
+    { cam: [.5, .5, 1], couple: FAR, hold: 6500 },                          // 0 arrival (the garden draws itself)
+    { cam: [.372, .4, 1.55], couple: FAR, hold: 5000 },                     // 1 the banner on the big tree
+    { cam: [.54, .52, 1.08], couple: [.56, .96, .44, 1], hold: 8000 },      // 2 the invitation
+    { cam: [.53, .66, 1.55], couple: [.56, 1.02, .6, 1], hold: 5500 },      // 3 the groom
+    { cam: [.6, .66, 1.55], couple: [.56, 1.02, .6, 1], hold: 5500 },       // 4 the bride
+    { cam: [.69, .55, 1.6], couple: [.56, 1.02, .6, 0], hold: 5500 },       // 5 date, by the staircase
+    { cam: [.17, .6, 1.35], couple: FAR.slice(0, 3).concat(0), hold: 7500 }, // 6 itinerary, the dessert table
+    { cam: [.19, .7, 1.8], couple: FAR.slice(0, 3).concat(0), hold: 6000 },  // 7 contacts, at the table
+    { cam: [.27, .3, 1.3], couple: FAR.slice(0, 3).concat(0), hold: 6000 },  // 8 location, the big tree
+    { cam: [.242, .66, 2.4], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 9 memories, the photo frames
+    { cam: [.65, .42, 1.6], couple: FAR.slice(0, 3).concat(0), hold: 7000 },  // 10 RSVP, the house
+    { cam: [.47, .66, 1.9], couple: FAR.slice(0, 3).concat(0), hold: 7000 },  // 11 wishes, by the fountain
+    { cam: [.89, .8, 1.7], couple: FAR.slice(0, 3).concat(0), hold: 7000 },   // 12 guestbook, by the roses
+    { cam: [.66, .6, 1.8], couple: FAR.slice(0, 3).concat(0), hold: 7000 },   // 13 guest photos, under the house
+    { cam: [.08, .24, 1.45], couple: FAR.slice(0, 3).concat(0), hold: 7000 }, // 14 the verse, up in the palms
+    { cam: [.54, .52, 1.06], couple: [.56, .95, .42, 1], hold: 5500 },      // 15 thank you
+    { cam: [.5, .5, 1], couple: FAR },                                      // 16 farewell (autoplay stops)
+    { cam: [.5, .5, 1], couple: FAR, doors: 1 }                             // 17 the gate swings shut
+  ];  var INTRO_ZOOM = 1.22; // the camera starts just behind the gate and walks in
   var ZMAX = 2.5;        // the closest the camera ever gets (stops + breathing)
 
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
@@ -97,7 +96,7 @@
   var tileImgs = $$(".world .tile");
   var drapeImg = $(".world .drape");
   // Positions as fractions of the whole garden: [left, top, width, height, rotation]
-  var FRAMES_AT = [[.2204, .6495, .0166, .0414, -1.2], [.2427, .6358, .0193, .0508, 0]];
+  var FRAMES_AT = [[.221, .6374, .0158, .0412, -3], [.2448, .6258, .0174, .049, 0]];
   var DRAPE_AT = [.29979, .07986, .17239, .62014];
   function loadImg(src) {
     return new Promise(function (ok) {
@@ -117,6 +116,7 @@
   function nightAmount() {
     if (/night/.test(location.hash)) return 1;
     if (/dusk/.test(location.hash)) return .5;
+    if (/noon/.test(location.hash)) return 0;
     var d = new Date(Date.now() + 8 * 3600e3), m = d.getUTCHours() * 60 + d.getUTCMinutes();
     if (m >= 18 * 60 + 45 && m < 19 * 60 + 45) return (m - (18 * 60 + 45)) / 60; // dusk
     if (m >= 19 * 60 + 45 || m < 6 * 60 + 15) return 1;                         // night
@@ -146,8 +146,8 @@
   function loadNight() {
     if (!NIGHT || nightTiles.length) return Promise.resolve();
     var base = tileImgs[0].src.replace(/w0\.webp.*$/, "");
-    return Promise.all([loadImg(base + "n0.webp"), loadImg(base + "n1.webp"),
-      loadImg(base + "drape-gold.webp"), loadImg(base + "drape-blank-gold.webp")]).then(function (r) { nightTiles = r; });
+    var files = ["n0.webp", "n1.webp"].concat(drapeImg ? ["drape-gold.webp", "drape-blank-gold.webp"] : []);
+    return Promise.all(files.map(function (f) { return loadImg(base + f); })).then(function (r) { nightTiles = r; });
   }
   // a darker, bluer version of a picture, for the evening light
   function dusk(g, x, y, w, h) {
@@ -160,9 +160,11 @@
   }
 
   function paintTiles(photos) {
-    if (!tileImgs[0].complete || !tileImgs[1].complete || !drapeImg.complete) return;
+    if (!tileImgs[0].complete || !tileImgs[1].complete || (drapeImg && !drapeImg.complete)) return;
     var tw = tileImgs[0].naturalWidth, th = tileImgs[0].naturalHeight, ww = tw * 4;
     var dx = DRAPE_AT[0] * ww, dy = DRAPE_AT[1] * th, dw = DRAPE_AT[2] * ww, dh = DRAPE_AT[3] * th;
+    // (design v4 has no drape picture: its banner is part of the drawing, the names are
+    // written on it live by js/v4.js)
     // the embroidered drape, drawn once off-screen (with other names stitched on)
     var night = NIGHT > 0 && nightTiles.length;
     function drapeLayer(img) {
@@ -172,9 +174,9 @@
       if (!namesBaked() && drapeBlank) stitchNames(cg, 0, 0, c.width, c.height);
       return c;
     }
-    var drape = drapeLayer(namesBaked() || !drapeBlank ? drapeImg : drapeBlank);
+    var drape = drapeImg ? drapeLayer(namesBaked() || !drapeBlank ? drapeImg : drapeBlank) : null;
     // at night: only the gold threads, laid on the night garden's own velvet
-    var gold = night ? drapeLayer(namesBaked() || !drapeBlank ? nightTiles[2] : nightTiles[3]) : null;
+    var gold = night && drapeImg ? drapeLayer(namesBaked() || !drapeBlank ? nightTiles[2] : nightTiles[3]) : null;
     [0, 1].forEach(function (n) {
       var cv = canvases[n];
       if (!cv) {
@@ -192,7 +194,7 @@
       g.save();
       g.translate(-n * tw, 0); // draw in whole-garden coordinates
       g.globalAlpha = 1 - (gold ? NIGHT : 0);
-      g.drawImage(drape, dx, dy, dw, dh);
+      if (drape) g.drawImage(drape, dx, dy, dw, dh);
       if (gold) {
         g.globalAlpha = NIGHT;
         g.shadowColor = "rgba(255, 196, 110, .55)"; g.shadowBlur = 10; // fairy lights catching the thread
@@ -231,7 +233,7 @@
     var key = srcs.join("|") + "#" + C.groom + "&" + C.bride;
     if (key === frameSrcs && canvases.length) return;
     frameSrcs = key;
-    var extra = namesBaked() ? Promise.resolve() :
+    var extra = namesBaked() || !drapeImg ? Promise.resolve() :
       Promise.all([drapeBlank ? null : loadImg(drapeImg.src.replace("drape.webp", "drape-blank.webp")).then(function (i) { drapeBlank = i; }),
                    document.fonts ? document.fonts.load('80px "Great Vibes"') : null]);
     extra.then(loadNight).then(function () { return Promise.all(srcs.map(loadImg)); }).then(paintTiles);
@@ -272,7 +274,7 @@
     goldText(g, "&", cx, y + h * .578, size * .55, maxW);
     goldText(g, C.bride, cx, y + h * .64, size, maxW);
   }
-  var monoImgs = $$('img[src*="mono.webp"]'), monoBaked = monoImgs.length ? monoImgs[0].getAttribute("src") : "";
+  var monoImgs = $$('img[src*="mono.webp"], img[src*="mono-gold.webp"]'), monoBaked = monoImgs.length ? monoImgs[0].getAttribute("src") : "";
   function updateMonogram() {
     if (initialsBaked()) { monoImgs.forEach(function (i) { if (i.getAttribute("src") !== monoBaked) i.src = monoBaked; }); return; }
     var a = initial(C.groom), b = initial(C.bride);
@@ -282,12 +284,19 @@
       g.font = '250px "Great Vibes", cursive';
       var wa = g.measureText(a).width;
       var gr = g.createLinearGradient(0, 40, 0, 300);
-      gr.addColorStop(0, "#ffffff"); gr.addColorStop(.35, "#c9ced3"); gr.addColorStop(.5, "#f7f8f9");
-      gr.addColorStop(.7, "#8c939a"); gr.addColorStop(1, "#e3e6e9");
+      // gold foil, like the drawn invitation (silver chrome on the photo design)
+      var gold = !!document.documentElement.classList.contains("v4");
+      if (gold) {
+        gr.addColorStop(0, "#fff3c4"); gr.addColorStop(.35, "#d9ad55"); gr.addColorStop(.5, "#fbe7a8");
+        gr.addColorStop(.7, "#9a6a22"); gr.addColorStop(1, "#e8c77a");
+      } else {
+        gr.addColorStop(0, "#ffffff"); gr.addColorStop(.35, "#c9ced3"); gr.addColorStop(.5, "#f7f8f9");
+        gr.addColorStop(.7, "#8c939a"); gr.addColorStop(1, "#e3e6e9");
+      }
       [[a, W2 / 2 - wa * .78, 250], [b, W2 / 2 - wa * .05, 285]].forEach(function (p) {
         g.save();
-        g.shadowColor = "rgba(0,0,0,.45)"; g.shadowBlur = 14; g.shadowOffsetY = 8;
-        g.lineWidth = 9; g.strokeStyle = "#5c6168"; g.strokeText(p[0], p[1], p[2]);
+        g.shadowColor = gold ? "rgba(60,35,10,.35)" : "rgba(0,0,0,.45)"; g.shadowBlur = 14; g.shadowOffsetY = 8;
+        g.lineWidth = 9; g.strokeStyle = gold ? "#7a5418" : "#5c6168"; g.strokeText(p[0], p[1], p[2]);
         g.restore();
         g.fillStyle = gr; g.fillText(p[0], p[1], p[2]);
       });
@@ -296,8 +305,8 @@
     });
   }
   document.addEventListener("kn:lang", fillFrames); // admin's live preview re-renders with new names
-  [tileImgs[0], tileImgs[1], drapeImg].forEach(function (i) { i.addEventListener("load", fillFrames); });
-  drapeImg.style.display = "none"; // it's painted into the tiles
+  [tileImgs[0], tileImgs[1], drapeImg].filter(Boolean).forEach(function (i) { i.addEventListener("load", fillFrames); });
+  if (drapeImg) drapeImg.style.display = "none"; // it's painted into the tiles
   fillFrames();
   new MutationObserver(fillFrames).observe(gallery, { childList: true, subtree: true });
   if ($("#guestStack")) new MutationObserver(fillFrames).observe($("#guestStack"), { childList: true, subtree: true });
@@ -417,6 +426,8 @@
     var tx = clamp(W / 2 - cx * bw, W - bw, 0);
     var ty = clamp(HV / 2 - c[1] * bh, HV - bh, 0);
     world.style.transform = "translate3d(" + tx.toFixed(2) + "px," + ty.toFixed(2) + "px,0) scale(" + (bh / (H * ZMAX)).toFixed(5) + ")";
+    // where the garden is on screen right now (js/v4.js draws the ink in live on top of it)
+    KN.cam = { tx: tx, ty: ty, bw: bw, bh: bh, p: p };
 
     // The couple walk slowly towards the camera through the story
     var ca = A.couple, cb = B.couple;
