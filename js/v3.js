@@ -103,6 +103,7 @@
   function loadImg(src) {
     return new Promise(function (ok) {
       var i = new Image();
+      if (!/^(blob|data):/.test(src) && src.indexOf(location.origin) !== 0) i.crossOrigin = "anonymous"; // photos from storage (CORS), so the painted strips can be saved
       i.onload = function () { ok(i); };
       i.onerror = function () { ok(null); };
       i.src = src;
@@ -135,9 +136,18 @@
   if (NIGHT > 0) {
     document.documentElement.classList.toggle("night", NIGHT > .5);
     document.documentElement.style.setProperty("--night", NIGHT.toFixed(3));
-    // tiles 3 and 4 get a night picture laid over them; tiles 1 and 2 are painted (below)
-    [2, 3].forEach(function (n) {
-      var im = el("img", "tile ntile");
+    // every strip gets its night picture laid over it straight away. Strips 1 and 2 are
+    // also painted with the frame photos (below); once that painted copy (night included)
+    // is on screen its overlay steps aside. If painting fails (iPhones refuse big canvases
+    // when memory is short) the overlay stays, so the garden is never half day, half night.
+    // Full night: the strips simply become the night pictures (nothing stacked on the day
+    // ones, so the phone decodes half as much as the doors open)
+    if (NIGHT >= .999) {
+      tileImgs.forEach(function (t, n) { t.src = t.getAttribute("src").replace(/w(\d)\.webp/, "n$1.webp"); });
+      baseTiles.forEach(function (b) { b.src = b.src.replace(/w(\d)\.webp/, "n$1.webp"); });
+    }
+    if (NIGHT < .999) [0, 1, 2, 3].forEach(function (n) {
+      var im = el("img", "tile ntile" + (n < 2 ? " nsafe" : ""));
       im.src = tileImgs[n].src.replace(/w(\d)\.webp/, "n$1.webp");
       im.alt = "";
       im.style.opacity = NIGHT.toFixed(3);
@@ -146,7 +156,7 @@
     });
   }
   function loadNight() {
-    if (!NIGHT || nightTiles.length) return Promise.resolve();
+    if (!NIGHT || NIGHT >= .999 || nightTiles.length) return Promise.resolve(); // (full night: the strips already are)
     var base = baseTiles[0].src.replace(/w0\.webp.*$/, "");
     var files = ["n0.webp", "n1.webp"].concat(drapeImg ? ["drape-gold.webp", "drape-blank-gold.webp"] : []);
     return Promise.all(files.map(function (f) { return loadImg(base + f); })).then(function (r) { nightTiles = r; });
@@ -168,7 +178,7 @@
     // (design v4 has no drape picture: its banner is part of the drawing, the names are
     // written on it live by js/v4.js)
     // the embroidered drape, drawn once off-screen (with other names stitched on)
-    var night = NIGHT > 0 && nightTiles.length;
+    var night = NIGHT > 0 && (NIGHT >= .999 || nightTiles.length); // (full night: the strips are the night pictures already)
     function drapeLayer(img) {
       var c = document.createElement("canvas"), cg = c.getContext("2d");
       c.width = Math.round(dw); c.height = Math.round(dh);
@@ -190,9 +200,10 @@
         cv.height = th;
       }
       var g = cv.getContext("2d");
+      if (!g) { canvases[n] = null; return retryPaint(); }
       g.globalAlpha = 1;
       g.drawImage(baseTiles[n], 0, 0);
-      if (night && nightTiles[n]) { g.globalAlpha = NIGHT; g.drawImage(nightTiles[n], 0, 0, tw, th); g.globalAlpha = 1; }
+      if (night && NIGHT < .999 && nightTiles[n]) { g.globalAlpha = NIGHT; g.drawImage(nightTiles[n], 0, 0, tw, th); g.globalAlpha = 1; }
       g.save();
       g.translate(-n * tw, 0); // draw in whole-garden coordinates
       g.globalAlpha = 1 - (gold ? NIGHT : 0);
@@ -226,14 +237,37 @@
         g.restore();
       });
       g.restore();
-      cv.toBlob(function (b) {
-        if (!b) return;
+      var withNight = !!(night && (NIGHT >= .999 || nightTiles[n]));
+      try { cv.toBlob(function (b) {
+        if (!b) return retryPaint();
         var url = URL.createObjectURL(b), old = tileImgs[n].dataset.painted;
         tileImgs[n].dataset.painted = url;
+        tileImgs[n].onload = function () {
+          tileImgs[n].onload = null;
+          // the painted copy has the night in it: its overlay can go
+          var safe = withNight && tileImgs[n].nextElementSibling;
+          if (safe && safe.classList.contains("nsafe")) safe.remove();
+        };
         tileImgs[n].src = url;
         if (old) URL.revokeObjectURL(old);
-      }, "image/jpeg", .93);
+        cv.width = cv.height = 1; canvases[n] = null; // hand the memory back
+      }, "image/jpeg", .93); } catch (err) {
+        // a photo that couldn't be read back (no CORS): paint again without the photos,
+        // so the strip still gets the night and the names
+        canvases[n] = null;
+        if (photos.some(Boolean)) paintTiles(photos.map(function () { return null; }));
+      }
     });
+  }
+  // decode the garden while the gate is still being drawn, not at the moment it opens
+  setTimeout(function () {
+    tileImgs.concat($$(".world .ntile")).forEach(function (t) { if (t.decode) t.decode().catch(function () {}); });
+  }, 600);
+  // a phone that was short of memory gets another go a little later
+  var paintTries = 0;
+  function retryPaint() {
+    if (++paintTries > 3) return;
+    setTimeout(function () { frameSrcs = ""; fillFrames(); }, 2500 * paintTries);
   }
   function fillFrames() {
     // the frames hold the couple's memories; after the wedding, the guests' photos of the day

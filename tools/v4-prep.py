@@ -154,7 +154,7 @@ def time_map(inkv, origin, spread=.8, focus=None):
     return (np.clip(tn * .985, 0, 1) * 255).astype(np.uint8)  # 256 steps: ~20 ms apart over a 5 s drawing
 
 
-def drawable(name, ink_src, wash_src, H, origin, draw_w, out_dir, tiles=1, night=False, focus=None):
+def drawable(name, ink_src, wash_src, H, origin, draw_w, out_dir, tiles=1, night=False, focus=None, crop=None):
     src = cv2.imread(str(RAW / ink_src), cv2.IMREAD_GRAYSCALE)
     W = round(src.shape[1] * H / src.shape[0])
     gray = cv2.resize(src, (W, H), interpolation=cv2.INTER_AREA)
@@ -172,7 +172,12 @@ def drawable(name, ink_src, wash_src, H, origin, draw_w, out_dir, tiles=1, night
         if tiles > 1:
             for i in range(tiles):
                 webp(out_dir / f"n{i}.webp", nt[:, round(i * W / tiles):round((i + 1) * W / tiles)])
-    # the drawing-in textures, smaller (they're only on screen for a few seconds)
+    # the drawing-in textures, smaller (they're only on screen for a few seconds); with
+    # crop (x0, x1) only that slice of the picture is drawn live: the part a phone sees
+    if crop:
+        cx0, cx1 = round(crop[0] * W), round(crop[1] * W)
+        inkv, tint_small = inkv[:, cx0:cx1], tint_of(wash[:, round(crop[0] * wash.shape[1]):round(crop[1] * wash.shape[1])], (1024, round(1024 * H / (cx1 - cx0))))
+        W = cx1 - cx0
     dh = round(draw_w * H / W)
     small = cv2.resize(inkv, (draw_w, dh), interpolation=cv2.INTER_AREA)
     small = np.where(small > .86, 1, small)  # bare paper as pure white: the paper's own grain is baked into the finished picture, not needed here (and it doubles the file)
@@ -186,8 +191,8 @@ def drawable(name, ink_src, wash_src, H, origin, draw_w, out_dir, tiles=1, night
 
 
 def world():
-    _ = drawable("world", "world-sketch-4x.png", "world-wash-1.jpg", 3072, (.5, 1.05), 3584, OUT / "world", tiles=4, night=True,
-             focus=(.3, .7))  # what a phone sees as the doors open
+    _ = drawable("world", "world-sketch-4x.png", "world-wash-1.jpg", 3072, (.5, 1.05), 1792, OUT / "world", tiles=4, night=True,
+                 crop=(.3, .7))  # only what a phone sees as the doors open is drawn live
 
 
 def gate():

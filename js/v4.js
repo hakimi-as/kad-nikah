@@ -199,9 +199,20 @@
     }
   } else showGate();
 
-  /* ---------- The garden draws itself behind the opening doors ---------- */
+  /* ---------- The garden draws itself behind the opening doors ----------
+     Only the slice of the garden a phone sees at the start (CROP, a fraction of its width)
+     is drawn live: a fraction of the memory, so iPhones keep up. If the phone's graphics
+     give out anyway (lost context, no WebGL, textures too slow), the finished garden is
+     revealed softly from the path upwards instead: never blank, never a sudden pop. */
+  var CROP = [.3, .7];
   var stage = $("#world .stage");
   var worldEl = $("#worldPic");
+  function softReveal() {
+    if (!stage) return;
+    stage.classList.remove("drawing");
+    stage.classList.add("revealing");
+    setTimeout(function () { stage.classList.remove("revealing"); }, 2600);
+  }
   if (stage && worldEl && !reduce && !/[?&]preview=1/.test(location.search)) {
     var wcv = document.createElement("canvas");
     wcv.className = "pen-layer pen-world";
@@ -211,35 +222,53 @@
     if (!wpen) wcv.remove();
     else {
       stage.classList.add("drawing");
-      var started = false;
-      var start = function () {
-        if (started) return;
-        started = true;
-        wpen.ready.then(function () {
-          play(wpen, {
-            draw: 7000, paint: 2600, night: NIGHT > .5 ? 1 : 0,
-            rect: function () {
-              var cam = KN.cam;
-              if (!cam) return null;
-              return [cam.tx, cam.ty, cam.bw, cam.bh];
-            },
-            end: function () {
-              stage.classList.remove("drawing");  // the couple and the finished garden appear…
-              wcv.classList.add("off");          // …as the live layer fades away
-              setTimeout(function () { wcv.remove(); wpen.free(); }, 900);
-            }
-          });
-        }, function () { stage.classList.remove("drawing"); wcv.remove(); });
+      var started = false, ready = false, frames = 0, gaveUp = false;
+      var giveUp = function (why) {
+        if (gaveUp) return;
+        gaveUp = true;
+        window.__penWhy = String(why && why.type || why || "?"); // for testing
+        wcv.remove();
+        try { wpen.free(); } catch (e) { /* ok */ }
+        softReveal();
       };
-      // the pen starts as the doors part, so the first lines appear in the gap between them
-      document.addEventListener("kn:gate", function () { setTimeout(start, 350); });
-      // paint a blank sheet straight away, so the finished garden never flashes first
+      wcv.addEventListener("webglcontextlost", function (e) { e.preventDefault(); giveUp("lost"); });
+      var rect = function () {
+        var cam = KN.cam;
+        if (!cam) return null;
+        return [cam.tx + CROP[0] * cam.bw, cam.ty, (CROP[1] - CROP[0]) * cam.bw, cam.bh];
+      };
       wpen.ready.then(function () {
-        if (!started && KN.cam) wpen.draw(0, 0, [KN.cam.tx, KN.cam.ty, KN.cam.bw, KN.cam.bh], NIGHT > .5 ? 1 : 0);
-      });
+        ready = true;
+        // a blank sheet straight away, so the finished garden never flashes first
+        if (!started && KN.cam) wpen.draw(0, 0, rect(), NIGHT > .5 ? 1 : 0);
+      }, giveUp);
+      var start = function () {
+        if (started || gaveUp) return;
+        started = true;
+        if (!ready) {
+          // still downloading: wait a moment, then reveal rather than leave it blank
+          var waited = setTimeout(function () { giveUp("slow"); }, 1500);
+          wpen.ready.then(function () { clearTimeout(waited); if (!gaveUp) run(); });
+          return;
+        }
+        run();
+      };
+      var run = function () {
+        play(wpen, {
+          draw: 6500, paint: 2400, night: NIGHT > .5 ? 1 : 0,
+          rect: function () { frames++; return rect(); },
+          end: function () {
+            if (gaveUp) return;
+            stage.classList.remove("drawing");  // the couple and the finished garden appear…
+            wcv.classList.add("off");          // …as the live layer fades away
+            setTimeout(function () { wcv.remove(); wpen.free(); }, 900);
+          }
+        });
+      };
+      // the pen starts the moment the doors begin to part: the first lines appear in the gap
+      document.addEventListener("kn:gate", start);
     }
   }
-
   /* ---------- The names, written onto the banner in gold ink ---------- */
   var BANNER = { left: 34.4, top: 21.4, width: 5.5, height: 40.8 }; // % of the garden
   var NS = "http://www.w3.org/2000/svg";

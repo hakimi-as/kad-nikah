@@ -98,24 +98,31 @@
   }
   if (stack) { new MutationObserver(dressStack).observe(stack, { childList: true }); dressStack(); }
 
-  /* ---------- The album: a cloth-bound book of taped photos ---------- */
+  /* ---------- The album: a cloth-bound book of taped photos ----------
+     The page turn is StPageFlip (js/vendor/page-flip-2.0.7.js, MIT): the paper bends
+     under the finger, with light and shadow across the curl, and the turned page lands
+     on the stack instead of vanishing. One page at a time on a phone. */
   var view = $("#photosView"), grid = $("#pvGrid"), more = $("#pvMore"), empty = $("#pvEmpty");
   if (!view || !grid) return;
   var album = el("div", "album");
-  var book = el("div", "album-book");
+  var stage = el("div", "album-stage");
   var nav = el("div", "album-nav");
   var prev = el("button", "album-arrow", "‹"), next = el("button", "album-arrow", "›"), count = el("span", "album-count");
   prev.type = next.type = "button";
   prev.setAttribute("aria-label", "‹"); next.setAttribute("aria-label", "›");
   nav.appendChild(prev); nav.appendChild(count); nav.appendChild(next);
   var hint = el("p", "album-hint");
-  album.appendChild(book); album.appendChild(nav); album.appendChild(hint);
+  album.appendChild(stage); album.appendChild(nav); album.appendChild(hint);
   $(".pv-body", view).appendChild(album);
 
-  var leaves = [], cur = 0, PER = 2;
-  function face(cls) { var f = el("div", "face " + cls); f.appendChild(el("i", "shade")); return f; }
+  var PER = 2, flip = null, pageCount = 0, photoPages = 0, wasDragged = false;
+  function page(cls, hard) {
+    var p = el("div", "album-page " + cls);
+    if (hard) p.setAttribute("data-density", "hard");
+    return p;
+  }
   function coverFront() {
-    var f = face("front book-cover");
+    var f = page("book-cover", true);
     var inner = el("div", "cover-inner");
     var m = el("img", "cover-mono"); m.src = base + "mono-gold.webp"; m.alt = "";
     inner.appendChild(m);
@@ -127,12 +134,12 @@
     return f;
   }
   function endpaper(text) {
-    var f = face("back endpaper");
+    var f = page("endpaper");
     if (text) f.appendChild(el("p", "endpaper-note", text));
     return f;
   }
-  function pageFace(tiles, n) {
-    var f = face("front page");
+  function photoPage(tiles, n) {
+    var f = page("paper-page");
     var box = el("div", "page-content" + (tiles.length === 1 ? " single" : ""));
     f.appendChild(box);
     tiles.forEach(function (tile, k) {
@@ -140,22 +147,20 @@
       var p = el("figure", "print-snap print-snap-" + k);
       var ph = el("div", "print-snap-ph");
       var im = el("img"); im.alt = img.alt || ""; im.draggable = false;
-      // each print takes its photo's own shape (nothing cropped)
       im.onload = function () { p.classList.toggle("wide", im.naturalWidth > im.naturalHeight * 1.1); };
       im.src = img.currentSrc || img.src;
       ph.appendChild(im);
       p.appendChild(ph);
       if (who && who.textContent) p.appendChild(el("figcaption", "", who.textContent));
       tape(p, n * 2 + k, "tape-a");
-      if ((n + k) % 2) tape(p, n * 2 + k + 3, "tape-b");
-      p.addEventListener("click", function () { if (!dragged) tile.click(); });
+      p.addEventListener("click", function () { if (!wasDragged) tile.click(); });
       box.appendChild(p);
     });
     f.appendChild(el("span", "page-no", String(n + 1)));
     return f;
   }
-  function lastFace(isEmpty) {
-    var f = face("front page last");
+  function lastPage(isEmpty) {
+    var f = page("paper-page last");
     var box = el("div", "last-inner");
     var ic = el("img", "last-icon"); ic.src = base + "icon-camera.webp"; ic.alt = "";
     box.appendChild(ic);
@@ -167,136 +172,80 @@
     f.appendChild(box);
     return f;
   }
-  function leaf(front, back) {
-    var l = el("div", "page-leaf");
-    l.appendChild(front); l.appendChild(back);
-    book.appendChild(l);
-    return { el: l, p: 0, front: front, back: back };
+  function backCover() {
+    var f = page("book-cover back-cover", true);
+    var m = el("img", "cover-mono small"); m.src = base + "mono-gold.webp"; m.alt = "";
+    f.appendChild(m);
+    return f;
   }
+
   var built = "";
   function build() {
     var tiles = $$(".guest-tile", grid);
     var key = tiles.length + "|" + (empty && !empty.hidden) + "|" + KN.lang();
-    if (key === built) return;
+    if (key === built || view.hidden) return;
     built = key;
-    var keep = cur;
-    book.innerHTML = "";
-    leaves = [];
-    leaves.push(leaf(coverFront(), endpaper(KN.t("albumNote"))));
-    for (var i = 0, n = 0; i < tiles.length; i += PER, n++) leaves.push(leaf(pageFace(tiles.slice(i, i + PER), n), endpaper("")));
-    leaves.push(leaf(lastFace(!tiles.length), endpaper("")));
-    cur = Math.min(keep, leaves.length - 1);
-    leaves.forEach(function (L, i) { setTurn(L, i < cur ? 1 : 0); });
-    layer();
-    status();
-  }
-  // which leaf lies on top: the ones not yet turned stack downwards from the current one
-  function layer(moving) {
-    var n = leaves.length;
-    leaves.forEach(function (L, i) {
-      L.el.style.zIndex = String(L === moving ? n + 2 : (L.p > .5 ? i + 1 : n - i));
-      L.el.style.visibility = L !== moving && (L.p > .999 || i > cur + 1) ? "hidden" : "visible";
+    var at = flip ? flip.getCurrentPageIndex() : 0;
+    if (flip) { try { flip.destroy(); } catch (e) { /* ok */ } flip = null; }
+    stage.innerHTML = "";
+    var bookEl = el("div", "album-book");
+    stage.appendChild(bookEl);
+    var pages = [coverFront(), endpaper(KN.t("albumNote"))];
+    for (var i = 0, n = 0; i < tiles.length; i += PER, n++) pages.push(photoPage(tiles.slice(i, i + PER), n));
+    pages.push(lastPage(!tiles.length));
+    if (pages.length % 2) pages.push(endpaper(""));
+    pages.push(backCover());
+    pages.forEach(function (p) { bookEl.appendChild(p); });
+    pageCount = pages.length;
+    photoPages = Math.ceil(tiles.length / PER);
+    var w = Math.min(Math.round(window.innerWidth * .84), 390), h = Math.round(w * 1.42);
+    if (!window.St || reduce) {           // no library: pages simply stack, one at a time
+      bookEl.classList.add("no-flip");
+      return status(0);
+    }
+    flip = new St.PageFlip(bookEl, {
+      width: w, height: h, size: "fixed",
+      usePortrait: true, showCover: true,
+      drawShadow: true, maxShadowOpacity: .55,
+      flippingTime: 1000, startZIndex: 2,
+      mobileScrollSupport: false, swipeDistance: 24,
+      showPageCorners: true, disableFlipByClick: true, clickEventForward: true
     });
+    flip.loadFromHTML(pages);
+    flip.on("flip", function (e) { status(e.data); KN.buzz && KN.buzz(6); });
+    flip.on("changeState", function (e) { if (e.data === "user_fold" || e.data === "flipping") wasDragged = true; if (e.data === "read") setTimeout(function () { wasDragged = false; }, 50); });
+    if (at) flip.turnToPage(Math.min(at, pageCount - 1));
+    status(flip.getCurrentPageIndex());
   }
-  function setTurn(L, p) {
-    L.p = p;
-    var e = Math.sin(p * Math.PI);
-    L.el.style.transform = "rotateY(" + (-180 * p).toFixed(2) + "deg)";
-    L.front.style.setProperty("--shade", (p * .55).toFixed(3));
-    L.back.style.setProperty("--shade", ((1 - p) * .55).toFixed(3));
-    L.el.style.setProperty("--lift", e.toFixed(3));
-    // the shadow the lifted page casts on the page beneath it, narrowing as it rises
-    book.style.setProperty("--cast", (e * .55).toFixed(3));
-    book.style.setProperty("--castw", (Math.cos(p * Math.PI / 2) * 100).toFixed(1) + "%");
+  function status(i) {
+    // pages: 0 cover, 1 endpaper, 2… photos
+    count.textContent = i < 2 || !photoPages ? "" : Math.min(i - 1, photoPages) + " / " + photoPages;
+    prev.disabled = i <= 0;
+    next.disabled = i >= pageCount - 1;
+    hint.textContent = i <= 0 ? KN.t("albumOpen") : KN.t("albumSwipe");
+    album.classList.toggle("is-open", i > 0);
+    if (more && !more.hidden && !more.disabled && i >= pageCount - 4) more.click();
   }
-  function status() {
-    count.textContent = cur === 0 ? "" : cur + " / " + (leaves.length - 1);
-    prev.disabled = cur === 0;
-    next.disabled = cur >= leaves.length - 1;
-    album.classList.toggle("is-open", cur > 0);
-    hint.textContent = cur === 0 ? "" : KN.t("albumSwipe");
-    // close to the end: fetch the next batch of photos
-    if (more && !more.hidden && !more.disabled && cur >= leaves.length - 3) more.click();
-  }
-  var anim = 0;
-  function animate(L, to, done) {
-    var from = L.p, t0 = performance.now(), id = ++anim;
-    var ms = reduce ? 1 : 260 + 520 * Math.abs(to - from);
-    layer(L);
-    (function step(now) {
-      if (id !== anim) return;
-      var k = clamp((now - t0) / ms, 0, 1);
-      var e = 1 - Math.pow(1 - k, 3);
-      setTurn(L, from + (to - from) * e);
-      if (k < 1) return requestAnimationFrame(step);
-      layer();
-      if (done) done();
-    })(t0);
-  }
-  function turn(dir) {
-    if (dir > 0 && cur < leaves.length - 1) { var L = leaves[cur]; cur++; animate(L, 1); KN.buzz && KN.buzz(6); }
-    else if (dir < 0 && cur > 0) { cur--; animate(leaves[cur], 0); KN.buzz && KN.buzz(6); }
-    status();
-  }
-  prev.addEventListener("click", function () { turn(-1); });
-  next.addEventListener("click", function () { turn(1); });
+  prev.addEventListener("click", function () { if (flip) flip.flipPrev("bottom"); });
+  next.addEventListener("click", function () { if (flip) flip.flipNext("bottom"); });
+  stage.addEventListener("click", function (e) {
+    // a tap on the closed cover opens the book
+    if (flip && flip.getCurrentPageIndex() === 0 && !(e.target.closest && e.target.closest("button"))) flip.flipNext("bottom");
+  });
   document.addEventListener("keydown", function (e) {
-    if (view.hidden) return;
-    if (e.key === "ArrowRight") turn(1);
-    if (e.key === "ArrowLeft") turn(-1);
+    if (view.hidden || !flip) return;
+    if (e.key === "ArrowRight") flip.flipNext("bottom");
+    if (e.key === "ArrowLeft") flip.flipPrev("bottom");
   });
-
-  // The page follows the finger
-  var d = null, dragged = false;
-  book.addEventListener("pointerdown", function (e) {
-    d = { x: e.clientX, y: e.clientY, t: performance.now(), L: null, dir: 0, w: book.clientWidth };
-    dragged = false;
-  });
-  book.addEventListener("pointermove", function (e) {
-    if (!d) return;
-    var dx = e.clientX - d.x, dy = e.clientY - d.y;
-    if (!d.dir) {
-      if (Math.abs(dx) < 10) return;
-      if (Math.abs(dy) > Math.abs(dx)) { d = null; return; }
-      d.dir = dx < 0 ? 1 : -1;
-      if (d.dir > 0 && cur >= leaves.length - 1) { d = null; return; }
-      if (d.dir < 0 && cur === 0) { d = null; return; }
-      d.L = d.dir > 0 ? leaves[cur] : leaves[cur - 1];
-      anim++;
-      layer(d.L);
-      dragged = true;
-      try { book.setPointerCapture(e.pointerId); } catch (err) { /* ok */ }
-    }
-    var p = d.dir > 0 ? clamp(-dx / d.w, 0, 1) : 1 - clamp(dx / d.w, 0, 1);
-    setTurn(d.L, p);
-  });
-  function drop(e) {
-    if (!d) return;
-    var D = d; d = null;
-    if (!D.dir) {
-      // a tap on the cover opens it; a tap near the edges turns
-      if (cur === 0) return turn(1);
-      var r = book.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
-      if (e.target.closest && e.target.closest(".print-snap, button")) return;
-      if (x > .72) turn(1); else if (x < .28) turn(-1);
-      return;
-    }
-    var v = (e.clientX - D.x) / Math.max(1, performance.now() - D.t); // px per ms
-    if (D.dir > 0) {
-      if (D.L.p > .35 || v < -.5) { cur++; animate(D.L, 1); } else animate(D.L, 0);
-    } else {
-      if (D.L.p < .65 || v > .5) { cur--; animate(D.L, 0); } else animate(D.L, 1);
-    }
-    status();
-    setTimeout(function () { dragged = false; }, 0);
-  }
-  book.addEventListener("pointerup", drop);
-  book.addEventListener("pointercancel", drop);
 
   new MutationObserver(build).observe(grid, { childList: true });
   if (empty) new MutationObserver(build).observe(empty, { attributes: true, attributeFilter: ["hidden"] });
   document.addEventListener("kn:lang", function () { built = ""; build(); });
   // every visit starts at the closed cover
-  new MutationObserver(function () { if (!view.hidden) { cur = 0; built = ""; build(); } }).observe(view, { attributes: true, attributeFilter: ["hidden"] });
-  build();
+  new MutationObserver(function () {
+    if (view.hidden) return;
+    if (flip) { try { flip.destroy(); } catch (e) { /* ok */ } flip = null; }
+    built = "";
+    setTimeout(build, 0);
+  }).observe(view, { attributes: true, attributeFilter: ["hidden"] });
 })();

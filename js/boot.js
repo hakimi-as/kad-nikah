@@ -26,7 +26,7 @@
     s.onload = function () {
       var extras = ["wow.js"];
       if (document.getElementById("v3Gate")) extras.push("v3.js", "booth.js", "keepsake.js"); // design v3: gate + scenes, photo booth
-      if (document.documentElement.classList.contains("v4")) extras.push("v4.js", "album.js"); // design v4: the garden drawn in ink, live
+      if (document.documentElement.classList.contains("v4")) extras.push("v4.js", "vendor/page-flip-2.0.7.js", "album.js"); // design v4: the garden drawn in ink, live
       extras.forEach(function (name) {
         var w = document.createElement("script");
         w.src = mainSrc.replace(/main\.js$/, name);
