@@ -97,7 +97,13 @@ def finish_night(inkv, tint):
     return np.clip(night * 255, 0, 255).astype(np.uint8)
 
 
-def time_map(inkv, origin, spread=.8):
+def even(t, where):
+    """0..1 by rank among where: the same amount of ink appears every moment."""
+    levels = np.sort(t[where])
+    return np.searchsorted(levels, np.where(np.isfinite(t), t, levels[-1]), side="right") / len(levels)
+
+
+def time_map(inkv, origin, spread=.8, focus=None):
     """When the pen reaches each pixel (0..1). Every separate stroke is drawn along its
     length from its end nearest `origin`; strokes further away start later; the pace is
     even (the same amount of ink appears every moment)."""
@@ -138,12 +144,15 @@ def time_map(inkv, origin, spread=.8):
         near = cv2.erode(np.where(np.isfinite(t), t, 9).astype(np.float32), kernel)
         t = np.where(np.isfinite(t), t, near)
     t[t >= 9] = np.inf
-    levels = np.sort(t[mask > 0])
-    tn = np.searchsorted(levels, np.where(np.isfinite(t), t, levels[-1]), side="right") / len(levels)
+    tn = even(t, mask > 0)
+    if focus:
+        inside = np.zeros_like(mask, bool)
+        inside[:, round(focus[0] * tw):round(focus[1] * tw)] = True
+        tn = np.where(inside, even(t, (mask > 0) & inside) * .9, .9 + even(t, (mask > 0) & ~inside) * .1)
     return (np.clip(tn * .985, 0, 1) * 255).astype(np.uint8)  # 256 steps: ~20 ms apart over a 5 s drawing
 
 
-def drawable(name, ink_src, wash_src, H, origin, draw_w, out_dir, tiles=1, night=False):
+def drawable(name, ink_src, wash_src, H, origin, draw_w, out_dir, tiles=1, night=False, focus=None):
     src = cv2.imread(str(RAW / ink_src), cv2.IMREAD_GRAYSCALE)
     W = round(src.shape[1] * H / src.shape[0])
     gray = cv2.resize(src, (W, H), interpolation=cv2.INTER_AREA)
@@ -155,10 +164,12 @@ def drawable(name, ink_src, wash_src, H, origin, draw_w, out_dir, tiles=1, night
     parts = [day] if tiles == 1 else [day[:, round(i * W / tiles):round((i + 1) * W / tiles)] for i in range(tiles)]
     for i, p in enumerate(parts):
         webp(out_dir / (f"w{i}.webp" if tiles > 1 else f"{name}.webp"), p)
+    nt = None
     if night:
         nt = finish_night(inkv, tint)
-        for i in range(tiles):
-            webp(out_dir / f"n{i}.webp", nt[:, round(i * W / tiles):round((i + 1) * W / tiles)])
+        if tiles > 1:
+            for i in range(tiles):
+                webp(out_dir / f"n{i}.webp", nt[:, round(i * W / tiles):round((i + 1) * W / tiles)])
     # the drawing-in textures, smaller (they're only on screen for a few seconds)
     dh = round(draw_w * H / W)
     small = cv2.resize(inkv, (draw_w, dh), interpolation=cv2.INTER_AREA)
@@ -167,36 +178,37 @@ def drawable(name, ink_src, wash_src, H, origin, draw_w, out_dir, tiles=1, night
     webp(out_dir / f"{name}-tint.webp", (tint_small * 255).astype(np.uint8), 90)
     tm_w = draw_w // 2
     cv2.imwrite(str(out_dir / f"{name}-time.png"),
-                time_map(cv2.resize(inkv, (tm_w, round(tm_w * H / W)), interpolation=cv2.INTER_AREA), origin))
+                time_map(cv2.resize(inkv, (tm_w, round(tm_w * H / W)), interpolation=cv2.INTER_AREA), origin, focus=focus))
     print(name, W, "x", H)
-    return day
+    return day, nt
 
 
 def world():
-    drawable("world", "world-sketch-4x.png", "world-wash-1.jpg", 3072, (.5, 1.05), 3584, OUT / "world", tiles=4, night=True)
+    _ = drawable("world", "world-sketch-4x.png", "world-wash-1.jpg", 3072, (.5, 1.05), 3584, OUT / "world", tiles=4, night=True,
+             focus=(.3, .7))  # what a phone sees as the doors open
 
 
 def gate():
-    # The gate: drawn from its seam outwards; then cut into a fixed frame and two leaves
-    day = drawable("gate", "gate-sketch-1.jpg", "gate-wash-1.jpg", 2752, (.5, .55), 1536, OUT / "world")
+    # The gate: drawn from its seam outwards; then cut into a fixed frame and two leaves,
+    # by day and by night (gold ink on midnight paper, like the night garden)
+    day, night = drawable("gate", "gate-sketch-1.jpg", "gate-wash-1.jpg", 2752, (.5, .55), 1536, OUT / "world", night=True)
     H, W = day.shape[:2]
     X0, X1, SPRING, TOP, BOT, SEAM = .055, .945, .45, .25, .985, .5
     mask = np.zeros((H, W), np.uint8)
     cv2.rectangle(mask, (round(X0 * W), round(SPRING * H)), (round(X1 * W), round(BOT * H)), 255, -1)
     cv2.ellipse(mask, (round(W / 2), round(SPRING * H)), (round((X1 - X0) / 2 * W), round((SPRING - TOP) * H)), 0, 180, 360, 255, -1)
     mask = cv2.GaussianBlur(mask, (0, 0), 1.2)
-    bgra = cv2.cvtColor(day, cv2.COLOR_BGR2BGRA)
-    frame = bgra.copy()
-    frame[..., 3] = 255 - mask
-    webp(OUT / "world" / "gate-frame.webp", frame, 84)
-    for name, a, b in (("leaf-l", X0, SEAM), ("leaf-r", SEAM, X1)):
-        box = (round(a * W), round(TOP * H), round(b * W), round(BOT * H))
-        leaf = bgra[box[1]:box[3], box[0]:box[2]].copy()
-        leaf[..., 3] = mask[box[1]:box[3], box[0]:box[2]]
-        webp(OUT / "world" / f"{name}.webp", leaf, 86)
-        print(name, [round(v / s * 100, 3) for v, s in zip(box, (W, H, W, H))])
+    for img, suffix in ((day, ""), (night, "-night")):
+        bgra = cv2.cvtColor(img, cv2.COLOR_BGR2BGRA)
+        frame = bgra.copy()
+        frame[..., 3] = 255 - mask
+        webp(OUT / "world" / f"gate-frame{suffix}.webp", frame, 84)
+        for name, a, b in (("leaf-l", X0, SEAM), ("leaf-r", SEAM, X1)):
+            box = (round(a * W), round(TOP * H), round(b * W), round(BOT * H))
+            leaf = bgra[box[1]:box[3], box[0]:box[2]].copy()
+            leaf[..., 3] = mask[box[1]:box[3], box[0]:box[2]]
+            webp(OUT / "world" / f"{name}{suffix}.webp", leaf, 86)
     (OUT / "world" / "gate.webp").unlink()  # only its pieces are used
-
 
 def cut_paper(img, lo=10, hi=42):
     """Alpha from how far each pixel is from the cream paper."""

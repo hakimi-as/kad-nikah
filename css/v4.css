@@ -245,3 +245,60 @@ html.v4 .music-player .mp-title span { color: var(--ink); }
 html.v4 .music-player svg { fill: var(--ink); stroke: var(--ink); }
 html.v4 .mp-disc { background: radial-gradient(circle, #f6eedf 0 18%, #3b291a 20% 100%); }
 html.v4 .mp-disc svg { fill: #f6eedf; stroke: none; }
+
+/* ---------- Night at the gate: gold ink on midnight paper ---------- */
+html.v4.night .v3-gate { background: #141e3a; }
+html.v4.night .gate-foot { color: #f3e6c8; text-shadow: 0 0 10px #141e3a, 0 0 18px #141e3a; }
+html.v4.night .gate-hint { background: rgba(20, 30, 58, .8); border-color: rgba(236, 196, 120, .55); color: #f3e6c8; }
+html.v4.night .leaf .edge { background: linear-gradient(90deg, #0d1428, #2a3557 40%, #121a33); }
+html.v4.night .v3-gate.opening .leaf-l, html.v4.night .v3-gate.opening .leaf-r { filter: brightness(.7); }
+
+/* ---------- Script titles write themselves in, left to right, like a pen ---------- */
+html.v4 .cap > .v3-title, html.v4 .cap > .v3-big, html.v4 .cap > .v3-venue, html.v4 .cap > .v3-host {
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  transition: opacity .3s ease, filter .6s ease, transform .9s cubic-bezier(.2, .8, .2, 1),
+    -webkit-mask-position 1.6s cubic-bezier(.45, 0, .3, 1), mask-position 1.6s cubic-bezier(.45, 0, .3, 1);
+}
+html.v4 .cap.on > .v3-title, html.v4 .cap.on > .v3-big, html.v4 .cap.on > .v3-venue, html.v4 .cap.on > .v3-host {
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.v4 .cap > .v3-title, html.v4 .cap > .v3-big, html.v4 .cap > .v3-venue, html.v4 .cap > .v3-host { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* ---------- Petals: little watercolour petals with an ink edge; fireflies at night ---------- */
+html.v4 .petals i, html.v4 .petals .petal-burst {
+  background: radial-gradient(circle at 35% 30%, #fbe3e4, #e7a3ab 55%, #c56b78);
+  box-shadow: inset 0 0 0 .6px rgba(59, 41, 26, .55);
+  opacity: .8;
+}
+html.v4.night .petals i, html.v4.night .petals .petal-burst {
+  width: calc(var(--s) * .32);
+  height: calc(var(--s) * .32);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d6, #ecc478 45%, rgba(236, 196, 120, 0) 72%);
+  box-shadow: 0 0 10px 3px rgba(236, 196, 120, .45);
+  animation-name: petalFall, v4Flicker;
+  animation-duration: var(--d), 1.7s;
+  animation-timing-function: linear, ease-in-out;
+  animation-delay: var(--delay), var(--delay);
+  animation-iteration-count: infinite, infinite;
+  animation-direction: normal, alternate;
+}
+html.v4.night .petals .petal-burst { animation: petalBurst 2.6s cubic-bezier(.2, .6, .35, 1) forwards; }
+@keyframes v4Flicker { from { opacity: .35; } to { opacity: 1; } }
+
+/* ---------- Guest photos page: a paper album instead of the green table ---------- */
+html.v4 .photos-view { background: var(--paper); color: var(--ink); }
+html.v4 .pv-head { background: rgba(246, 238, 223, .94); border-bottom: 1px solid rgba(176, 138, 62, .4); }
+html.v4 .pv-title { font-family: "Great Vibes", cursive; color: var(--ink); }
+html.v4 .pv-back { color: var(--ink); }
+html.v4 .photos-view .btn-gold { background: var(--ink); color: #f6eedf; border-color: var(--ink); }
+html.v4 .photos-view .btn-outline-light { color: var(--ink); border-color: rgba(59, 41, 26, .5); }
+html.v4 .photos-view .guest-empty { color: var(--ink-soft); }

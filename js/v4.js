@@ -158,6 +158,13 @@
   var gateScene = gate && $(".gate-scene", gate);
   var gateFrame = gateScene && $(".gate-frame", gateScene);
   function showGate() { if (gate) gate.classList.add("drawn"); }
+  // after dark the gate is gold ink on midnight paper too (both the opening one and the
+  // one that shuts at the end); the pen draws it before it is shown, so no day gate flashes
+  if (NIGHT > .5) {
+    Array.prototype.forEach.call(document.querySelectorAll(".gate-scene img"), function (im) {
+      im.src = im.getAttribute("src").replace(/(gate-frame|leaf-l|leaf-r)\.webp/, "$1-night.webp");
+    });
+  }
   if (gate && gateFrame && !reduce) {
     var gcv = document.createElement("canvas");
     gcv.className = "pen-layer pen-gate";
@@ -179,7 +186,7 @@
         if (gate.classList.contains("opening")) return finishGate();
         gate.classList.add("drawing");
         gplay = play(gpen, {
-          draw: 3600, paint: 1500, night: 0,
+          draw: 3600, paint: 1500, night: NIGHT > .5 ? 1 : 0,
           rect: function () {
             var r = gateFrame.getBoundingClientRect(), c = gcv.getBoundingClientRect();
             return [r.left - c.left, r.top - c.top, r.width, r.height];
@@ -210,7 +217,7 @@
         started = true;
         wpen.ready.then(function () {
           play(wpen, {
-            draw: 5200, paint: 2200, night: NIGHT > .5 ? 1 : 0,
+            draw: 7000, paint: 2600, night: NIGHT > .5 ? 1 : 0,
             rect: function () {
               var cam = KN.cam;
               if (!cam) return null;
@@ -224,7 +231,8 @@
           });
         }, function () { stage.classList.remove("drawing"); wcv.remove(); });
       };
-      document.addEventListener("kn:gate", function () { setTimeout(start, 250); });
+      // the pen starts as the doors part, so the first lines appear in the gap between them
+      document.addEventListener("kn:gate", function () { setTimeout(start, 350); });
       // paint a blank sheet straight away, so the finished garden never flashes first
       wpen.ready.then(function () {
         if (!started && KN.cam) wpen.draw(0, 0, [KN.cam.tx, KN.cam.ty, KN.cam.bw, KN.cam.bh], NIGHT > .5 ? 1 : 0);
