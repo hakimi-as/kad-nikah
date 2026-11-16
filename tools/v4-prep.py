@@ -219,6 +219,52 @@ def cut_paper(img, lo=10, hi=42):
     return a
 
 
+def paper_of(img):
+    """The paper's colour at every pixel: the sheet is shaded unevenly, so it's estimated
+    from the clearly-bare paper around the drawing and smoothly filled in under it."""
+    f = img.astype(np.float32)
+    h, w = f.shape[:2]
+    s = 8
+    small = cv2.resize(f, (w // s, h // s), interpolation=cv2.INTER_AREA)
+    bare = cut_paper(small.astype(np.uint8), 6, 20) < .02
+    bare = cv2.erode(bare.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0
+    holes = (~bare).astype(np.uint8) * 255
+    est = cv2.inpaint(np.clip(small, 0, 255).astype(np.uint8), holes, 12, cv2.INPAINT_TELEA).astype(np.float32)
+    est = cv2.GaussianBlur(est, (0, 0), 6)
+    return cv2.resize(est, (w, h), interpolation=cv2.INTER_CUBIC)
+
+
+def unmix(img, alpha, solid):
+    """Clean edges: take the paper colour back out of every see-through pixel
+    (pixel = colour * a + paper * (1 - a)), so no cream fringe shows on the night garden.
+    Inside the solid silhouette the drawing is kept exactly as it is."""
+    f = img.astype(np.float32)
+    paper = paper_of(img)
+    a = np.clip(alpha, 1e-3, 1)[..., None]
+    col = np.clip(paper + (f - paper) / a, 0, 255)
+    keep = (solid > .98)[..., None]
+    out = np.where(keep, f, col)
+    # ink lines darken the paper: their own alpha comes from how much darker they are,
+    # so thin pen strokes at the edge stay crisp instead of turning into a pale halo
+    return out.astype(np.uint8)
+
+
+def matte(img, solid_close=7):
+    """Alpha for a drawing on cream paper: soft where it fades into the paper (washes,
+    pen strokes), solid inside the figure (cream cloth that happens to match the paper)."""
+    f = img.astype(np.float32)
+    paper = paper_of(img)
+    # how much each pixel departs from the paper, per channel, as a fraction of what it could
+    darker = np.max(np.clip((paper - f) / np.maximum(paper, 1), 0, 1), axis=2)
+    lighter = np.max(np.clip((f - paper) / 60, 0, 1), axis=2)  # (not / (255 - paper): near-white paper would blow up its grain)
+    dev = np.maximum(darker, lighter * .5)
+    soft = np.clip((dev - .045) / .16, 0, 1)   # the paper's own grain stays clear
+    soft = cv2.GaussianBlur(soft, (0, 0), .6)
+    solid = fill_holes((soft > .5).astype(np.float32), solid_close)
+    solid = cv2.erode(solid, np.ones((3, 3), np.uint8))  # the solid part stays inside the outline
+    return np.maximum(soft, solid), solid, soft
+
+
 def fill_holes(alpha, close=25):
     """Inside a figure the cream fabric matches the paper: make the silhouette solid."""
     m = (alpha > .5).astype(np.uint8) * 255
@@ -234,26 +280,31 @@ def fill_holes(alpha, close=25):
 def couple():
     ink = cv2.imread(str(RAW / "couple-sketch-1.jpg"), cv2.IMREAD_GRAYSCALE)
     wash = align(ink, cv2.imread(str(RAW / "couple-wash-1.jpg")))
-    raw = cut_paper(wash)
-    a = fill_holes(raw, 7)  # small closing: the gaps between legs and arms stay open
+    a, solid, raw = matte(wash, 7)  # small closing: the gaps between legs and arms stay open
     # the space between the two of them, under their joined hands, is closed in by their
-    # arms and the shadow at their feet: it is paper, not cloth, so it stays see-through
-    holes = ((a > .5) & (raw < .5)).astype(np.uint8)
-    n, lab, stats, cent = cv2.connectedComponentsWithStats(holes)
+    # arms and the shadow at their feet, so it got filled: it is paper, not cloth. Flood
+    # it from a point between them, stopping at the pen lines (the trouser and skirt edges)
     H2, W2 = a.shape
-    for k in range(1, n):
-        cx, cy = cent[k][0] / W2, cent[k][1] / H2
-        if .38 < cx < .6 and cy > .5 and stats[k, cv2.CC_STAT_AREA] > 2000:
-            cols = np.zeros_like(holes, bool)
-            cols[:, round(.385 * W2):round(.56 * W2)] = True  # only between them, never into a trouser leg
-            sel = (lab == k) & cols
-            a[sel] = 0
+    lines = ((255 - ink.astype(np.float32)) > 70).astype(np.uint8)
+    lines = cv2.dilate(lines, np.ones((5, 5), np.uint8))  # close little breaks in the outline
+    free = (1 - lines) * (raw < .45)
+    seeds = [(round(.475 * W2), round(fy * H2)) for fy in (.62, .7, .78, .86)]
+    gap = np.zeros((H2 + 2, W2 + 2), np.uint8)
+    for sx, sy in seeds:
+        if free[sy, sx] and not gap[sy + 1, sx + 1]:
+            cv2.floodFill(free.copy(), gap, (sx, sy), 1, flags=4 | (255 << 8) | cv2.FLOODFILL_MASK_ONLY)
+    gap = gap[1:-1, 1:-1] > 0
+    if gap.sum() < .08 * H2 * W2:  # (a leak through a broken outline would be huge: then skip)
+        gap = cv2.dilate(gap.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0  # up to the line itself
+        a[gap] = raw[gap]
+        solid[gap] = 0
+    print("gap px", int(gap.sum()))
     ys, xs = np.where(a > .05)
     x0, x1, y0, y1 = max(xs.min() - 8, 0), xs.max() + 8, max(ys.min() - 8, 0), ys.max() + 8
-    out = cv2.cvtColor(wash, cv2.COLOR_BGR2BGRA)
+    out = cv2.cvtColor(unmix(wash, a, solid), cv2.COLOR_BGR2BGRA)
     out[..., 3] = (a * 255).astype(np.uint8)
     out = out[y0:y1, x0:x1]
-    webp(OUT / "world" / "couple.webp", out, 88)
+    webp(OUT / "world" / "couple.webp", out, 92)
 
 
 ICONS = ["ring", "calendar", "watch", "phone", "pin", "camera", "envelope", "quill", "book", "lantern", "moon", "rings"]
@@ -264,7 +315,8 @@ def icons():
     inside (cream paper inside a drawing would otherwise turn see-through)."""
     img = cv2.imread(str(RAW / "icons-1.jpg"))
     img = img[:round(img.shape[0] * .74)]  # the first three rows (Gemini repeated a fourth)
-    a = cut_paper(img, 8, 36)
+    a, solid, _ = matte(img, 9)
+    clean = unmix(img, a, solid)
     blobs = cv2.dilate((a > .08).astype(np.uint8), np.ones((21, 21), np.uint8))
     n, lab, stats, cent = cv2.connectedComponentsWithStats(blobs)
     H, W = a.shape
@@ -279,12 +331,12 @@ def icons():
         m = np.isin(lab, ks)
         ys, xs = np.where(m)
         x0, x1, y0, y1 = max(xs.min() - 14, 0), min(xs.max() + 15, W), max(ys.min() - 14, 0), min(ys.max() + 15, H)  # a margin, so the hole filling starts outside the drawing
-        cell_a = fill_holes(a[y0:y1, x0:x1] * m[y0:y1, x0:x1])
-        out = cv2.cvtColor(img[y0:y1, x0:x1], cv2.COLOR_BGR2BGRA)
+        cell_a = a[y0:y1, x0:x1] * m[y0:y1, x0:x1]
+        out = cv2.cvtColor(clean[y0:y1, x0:x1], cv2.COLOR_BGR2BGRA)
         out[..., 3] = (cell_a * 255).astype(np.uint8)
         s = 320 / max(out.shape[:2])
         out = cv2.resize(out, (round(out.shape[1] * s), round(out.shape[0] * s)), interpolation=cv2.INTER_AREA)
-        webp(OUT / f"icon-{name}.webp", out, 88)
+        webp(OUT / f"icon-{name}.webp", out, 90)
     print("icons", len(ICONS))
 
 def mono():

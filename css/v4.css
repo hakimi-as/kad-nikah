@@ -302,3 +302,53 @@ html.v4 .pv-back { color: var(--ink); }
 html.v4 .photos-view .btn-gold { background: var(--ink); color: #f6eedf; border-color: var(--ink); }
 html.v4 .photos-view .btn-outline-light { color: var(--ink); border-color: rgba(59, 41, 26, .5); }
 html.v4 .photos-view .guest-empty { color: var(--ink-soft); }
+
+/* ---------- Night readability: everything light on the midnight paper ---------- */
+html.v4.night .v3-venue { color: #f0b9a6; }
+html.v4.night .v3-hashtag { color: #ecc478; }
+html.v4.night .v3-contacts .who small, html.v4.night .v3-cd .cd-box span,
+html.v4.night .v3-small, html.v4.night .wish-count, html.v4.night .wish-dots { color: #d9c9a4; }
+html.v4.night .v3-tl .tl-time { color: #ecc478; }
+html.v4.night .v3-cd .cd-over, html.v4.night .v3-cd .cd-note { color: #f3e6c8; }
+html.v4.night .v3-btns.stack > :not(:first-child),
+html.v4.night .btn-booth { background: rgba(20, 30, 58, .72); border-color: rgba(236, 196, 120, .6); color: #f3e6c8; }
+html.v4.night .gb-empty { color: rgba(243, 230, 200, .85); }
+/* a slightly denser pool of night behind the words, so gold lines of the drawing never cross them */
+html.v4.night .mist::before { inset: -22px -30px; background: radial-gradient(closest-side, rgba(20, 30, 58, .97), rgba(20, 30, 58, .9) 58%, rgba(20, 30, 58, .5) 82%, transparent); }
+html.v4.night .cap-hero::before { background: radial-gradient(closest-side, rgba(20, 30, 58, .92), rgba(20, 30, 58, .65) 62%, transparent); }
+
+/* ---------- Day readability: small labels in real ink, not faded ---------- */
+html.v4 .v3-small, html.v4 .v3-contacts .who small, html.v4 .v3-cd .cd-box span {
+  color: #5a4330;
+  font-weight: 700;
+  font-size: .62rem;
+  letter-spacing: .18em;
+}
+html.v4 .v3-eyebrow { font-weight: 700; color: #4a3523; }
+html.v4.night .v3-eyebrow { color: #f0dca8; }
+
+/* the opening and farewell words sit on a generous pool of paper (or night) so the
+   drawing behind never runs through them */
+html.v4 .cap-hero::before { inset: -26px -4% -26px; background: radial-gradient(closest-side, rgba(246, 238, 223, .96), rgba(246, 238, 223, .82) 55%, rgba(246, 238, 223, .35) 82%, transparent); }
+html.v4.night .cap-hero::before { background: radial-gradient(closest-side, rgba(20, 30, 58, .96), rgba(20, 30, 58, .8) 55%, rgba(20, 30, 58, .3) 82%, transparent); }
+html.v4 .v3-farewell { margin-top: 6px; font-size: 2.1rem; text-shadow: none; }
+
+/* ---------- Guestbook: a page of the actual book, signatures in ink ---------- */
+html.v4 .gb-page {
+  background:
+    linear-gradient(90deg, transparent 49.6%, rgba(59, 41, 26, .14) 50%, transparent 50.4%),
+    radial-gradient(ellipse at 50% 50%, #fffaf0, #f1e6cf);
+  box-shadow: inset 0 0 0 1px rgba(176, 138, 62, .55), inset 0 0 0 5px #fbf5e7, inset 0 0 0 6px rgba(176, 138, 62, .35), 0 8px 18px rgba(59, 41, 26, .18);
+}
+html.v4 .gb-page img { filter: sepia(.6) saturate(1.4) brightness(.8); }
+html.v4 .gb-page figcaption { color: #6e5640; }
+html.v4 .gb-empty { color: #6e5640; }
+html.v4.night .gb-page {
+  background: linear-gradient(90deg, transparent 49.6%, rgba(236, 196, 120, .2) 50%, transparent 50.4%), radial-gradient(ellipse at 50% 50%, #1e2a4d, #141e3a);
+  box-shadow: inset 0 0 0 1px rgba(236, 196, 120, .6), inset 0 0 0 5px #141e3a, inset 0 0 0 6px rgba(236, 196, 120, .35), 0 8px 18px rgba(0, 0, 0, .3);
+}
+html.v4.night .gb-page img { filter: invert(1) sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(.98); }
+html.v4.night .gb-page figcaption { color: rgba(236, 196, 120, .85); }
+html.v4 .cap-hero::before { inset: -34px -2% -40px; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(246, 238, 223, .97), rgba(246, 238, 223, .85) 55%, rgba(246, 238, 223, .4) 80%, transparent); }
+html.v4.night .cap-hero::before { background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(20, 30, 58, .97), rgba(20, 30, 58, .85) 55%, rgba(20, 30, 58, .4) 80%, transparent); }
+html.v4 .v3-farewell { max-width: 270px; margin: 8px auto 0; font-size: 1.85rem; line-height: 1.25; }
