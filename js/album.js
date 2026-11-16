@@ -133,18 +133,23 @@
   }
   function pageFace(tiles, n) {
     var f = face("front page");
+    var box = el("div", "page-content" + (tiles.length === 1 ? " single" : ""));
+    f.appendChild(box);
     tiles.forEach(function (tile, k) {
       var img = tile.querySelector("img"), who = tile.querySelector("span");
-      var p = el("figure", "snap snap-" + k);
-      var ph = el("div", "snap-ph");
-      var im = el("img"); im.src = img.currentSrc || img.src; im.alt = img.alt || ""; im.loading = "lazy"; im.draggable = false;
+      var p = el("figure", "print-snap print-snap-" + k);
+      var ph = el("div", "print-snap-ph");
+      var im = el("img"); im.alt = img.alt || ""; im.draggable = false;
+      // each print takes its photo's own shape (nothing cropped)
+      im.onload = function () { p.classList.toggle("wide", im.naturalWidth > im.naturalHeight * 1.1); };
+      im.src = img.currentSrc || img.src;
       ph.appendChild(im);
       p.appendChild(ph);
       if (who && who.textContent) p.appendChild(el("figcaption", "", who.textContent));
       tape(p, n * 2 + k, "tape-a");
       if ((n + k) % 2) tape(p, n * 2 + k + 3, "tape-b");
       p.addEventListener("click", function () { if (!dragged) tile.click(); });
-      f.appendChild(p);
+      box.appendChild(p);
     });
     f.appendChild(el("span", "page-no", String(n + 1)));
     return f;
@@ -190,7 +195,7 @@
     var n = leaves.length;
     leaves.forEach(function (L, i) {
       L.el.style.zIndex = String(L === moving ? n + 2 : (L.p > .5 ? i + 1 : n - i));
-      L.el.style.visibility = (i < cur - 2 || i > cur + 2) && L !== moving ? "hidden" : "visible";
+      L.el.style.visibility = L !== moving && (L.p > .999 || i > cur + 1) ? "hidden" : "visible";
     });
   }
   function setTurn(L, p) {
@@ -200,6 +205,9 @@
     L.front.style.setProperty("--shade", (p * .55).toFixed(3));
     L.back.style.setProperty("--shade", ((1 - p) * .55).toFixed(3));
     L.el.style.setProperty("--lift", e.toFixed(3));
+    // the shadow the lifted page casts on the page beneath it, narrowing as it rises
+    book.style.setProperty("--cast", (e * .55).toFixed(3));
+    book.style.setProperty("--castw", (Math.cos(p * Math.PI / 2) * 100).toFixed(1) + "%");
   }
   function status() {
     count.textContent = cur === 0 ? "" : cur + " / " + (leaves.length - 1);
@@ -269,7 +277,7 @@
       // a tap on the cover opens it; a tap near the edges turns
       if (cur === 0) return turn(1);
       var r = book.getBoundingClientRect(), x = (e.clientX - r.left) / r.width;
-      if (e.target.closest && e.target.closest(".snap, button")) return;
+      if (e.target.closest && e.target.closest(".print-snap, button")) return;
       if (x > .72) turn(1); else if (x < .28) turn(-1);
       return;
     }

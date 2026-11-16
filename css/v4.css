@@ -358,7 +358,8 @@ html.v4 .v3-farewell { max-width: 270px; margin: 8px auto 0; font-size: 1.85rem;
    ============================================================ */
 
 /* ---------- The gate: the whole gate in view (it was cropped to fill the screen) ---------- */
-html.v4 .gate-scene { width: min(104vw, 55.81vh); width: min(104cqw, 55.81cqh); }
+html.v4 .gate-scene { width: max(100vw, 55.81vh); width: max(100cqw, 55.81cqh); } /* both gates fill exactly what is visible, framed alike */
+html.v4 .v3-gate { height: 100vh; height: 100dvh; } /* the visible screen (the bars can't move while the gate is shown) */
 
 /* ---------- Script titles: never cut off ----------
    (text clipped to a gold gradient, and masks, both cut the swashes that reach past the
@@ -549,7 +550,7 @@ html.v4 .pv-body { padding: 0; }
   animation: hintPulse 2.2s ease-in-out infinite;
 }
 /* taped snapshots on a page */
-.snap {
+.print-snap {
   position: absolute;
   width: 58%;
   margin: 0;
@@ -558,15 +559,15 @@ html.v4 .pv-body { padding: 0; }
   box-shadow: 0 1px 2px rgba(59, 41, 26, .22), 0 6px 14px rgba(59, 41, 26, .2);
   cursor: zoom-in;
 }
-.snap-0 { left: 9%; top: 7%; transform: rotate(-3.5deg); }
-.snap-1 { right: 8%; top: 46%; transform: rotate(3deg); }
-.snap:only-of-type { left: 18%; top: 16%; width: 64%; }
-.snap-ph { aspect-ratio: 4 / 5; overflow: hidden; background: #efe3cc; }
-.snap-ph img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
-.snap figcaption { padding: 4px 2px 6px; font-family: "Great Vibes", cursive; font-size: 1.25rem; line-height: 1.1; color: var(--ink); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.snap:not(:has(figcaption)) { padding-bottom: 16px; }
-.snap .tape-a { top: -10px; left: 50%; width: 70px; height: 20px; margin-left: -35px; transform: rotate(var(--tr)); }
-.snap .tape-b { bottom: 12%; right: -18px; width: 54px; height: 16px; transform: rotate(calc(90deg + var(--tr))); }
+.print-snap-0 { left: 9%; top: 7%; transform: rotate(-3.5deg); }
+.print-snap-1 { right: 8%; top: 46%; transform: rotate(3deg); }
+.print-snap:only-of-type { left: 18%; top: 16%; width: 64%; }
+.print-snap-ph { aspect-ratio: 4 / 5; overflow: hidden; background: #efe3cc; }
+.print-snap-ph img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.print-snap figcaption { padding: 4px 2px 6px; font-family: "Great Vibes", cursive; font-size: 1.25rem; line-height: 1.1; color: var(--ink); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.print-snap:not(:has(figcaption)) { padding-bottom: 16px; }
+.print-snap .tape-a { top: -10px; left: 50%; width: 70px; height: 20px; margin-left: -35px; transform: rotate(var(--tr)); }
+.print-snap .tape-b { bottom: 12%; right: -18px; width: 54px; height: 16px; transform: rotate(calc(90deg + var(--tr))); }
 .page-no { position: absolute; left: 0; right: 0; bottom: 2.5%; text-align: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: .9rem; color: #8a7055; }
 .last-inner { position: absolute; inset: 20% 10% auto; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
 .last-icon { width: 96px; }
@@ -677,3 +678,97 @@ html.v4 .wish-card blockquote { font-family: "Cormorant Garamond", serif; }
 html.v4 .wish-card figcaption { font-family: "Great Vibes", cursive; color: #94681f; }
 html.v4 .sheet-close { background: transparent; border: 1px solid rgba(59, 41, 26, .35); }
 html.v4.night .sheet-close { background: rgba(20, 30, 58, .6); border-color: rgba(236, 196, 120, .5); color: #f3e6c8; }
+
+/* ---------- The album, refined ---------- */
+.album-book {
+  container-type: size;
+  width: min(86vw, 390px);
+  /* the book block: cover boards showing round the pages, and the stacked page edges */
+  border-radius: 3px 10px 10px 3px;
+  box-shadow:
+    3px 0 0 #f3e8d2, 4px 1px 0 rgba(176, 138, 62, .35),
+    6px 2px 0 #efe2c8, 7px 3px 0 rgba(176, 138, 62, .3),
+    9px 4px 0 #eadcbf, 10px 5px 0 rgba(176, 138, 62, .25),
+    13px 7px 0 #5a1626, 14px 9px 20px rgba(30, 15, 5, .35);
+}
+.album.is-open .album-book { transform: none; }
+/* the cloth spine down the left */
+.album-book::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -6px;
+  bottom: -9px;
+  left: -14px;
+  width: 18px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(90deg, #3e0f1a, #6e1d30 45%, #4d1220);
+  box-shadow: inset -2px 0 3px rgba(0, 0, 0, .35);
+}
+/* the shadow a lifted page throws onto the page under it */
+.album-book::after {
+  content: "";
+  position: absolute;
+  z-index: 50;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--castw, 0%);
+  pointer-events: none;
+  background: linear-gradient(270deg, rgba(40, 25, 10, .55), rgba(40, 25, 10, 0) 70%);
+  opacity: var(--cast, 0);
+}
+/* the turning page catches the light along its curve */
+.album-book .page-leaf .face.front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .45) 85%, rgba(255, 255, 255, 0));
+  opacity: calc(var(--lift, 0) * .9);
+}
+/* photos sit inside a margin well clear of the binding */
+.page-content {
+  position: absolute;
+  inset: 7% 8% 9% 15%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+}
+.page-content .print-snap {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  width: auto;
+  max-width: 92%;
+}
+.page-content .print-snap-0 { align-self: flex-start; transform: rotate(-2.5deg); }
+.page-content .print-snap-1 { align-self: flex-end; transform: rotate(2deg); }
+.page-content.single .print-snap-0 { align-self: center; transform: rotate(-1.5deg); }
+.page-content .print-snap-ph { aspect-ratio: auto; background: none; }
+.page-content .print-snap-ph img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 31cqh;
+  object-fit: contain;
+}
+.page-content.single .print-snap-ph img { max-height: 62cqh; }
+.page-content .print-snap.wide .print-snap-ph img { max-height: 28cqh; }
+.page-content .print-snap { max-width: 82cqw; }
+.page-content .print-snap-ph img { max-width: calc(68cqw - 14px); min-width: 40cqw; object-fit: cover; }
+.page-content .print-snap .tape-b { display: none; }
+.page-content .print-snap:nth-child(2) .tape-a { left: 18%; margin-left: 0; }
+/* a faint ruled border on each page, like an album's printed frame */
+.album-book .page::after {
+  content: "";
+  position: absolute;
+  inset: 4% 4% 4% 11%;
+  border: 1px solid rgba(176, 138, 62, .22);
+  pointer-events: none;
+}
+.page-content .print-snap { flex: none; } /* never squashed: each print keeps its full size */
