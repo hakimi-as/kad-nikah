@@ -28,5 +28,5 @@ for src, prefix in (("world-4x.png", "w"), ("world-night-4x.png", "n")):
     w = im.width
     for i in range(4):
         im.crop((round(i * w / 4), 0, round((i + 1) * w / 4), H)).save(
-            OUT / f"{prefix}{i}.webp", "WEBP", quality=88, method=6)
+            OUT / f"{prefix}{i}.webp", "WEBP", quality=82, method=6)
     print(prefix, im.size)
