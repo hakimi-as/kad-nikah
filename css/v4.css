@@ -1,0 +1,915 @@
+/* ============================================================
+   Design v4: the garden hand-drawn in sepia ink and watercolour.
+   Layered over v3.css (same camera and scenes, js/v3.js); the live drawing-in is
+   js/v4.js. Everything is paper, ink and a little gold.
+   ============================================================ */
+html.v4 {
+  --paper: #f6eedf;
+  --paper-deep: #efe3cc;
+  --ink: #3b291a;
+  --ink-soft: #6e5640;
+  --gold: #b08a3e;
+  --gold-bright: #d9b45e;
+  --berry: #7a2433;
+  --v3-ink: var(--ink);
+  --v3-ink-soft: var(--ink-soft);
+  --v3-maroon: var(--berry);
+  --v3-gold: var(--gold-bright);
+  --v3-script: "Great Vibes", "Playball", cursive;
+  --v3-sans: "Cormorant Garamond", Georgia, serif;
+  --v4-label: "Quicksand", "Montserrat", system-ui, sans-serif;
+  --foil: linear-gradient(100deg, #6b4510 0%, #a8782a 28%, #d8ad55 46%, #9c6e22 64%, #6b4510 100%);
+}
+html.v4, html.v4 body, html.v4 .app, html.v4 .stage { background: var(--paper); }
+html.v4.night, html.v4.night body, html.v4.night .app, html.v4.night .stage { background: #141e3a; }
+
+/* ---------- The gate: an ink-and-watercolour drawing on paper ---------- */
+html.v4 .gate-scene { aspect-ratio: 1536 / 2752; width: max(100vw, 55.81vh); width: max(100cqw, 55.81cqh); filter: none; }
+html.v4 .leaf { top: 25%; height: 73.51%; width: 44.531%; }
+html.v4 .leaf-l { left: 5.469%; }
+html.v4 .leaf .edge { background: linear-gradient(90deg, #6b4520, #b98a52 40%, #7d5228); }
+html.v4 .v3-gate { background: var(--paper); }
+/* until the pen has drawn it, the finished gate stays hidden (js/v4.js); a safety net
+   shows it anyway if the drawing can't run */
+html.v4 .v3-gate:not(.drawn) .gate-scene { visibility: hidden; animation: v4Show 0s 9s forwards; }
+@keyframes v4Show { to { visibility: visible; } }
+html.v4 .v3-gate.opening .leaf-l, html.v4 .v3-gate.opening .leaf-r { filter: brightness(.82) sepia(.15); }
+html.v4 .gate-mono .mono { animation: v4Foil 4.2s ease-in-out infinite; filter: drop-shadow(0 3px 6px rgba(90, 60, 20, .35)); }
+@keyframes v4Foil { 50% { filter: drop-shadow(0 3px 8px rgba(160, 110, 30, .55)) brightness(1.12); } }
+html.v4 .gate-foot { color: var(--ink); text-shadow: 0 0 10px var(--paper), 0 0 18px var(--paper); }
+html.v4 .gate-hint {
+  border-color: rgba(59, 41, 26, .45);
+  background: rgba(246, 238, 223, .82);
+  font-family: var(--v4-label);
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity .8s ease;
+}
+html.v4 .v3-gate.drawn .gate-hint { opacity: 1; }
+html.v4 .v3-gate:not(.drawn) .gate-hint { animation: none; }
+
+/* The live pen layers (js/v4.js) */
+.pen-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity .8s ease; }
+.pen-gate { z-index: 2; }
+.pen-world { z-index: 2; }
+.pen-layer.off { opacity: 0; }
+/* while the garden is being drawn the couple wait (they appear with the finished picture) */
+html.v4 .stage.drawing .couple { opacity: 0 !important; }
+
+/* ---------- The garden ---------- */
+html.v4 .fg { display: none; } /* no photographic flowers in front of a drawing */
+html.v4 .couple { filter: drop-shadow(0 .8em .7em rgba(80, 55, 25, .18)); }
+html.v4.night .world .couple { filter: brightness(.86) saturate(.85) drop-shadow(0 0 1.2em rgba(236, 196, 120, .45)); } /* lit by the lanterns */
+html.v4 .sparkle i { background: #fff3c8; box-shadow: 0 0 1.4em .45em rgba(217, 180, 94, .7); }
+html.v4 .sparkle { left: 44.6%; top: 57%; width: 5.8%; height: 11%; }
+
+/* The banner on the big tree: the couple's names written in gold ink (js/v4.js) */
+.banner-names { position: absolute; overflow: visible; pointer-events: none; }
+.banner-names text {
+  text-anchor: middle;
+  dominant-baseline: middle;
+  fill: #e2c172;
+  fill-opacity: 0;
+  stroke: #e9cd86;
+  stroke-width: .5;
+  stroke-dasharray: 520;
+  stroke-dashoffset: 520;
+}
+.banner-names .bn-name, .banner-names .bn-amp { font-family: "Great Vibes", cursive; }
+.banner-names .bn-amp { font-size: 22px; }
+.banner-names .bn-small { font-family: "Cormorant Garamond", serif; font-size: 8.5px; letter-spacing: 2.4px; text-transform: uppercase; stroke-width: .25; }
+.banner-names .bn-rule { stroke: #d9b45e; stroke-width: .6; stroke-dasharray: 40; stroke-dashoffset: 40; }
+.banner-names.written text { animation: v4Write 2.8s cubic-bezier(.5, 0, .3, 1) forwards, v4Fill .9s ease forwards; }
+.banner-names.written .bn-small { animation-delay: 0s, 1.2s; animation-duration: 1.4s, .9s; }
+.banner-names.written .bn-name:nth-of-type(2) { animation-delay: .5s, 2.4s; }
+.banner-names.written .bn-amp { animation-delay: 1.9s, 2.8s; animation-duration: 1s, .9s; }
+.banner-names.written .bn-name:nth-of-type(4) { animation-delay: 2.4s, 4.3s; }
+.banner-names.written .bn-rule { animation: v4Write 1.2s ease forwards; animation-delay: .2s; }
+.banner-names.written .bn-rule:last-of-type { animation-delay: 4.6s; }
+.banner-names.instant text, .banner-names.instant .bn-rule { animation-duration: .01s !important; animation-delay: 0s !important; }
+@keyframes v4Write { to { stroke-dashoffset: 0; } }
+@keyframes v4Fill { to { fill-opacity: 1; stroke-opacity: .55; } }
+
+/* ---------- Captions: ink on a soft pool of paper ---------- */
+html.v4 .mist::before {
+  inset: -18px -26px;
+  background: radial-gradient(closest-side, rgba(246, 238, 223, .96), rgba(246, 238, 223, .86) 52%, rgba(246, 238, 223, .45) 78%, transparent);
+}
+html.v4 .mist::after { background: rgba(246, 238, 223, .55); }
+html.v4.night .mist::before { background: radial-gradient(closest-side, rgba(20, 30, 58, .95), rgba(20, 30, 58, .85) 52%, rgba(20, 30, 58, .4) 78%, transparent); }
+html.v4.night .mist::after { background: rgba(20, 30, 58, .5); }
+html.v4.night .cap { color: #f3e6c8; }
+
+/* words come in like ink soaking into paper: from a soft gold blur to crisp ink */
+html.v4 .cap > * { filter: blur(5px); transform: translateY(6px); letter-spacing: .02em; }
+html.v4 .cap.on > * { filter: none; transform: none; letter-spacing: normal; }
+html.v4 .cap-hero > *, html.v4 .cap-closed > * { filter: none; }
+
+/* the little drawings at the top of each scene sketch in from left to right */
+html.v4 .cap > .prop {
+  height: 74px;
+  transform: none;
+  filter: drop-shadow(0 3px 4px rgba(80, 55, 25, .18));
+  -webkit-mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+  mask-image: linear-gradient(100deg, #000 40%, transparent 60%);
+  -webkit-mask-size: 300% 100%;
+  mask-size: 300% 100%;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  transition: -webkit-mask-position 1.4s cubic-bezier(.5, 0, .3, 1) .1s, mask-position 1.4s cubic-bezier(.5, 0, .3, 1) .1s, opacity .3s;
+}
+html.v4 .cap.on > .prop { -webkit-mask-position: 0 0; mask-position: 0 0; transform: none; }
+
+/* hero: the gold monogram over the drawn sky */
+html.v4 .cap-hero { color: var(--ink); }
+html.v4 .cap-hero::before { background: radial-gradient(closest-side, rgba(246, 238, 223, .9), rgba(246, 238, 223, .6) 60%, transparent); }
+html.v4.night .cap-hero { color: #f3e6c8; }
+html.v4.night .cap-hero::before { background: radial-gradient(closest-side, rgba(20, 30, 58, .85), rgba(20, 30, 58, .5) 60%, transparent); }
+html.v4 .cap-hero .mono, html.v4 .mono { filter: drop-shadow(0 2px 4px rgba(90, 60, 20, .35)); }
+html.v4 .v3-eyebrow { font-family: var(--v4-label); color: var(--ink-soft); text-shadow: none; }
+html.v4.night .v3-eyebrow { color: #e8d29a; }
+html.v4 .v3-farewell { color: var(--ink); text-shadow: 0 0 12px var(--paper); font-size: 2.3rem; }
+html.v4.night .v3-farewell { color: #f3e6c8; text-shadow: 0 0 12px #141e3a; }
+
+/* type */
+html.v4 .v3-big, html.v4 .v3-title {
+  font-family: var(--v3-script);
+  font-weight: 400;
+  background: var(--foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: var(--gold);
+  text-shadow: none;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)) drop-shadow(0 0 1px rgba(80, 50, 10, .35));
+  padding: 0 .12em; /* script swashes stay inside the clip */
+}
+html.v4 .v3-big { font-size: 3.6rem; }
+html.v4 .v3-title { font-size: 3rem; }
+html.v4.night .v3-big, html.v4.night .v3-title { filter: drop-shadow(0 0 6px rgba(236, 196, 120, .35)); }
+html.v4 .cap.on > .v3-big, html.v4 .cap.on > .v3-title { filter: drop-shadow(0 1px 0 rgba(255, 255, 255, .6)) drop-shadow(0 0 1px rgba(80, 50, 10, .35)); }
+html.v4 .v3-body, html.v4 .v3-verse { font-family: var(--v3-sans); font-size: 1.12rem; font-weight: 500; line-height: 1.45; color: inherit; }
+html.v4 .v3-body em { font-style: italic; color: var(--ink-soft); }
+html.v4 .v3-host, html.v4 .v3-parents, html.v4 .v3-venue { font-family: var(--v3-script); font-weight: 400; }
+html.v4 .v3-host { font-size: 1.75rem; }
+html.v4 .v3-parents { font-size: 1.45rem; }
+html.v4 .v3-venue { font-size: 2rem; color: var(--berry); }
+html.v4 .v3-full { font-family: var(--v3-sans); font-size: 1.12rem; font-weight: 600; }
+html.v4 .v3-small, html.v4 .v3-hashtag { font-family: var(--v4-label); }
+html.v4 .v3-date { font-family: var(--v3-sans); font-weight: 600; font-size: 1.9rem; letter-spacing: .06em; }
+html.v4 .v3-tl .tl-title { font-family: var(--v3-sans); font-size: 1.1rem; }
+html.v4 .v3-tl .tl-note { font-family: var(--v3-sans); font-size: .95rem; }
+html.v4 .v3-tl .tl-time { font-family: var(--v4-label); color: var(--gold); }
+html.v4 .v3-tl li { border-bottom-color: rgba(59, 41, 26, .18); }
+html.v4 .v3-contacts .who { font-family: var(--v3-sans); font-size: 1.25rem; }
+html.v4 .v3-cd .cd-box b { font-family: var(--v3-sans); font-weight: 600; font-size: 2rem; color: var(--ink); }
+html.v4.night .v3-cd .cd-box b, html.v4.night .v3-tl .tl-title { color: #f3e6c8; }
+html.v4.night .v3-body em, html.v4.night .v3-small, html.v4.night .v3-tl .tl-note { color: #d9c9a4; }
+
+/* buttons: ink on paper, the main one solid ink with a gold hairline */
+html.v4 .btn-v3 {
+  font-family: var(--v4-label);
+  border: 1px solid rgba(59, 41, 26, .55);
+  background: rgba(246, 238, 223, .78);
+  color: var(--ink);
+  box-shadow: none;
+}
+html.v4 .btn-v3-solid {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #f6eedf;
+  box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px rgba(217, 180, 94, .75), 0 6px 14px rgba(59, 41, 26, .22);
+}
+html.v4 .v3-btns.stack > :not(:first-child) { background: rgba(246, 238, 223, .85); }
+html.v4.night .btn-v3 { background: rgba(20, 30, 58, .6); border-color: rgba(236, 196, 120, .6); color: #f3e6c8; }
+html.v4.night .btn-v3-solid { background: #ecc478; border-color: #ecc478; color: #141e3a; box-shadow: 0 6px 14px rgba(0, 0, 0, .3); }
+
+/* scroll cue */
+html.v4 .v3-cue { color: var(--ink); text-shadow: 0 0 8px var(--paper); font-family: var(--v4-label); }
+html.v4 .v3-cue span { background: linear-gradient(var(--ink), transparent); }
+html.v4.night .v3-cue { color: #f3e6c8; text-shadow: none; }
+html.v4.night .v3-cue span { background: linear-gradient(#f3e6c8, transparent); }
+
+/* ---------- Navigation: a paper seal, ink dots, a paper menu ---------- */
+html.v4 .seal-btn {
+  background: radial-gradient(circle at 35% 30%, #fffaf0, #efe3cc);
+  border: 1px solid rgba(176, 138, 62, .7);
+  box-shadow: 0 3px 10px rgba(59, 41, 26, .2), inset 0 0 0 3px #f6eedf, inset 0 0 0 4px rgba(176, 138, 62, .45);
+}
+html.v4 .seal-btn img { filter: none; }
+html.v4 .chapter-dots .dot::before { background: rgba(59, 41, 26, .55); box-shadow: none; }
+html.v4 .chapter-dots .dot.on::before { background: var(--gold); }
+html.v4.night .chapter-dots .dot::before { background: rgba(243, 230, 200, .6); }
+html.v4 .v3-menu { background: rgba(246, 238, 223, .93); }
+html.v4 .v3-menu-mono { filter: none; }
+html.v4 .v3-menu-close { border-color: rgba(59, 41, 26, .4); color: var(--ink); }
+html.v4 .v3-menu-list button {
+  border-color: rgba(59, 41, 26, .18);
+  background: rgba(255, 255, 255, .45);
+  font-family: var(--v3-script);
+  font-size: 1.4rem;
+  color: var(--ink);
+}
+html.v4 .v3-menu-list button small { font-family: var(--v4-label); color: var(--gold); }
+html.v4 .v3-menu-list button.here { border-color: var(--gold); background: rgba(217, 180, 94, .16); }
+html.v4 .btn-v3-ghost { background: transparent; border-color: rgba(59, 41, 26, .5); color: var(--ink); }
+html.v4 .v3-menu .lang-toggle { background: rgba(59, 41, 26, .08); }
+html.v4 .v3-menu .lang-toggle button { color: var(--ink); }
+html.v4 .v3-menu .lang-toggle button[aria-pressed="true"] { background: var(--ink); color: #f6eedf; }
+
+/* wedding day bar */
+html.v4 .today-bar { background: rgba(246, 238, 223, .95); border-color: rgba(176, 138, 62, .6); box-shadow: 0 10px 30px rgba(59, 41, 26, .25); }
+html.v4 .today-bar p { color: var(--ink); }
+html.v4 .today-btns .btn-v3:not(.btn-v3-solid) { color: var(--ink); border-color: rgba(59, 41, 26, .5); }
+
+/* ---------- Sheets and forms: ink instead of emerald ---------- */
+html.v4 .sheet-title { color: var(--ink); font-family: "Great Vibes", cursive; }
+html.v4 .loc-venue { color: var(--berry); }
+html.v4 .btn-dark { background: var(--ink); border-color: var(--ink); color: #f6eedf; }
+html.v4 .btn-outline { color: var(--ink); border-color: rgba(59, 41, 26, .5); }
+html.v4 .pill input:checked + span { background: var(--ink); border-color: var(--ink); color: #f6eedf; }
+html.v4 .field input:focus, html.v4 .field select:focus, html.v4 .field textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(176, 138, 62, .15); }
+
+/* the brass plaque reads as engraved on the paper gate */
+html.v4 .gate-foot .plaque { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -2px 3px rgba(80, 50, 10, .45), 0 6px 14px rgba(59, 41, 26, .35); }
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-names text, .banner-names .bn-rule { animation-duration: .01s !important; animation-delay: 0s !important; }
+  html.v4 .cap > .prop { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* the music pill: paper and ink */
+html.v4 .music-player { background: rgba(246, 238, 223, .94); border: 1px solid rgba(176, 138, 62, .55); color: var(--ink); box-shadow: 0 4px 14px rgba(59, 41, 26, .18); }
+html.v4 .music-player .mp-title small { color: var(--gold); }
+html.v4 .music-player .mp-title span { color: var(--ink); }
+html.v4 .music-player svg { fill: var(--ink); stroke: var(--ink); }
+html.v4 .mp-disc { background: radial-gradient(circle, #f6eedf 0 18%, #3b291a 20% 100%); }
+html.v4 .mp-disc svg { fill: #f6eedf; stroke: none; }
+
+/* ---------- Night at the gate: gold ink on midnight paper ---------- */
+html.v4.night .v3-gate { background: #141e3a; }
+html.v4.night .gate-foot { color: #f3e6c8; text-shadow: 0 0 10px #141e3a, 0 0 18px #141e3a; }
+html.v4.night .gate-hint { background: rgba(20, 30, 58, .8); border-color: rgba(236, 196, 120, .55); color: #f3e6c8; }
+html.v4.night .leaf .edge { background: linear-gradient(90deg, #0d1428, #2a3557 40%, #121a33); }
+html.v4.night .v3-gate.opening .leaf-l, html.v4.night .v3-gate.opening .leaf-r { filter: brightness(.7); }
+
+/* ---------- Script titles write themselves in, left to right, like a pen ---------- */
+html.v4 .cap > .v3-title, html.v4 .cap > .v3-big, html.v4 .cap > .v3-venue, html.v4 .cap > .v3-host {
+  -webkit-mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  mask-image: linear-gradient(90deg, #000 45%, transparent 55%);
+  -webkit-mask-size: 260% 100%;
+  mask-size: 260% 100%;
+  -webkit-mask-position: 100% 0;
+  mask-position: 100% 0;
+  transition: opacity .3s ease, filter .6s ease, transform .9s cubic-bezier(.2, .8, .2, 1),
+    -webkit-mask-position 1.6s cubic-bezier(.45, 0, .3, 1), mask-position 1.6s cubic-bezier(.45, 0, .3, 1);
+}
+html.v4 .cap.on > .v3-title, html.v4 .cap.on > .v3-big, html.v4 .cap.on > .v3-venue, html.v4 .cap.on > .v3-host {
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.v4 .cap > .v3-title, html.v4 .cap > .v3-big, html.v4 .cap > .v3-venue, html.v4 .cap > .v3-host { -webkit-mask-image: none; mask-image: none; }
+}
+
+/* ---------- Petals: little watercolour petals with an ink edge; fireflies at night ---------- */
+html.v4 .petals i, html.v4 .petals .petal-burst {
+  background: radial-gradient(circle at 35% 30%, #fbe3e4, #e7a3ab 55%, #c56b78);
+  box-shadow: inset 0 0 0 .6px rgba(59, 41, 26, .55);
+  opacity: .8;
+}
+html.v4.night .petals i, html.v4.night .petals .petal-burst {
+  width: calc(var(--s) * .32);
+  height: calc(var(--s) * .32);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff6d6, #ecc478 45%, rgba(236, 196, 120, 0) 72%);
+  box-shadow: 0 0 10px 3px rgba(236, 196, 120, .45);
+  animation-name: petalFall, v4Flicker;
+  animation-duration: var(--d), 1.7s;
+  animation-timing-function: linear, ease-in-out;
+  animation-delay: var(--delay), var(--delay);
+  animation-iteration-count: infinite, infinite;
+  animation-direction: normal, alternate;
+}
+html.v4.night .petals .petal-burst { animation: petalBurst 2.6s cubic-bezier(.2, .6, .35, 1) forwards; }
+@keyframes v4Flicker { from { opacity: .35; } to { opacity: 1; } }
+
+/* ---------- Guest photos page: a paper album instead of the green table ---------- */
+html.v4 .photos-view { background: var(--paper); color: var(--ink); }
+html.v4 .pv-head { background: rgba(246, 238, 223, .94); border-bottom: 1px solid rgba(176, 138, 62, .4); }
+html.v4 .pv-title { font-family: "Great Vibes", cursive; color: var(--ink); }
+html.v4 .pv-back { color: var(--ink); }
+html.v4 .photos-view .btn-gold { background: var(--ink); color: #f6eedf; border-color: var(--ink); }
+html.v4 .photos-view .btn-outline-light { color: var(--ink); border-color: rgba(59, 41, 26, .5); }
+html.v4 .photos-view .guest-empty { color: var(--ink-soft); }
+
+/* ---------- Night readability: everything light on the midnight paper ---------- */
+html.v4.night .v3-venue { color: #f0b9a6; }
+html.v4.night .v3-hashtag { color: #ecc478; }
+html.v4.night .v3-contacts .who small, html.v4.night .v3-cd .cd-box span,
+html.v4.night .v3-small, html.v4.night .wish-count, html.v4.night .wish-dots { color: #d9c9a4; }
+html.v4.night .v3-tl .tl-time { color: #ecc478; }
+html.v4.night .v3-cd .cd-over, html.v4.night .v3-cd .cd-note { color: #f3e6c8; }
+html.v4.night .v3-btns.stack > :not(:first-child),
+html.v4.night .btn-booth { background: rgba(20, 30, 58, .72); border-color: rgba(236, 196, 120, .6); color: #f3e6c8; }
+html.v4.night .gb-empty { color: rgba(243, 230, 200, .85); }
+/* a slightly denser pool of night behind the words, so gold lines of the drawing never cross them */
+html.v4.night .mist::before { inset: -22px -30px; background: radial-gradient(closest-side, rgba(20, 30, 58, .97), rgba(20, 30, 58, .9) 58%, rgba(20, 30, 58, .5) 82%, transparent); }
+html.v4.night .cap-hero::before { background: radial-gradient(closest-side, rgba(20, 30, 58, .92), rgba(20, 30, 58, .65) 62%, transparent); }
+
+/* ---------- Day readability: small labels in real ink, not faded ---------- */
+html.v4 .v3-small, html.v4 .v3-contacts .who small, html.v4 .v3-cd .cd-box span {
+  color: #5a4330;
+  font-weight: 700;
+  font-size: .62rem;
+  letter-spacing: .18em;
+}
+html.v4 .v3-eyebrow { font-weight: 700; color: #4a3523; }
+html.v4.night .v3-eyebrow { color: #f0dca8; }
+
+/* the opening and farewell words sit on a generous pool of paper (or night) so the
+   drawing behind never runs through them */
+html.v4 .cap-hero::before { inset: -26px -4% -26px; background: radial-gradient(closest-side, rgba(246, 238, 223, .96), rgba(246, 238, 223, .82) 55%, rgba(246, 238, 223, .35) 82%, transparent); }
+html.v4.night .cap-hero::before { background: radial-gradient(closest-side, rgba(20, 30, 58, .96), rgba(20, 30, 58, .8) 55%, rgba(20, 30, 58, .3) 82%, transparent); }
+html.v4 .v3-farewell { margin-top: 6px; font-size: 2.1rem; text-shadow: none; }
+
+/* ---------- Guestbook: a page of the actual book, signatures in ink ---------- */
+html.v4 .gb-page {
+  background:
+    linear-gradient(90deg, transparent 49.6%, rgba(59, 41, 26, .14) 50%, transparent 50.4%),
+    radial-gradient(ellipse at 50% 50%, #fffaf0, #f1e6cf);
+  box-shadow: inset 0 0 0 1px rgba(176, 138, 62, .55), inset 0 0 0 5px #fbf5e7, inset 0 0 0 6px rgba(176, 138, 62, .35), 0 8px 18px rgba(59, 41, 26, .18);
+}
+html.v4 .gb-page img { filter: sepia(.6) saturate(1.4) brightness(.8); }
+html.v4 .gb-page figcaption { color: #6e5640; }
+html.v4 .gb-empty { color: #6e5640; }
+html.v4.night .gb-page {
+  background: linear-gradient(90deg, transparent 49.6%, rgba(236, 196, 120, .2) 50%, transparent 50.4%), radial-gradient(ellipse at 50% 50%, #1e2a4d, #141e3a);
+  box-shadow: inset 0 0 0 1px rgba(236, 196, 120, .6), inset 0 0 0 5px #141e3a, inset 0 0 0 6px rgba(236, 196, 120, .35), 0 8px 18px rgba(0, 0, 0, .3);
+}
+html.v4.night .gb-page img { filter: invert(1) sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(.98); }
+html.v4.night .gb-page figcaption { color: rgba(236, 196, 120, .85); }
+html.v4 .cap-hero::before { inset: -34px -2% -40px; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(246, 238, 223, .97), rgba(246, 238, 223, .85) 55%, rgba(246, 238, 223, .4) 80%, transparent); }
+html.v4.night .cap-hero::before { background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(20, 30, 58, .97), rgba(20, 30, 58, .85) 55%, rgba(20, 30, 58, .4) 80%, transparent); }
+html.v4 .v3-farewell { max-width: 270px; margin: 8px auto 0; font-size: 1.85rem; line-height: 1.25; }
+
+/* ============================================================
+   Round 3: polish
+   ============================================================ */
+
+/* ---------- The gate: the whole gate in view (it was cropped to fill the screen) ---------- */
+html.v4 .gate-scene { width: max(100vw, 55.81vh); width: max(100cqw, 55.81cqh); } /* both gates fill exactly what is visible, framed alike */
+html.v4 .v3-gate { height: 100vh; height: 100dvh; } /* the visible screen (the bars can't move while the gate is shown) */
+
+/* ---------- Script titles: never cut off ----------
+   (text clipped to a gold gradient, and masks, both cut the swashes that reach past the
+   letter box: solid gold ink instead, and the write-in is a clip that reaches past it) */
+html.v4 .v3-big, html.v4 .v3-title, html.v4 .cap.on > .v3-big, html.v4 .cap.on > .v3-title {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+  color: #94681f;
+  filter: none;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, .7), 0 0 1px rgba(120, 80, 20, .25);
+  padding: 0 .3em;
+  overflow: visible;
+}
+html.v4.night .v3-big, html.v4.night .v3-title, html.v4.night .cap.on > .v3-big, html.v4.night .cap.on > .v3-title {
+  color: #ecc478;
+  text-shadow: 0 0 12px rgba(236, 196, 120, .35);
+}
+html.v4 .cap > .v3-title, html.v4 .cap > .v3-big, html.v4 .cap > .v3-venue, html.v4 .cap > .v3-host {
+  -webkit-mask-image: none;
+  mask-image: none;
+  clip-path: inset(-40% 115% -40% -20%);
+  transition: opacity .3s ease, filter .6s ease, transform .9s cubic-bezier(.2, .8, .2, 1), clip-path 1.6s cubic-bezier(.45, 0, .3, 1);
+}
+html.v4 .cap.on > .v3-title, html.v4 .cap.on > .v3-big, html.v4 .cap.on > .v3-venue, html.v4 .cap.on > .v3-host {
+  clip-path: inset(-40% -20% -40% -20%);
+}
+html.v4 .cap { overflow: visible; }
+
+/* ---------- Washi tape (assets/v4/tape-*.webp) ---------- */
+.tape {
+  position: absolute;
+  z-index: 3;
+  width: 86px;
+  height: 24px;
+  background: center / 100% 100% no-repeat;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px rgba(59, 41, 26, .18));
+}
+.tape-top { top: -12px; left: 50%; margin-left: -43px; transform: rotate(var(--tr, -4deg)); }
+
+/* ---------- Memories: a deck of taped prints (js/album.js) ---------- */
+html.v4 .gallery.deck {
+  display: block;
+  position: relative;
+  height: 360px;
+  overflow: visible;
+  padding: 0;
+  margin: 18px auto 4px;
+  max-width: 300px;
+  touch-action: pan-y;
+}
+html.v4 .deck .polaroid {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 224px;
+  margin-left: -112px;
+  padding: 10px 10px 0;
+  border-radius: 2px;
+  background: #fffdf7;
+  box-shadow: 0 1px 2px rgba(59, 41, 26, .2), 0 10px 22px rgba(59, 41, 26, .22);
+  transform-origin: 50% 80%;
+  user-select: none;
+  -webkit-user-select: none;
+}
+html.v4 .deck .polaroid::before { display: none; }
+html.v4 .deck .polaroid img { -webkit-user-drag: none; pointer-events: none; }
+html.v4 .deck .polaroid p { font-family: "Great Vibes", cursive; font-size: 1.5rem; color: var(--ink); padding: 8px 0 12px; }
+html.v4 .gallery-dots i { background: rgba(59, 41, 26, .25); }
+html.v4 .gallery-dots i.on { background: var(--gold); }
+html.v4.night .deck .polaroid { box-shadow: 0 10px 26px rgba(0, 0, 0, .5); }
+html.v4.night .gallery-dots i { background: rgba(243, 230, 200, .3); }
+
+/* ---------- Guest photos in the garden: taped prints ---------- */
+html.v4 .print {
+  padding: 8px 8px 0;
+  border-radius: 2px;
+  background: #fffdf7;
+  box-shadow: 0 1px 2px rgba(59, 41, 26, .2), 0 10px 20px rgba(59, 41, 26, .22);
+}
+html.v4 .print .tape-top { width: 64px; height: 18px; margin-left: -32px; top: -9px; }
+html.v4 .print figcaption { font-family: "Great Vibes", cursive; color: var(--ink); }
+html.v4 .print img { background: #efe3cc; }
+html.v4.night .print { box-shadow: 0 10px 24px rgba(0, 0, 0, .5); }
+html.v4 #seeAll { font-family: var(--v4-label); }
+
+/* ---------- The album: a cloth-bound book of taped photos (js/album.js) ---------- */
+html.v4 .photos-view { min-height: 100vh; min-height: 100dvh; }
+html.v4 .photos-view .guest-grid, html.v4 .photos-view #pvMore, html.v4 .photos-view #pvEmpty, html.v4 .photos-view .btn-row { display: none !important; }
+html.v4 .pv-body { padding: 0; }
+.album {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 26px 0 calc(env(safe-area-inset-bottom) + 26px);
+  overflow: hidden;
+}
+.album-book {
+  position: relative;
+  width: min(84vw, 380px);
+  aspect-ratio: 3 / 4.25;
+  perspective: 2200px;
+  transform: translateX(0);
+  transition: transform .8s cubic-bezier(.2, .8, .2, 1);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+/* once opened, the spine moves to the left edge so the open page is centred */
+.album.is-open .album-book { transform: translateX(5%); }
+.album-book .page-leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.album-book .face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  border-radius: 2px 8px 8px 2px;
+}
+.album-book .face.back { transform: rotateY(180deg); border-radius: 8px 2px 2px 8px; }
+.album-book .shade { position: absolute; inset: 0; z-index: 9; pointer-events: none; background: linear-gradient(90deg, rgba(40, 25, 10, .5), rgba(40, 25, 10, .15) 40%, rgba(255, 255, 255, .08)); opacity: var(--shade, 0); }
+/* pages: cream paper with a soft gutter shadow along the spine */
+.album-book .page, .album-book .endpaper {
+  background:
+    linear-gradient(90deg, rgba(90, 60, 25, .2), rgba(90, 60, 25, 0) 7%),
+    radial-gradient(ellipse at 60% 40%, #fffaf0, #f3e8d2);
+  box-shadow: inset 0 0 0 1px rgba(176, 138, 62, .25), 0 2px 8px rgba(59, 41, 26, .18);
+}
+.album-book .endpaper {
+  background:
+    linear-gradient(270deg, rgba(90, 60, 25, .2), rgba(90, 60, 25, 0) 7%),
+    repeating-linear-gradient(45deg, rgba(176, 138, 62, .07) 0 2px, transparent 2px 14px),
+    radial-gradient(ellipse at 40% 40%, #fbf3e2, #efe2c6);
+}
+.endpaper-note {
+  position: absolute;
+  inset: 30% 14% auto;
+  font-family: "Great Vibes", cursive;
+  font-size: 1.7rem;
+  line-height: 1.35;
+  color: #6e5640;
+  text-align: center;
+}
+/* the cover: deep maroon bookcloth, gold foil */
+.album-book .book-cover {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 40% 30%, #7d2436, #4d1220 75%);
+  box-shadow: inset 6px 0 10px rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(0, 0, 0, .3), 0 12px 30px rgba(30, 10, 10, .4);
+  color: #ecc478;
+}
+.cover-inner {
+  position: absolute;
+  inset: 7%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(236, 196, 120, .7);
+  outline: 1px solid rgba(236, 196, 120, .35);
+  outline-offset: 5px;
+  text-align: center;
+}
+.cover-mono { width: 62%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .35)); }
+.cover-title { margin-top: 10px; font-family: "Great Vibes", cursive; font-size: 2.6rem; line-height: 1; }
+.cover-names { font-family: "Cormorant Garamond", serif; font-size: 1.15rem; letter-spacing: .06em; }
+.cover-date { font-family: "Quicksand", sans-serif; font-size: .62rem; letter-spacing: .3em; opacity: .85; }
+.cover-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3%;
+  font-family: "Quicksand", sans-serif;
+  font-size: .56rem;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  text-align: center;
+  color: rgba(236, 196, 120, .8);
+  animation: hintPulse 2.2s ease-in-out infinite;
+}
+/* taped snapshots on a page */
+.print-snap {
+  position: absolute;
+  width: 58%;
+  margin: 0;
+  padding: 7px 7px 0;
+  background: #fffdf7;
+  box-shadow: 0 1px 2px rgba(59, 41, 26, .22), 0 6px 14px rgba(59, 41, 26, .2);
+  cursor: zoom-in;
+}
+.print-snap-0 { left: 9%; top: 7%; transform: rotate(-3.5deg); }
+.print-snap-1 { right: 8%; top: 46%; transform: rotate(3deg); }
+.print-snap:only-of-type { left: 18%; top: 16%; width: 64%; }
+.print-snap-ph { aspect-ratio: 4 / 5; overflow: hidden; background: #efe3cc; }
+.print-snap-ph img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.print-snap figcaption { padding: 4px 2px 6px; font-family: "Great Vibes", cursive; font-size: 1.25rem; line-height: 1.1; color: var(--ink); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.print-snap:not(:has(figcaption)) { padding-bottom: 16px; }
+.print-snap .tape-a { top: -10px; left: 50%; width: 70px; height: 20px; margin-left: -35px; transform: rotate(var(--tr)); }
+.print-snap .tape-b { bottom: 12%; right: -18px; width: 54px; height: 16px; transform: rotate(calc(90deg + var(--tr))); }
+.page-no { position: absolute; left: 0; right: 0; bottom: 2.5%; text-align: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: .9rem; color: #8a7055; }
+.last-inner { position: absolute; inset: 20% 10% auto; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; }
+.last-icon { width: 96px; }
+.last-title { font-family: "Great Vibes", cursive; font-size: 2rem; line-height: 1.15; color: var(--ink); }
+.album-nav { display: flex; align-items: center; gap: 22px; }
+.album-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(59, 41, 26, .4);
+  background: rgba(255, 255, 255, .4);
+  font-size: 1.5rem;
+  line-height: 1;
+  color: var(--ink);
+}
+.album-arrow:disabled { opacity: .25; }
+.album-count { min-width: 4em; text-align: center; font-family: "Cormorant Garamond", serif; font-style: italic; font-size: 1rem; color: var(--ink-soft); }
+.album-hint { min-height: 1em; font-family: "Quicksand", sans-serif; font-size: .6rem; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+html.v4.night .photos-view { background: radial-gradient(ellipse at 50% 35%, #24315a, #141e3a 70%); color: #f3e6c8; }
+html.v4.night .pv-head { background: rgba(20, 30, 58, .94); border-bottom-color: rgba(236, 196, 120, .35); }
+html.v4.night .pv-title, html.v4.night .pv-back { color: #f3e6c8; }
+html.v4.night .album-arrow { border-color: rgba(236, 196, 120, .5); background: rgba(20, 30, 58, .5); color: #f3e6c8; }
+html.v4.night .album-count, html.v4.night .album-hint { color: #d9c9a4; }
+html.v4 .photos-view .pv-share { background: var(--ink); color: #f6eedf; border-color: var(--ink); }
+html.v4.night .photos-view .pv-share { background: #ecc478; color: #141e3a; border-color: #ecc478; }
+
+/* ---------- Sheets (RSVP, share photos, guestbook, voice, location, calendar, contact) ---------- */
+html.v4 .sheet-backdrop { background: rgba(40, 28, 15, .45); }
+html.v4 .sheet-panel {
+  background:
+    linear-gradient(rgba(176, 138, 62, .0), rgba(176, 138, 62, 0)),
+    radial-gradient(ellipse at 50% 0%, #fffaf0, #f3e8d2 80%);
+  border-top: 1px solid rgba(176, 138, 62, .55);
+  box-shadow: 0 -10px 30px rgba(40, 28, 15, .25), inset 0 6px 0 -5px rgba(176, 138, 62, .4);
+  color: var(--ink);
+}
+html.v4 .sheet-panel::before { background: rgba(59, 41, 26, .25); }
+html.v4 .sheet-title { font-size: 2.7rem; color: #94681f; text-align: center; }
+html.v4 .sheet-title::after { content: ""; display: block; width: 80px; height: 1px; margin: 4px auto 0; background: linear-gradient(90deg, transparent, #b08a3e, transparent); }
+html.v4 .sheet-sub, html.v4 .sheet-note { font-family: "Cormorant Garamond", serif; color: var(--ink-soft); text-align: center; }
+html.v4 .sheet-close { color: var(--ink); }
+html.v4 .field > span { font-family: "Quicksand", sans-serif; font-size: .62rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: #6e5640; }
+html.v4 .field input[type="text"], html.v4 .field select, html.v4 .field textarea {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid rgba(59, 41, 26, .45);
+  border-radius: 0;
+  padding: .55rem .2rem;
+  font-family: "Cormorant Garamond", serif;
+  font-size: 1.2rem;
+  color: var(--ink);
+}
+html.v4 .field textarea { border: 1px solid rgba(59, 41, 26, .3); border-radius: 4px; background: rgba(255, 255, 255, .35); padding: .6rem .7rem; }
+html.v4 .field input:focus, html.v4 .field select:focus, html.v4 .field textarea:focus { border-color: #b08a3e; box-shadow: 0 1px 0 #b08a3e; }
+html.v4 .pill span { border: 1px solid rgba(59, 41, 26, .35); border-radius: 999px; background: transparent; font-family: "Cormorant Garamond", serif; font-size: 1.1rem; color: var(--ink); }
+html.v4 .pill input:checked + span { background: var(--ink); border-color: var(--ink); color: #f6eedf; }
+html.v4 .btn { font-family: "Quicksand", sans-serif; letter-spacing: .14em; }
+html.v4 .btn-dark { box-shadow: inset 0 0 0 2px var(--ink), inset 0 0 0 3px rgba(217, 180, 94, .75); }
+html.v4 .file-pick span { border: 1px dashed rgba(59, 41, 26, .45); border-radius: 6px; background: rgba(255, 255, 255, .35); color: var(--ink); font-family: "Cormorant Garamond", serif; font-size: 1.15rem; }
+html.v4 .pp-item { border-radius: 2px; background: #fffdf7; padding: 4px; box-shadow: 0 2px 6px rgba(59, 41, 26, .2); }
+html.v4 .sign-pad { background: repeating-linear-gradient(0deg, transparent 0 37px, rgba(59, 41, 26, .12) 37px 38px), #fffaf0; box-shadow: inset 0 0 0 1px rgba(176, 138, 62, .45); border-radius: 4px; }
+html.v4 .rec-btn { border-color: var(--ink); background: #fffaf0; }
+html.v4 .rec-btn span { background: #7a2433; }
+html.v4 .rec-clock { color: var(--ink); font-family: "Cormorant Garamond", serif; }
+html.v4 .ks-status { color: #7a2433; font-family: "Cormorant Garamond", serif; }
+html.v4 .map { border-radius: 4px; box-shadow: inset 0 0 0 1px rgba(176, 138, 62, .45); }
+html.v4 .contacts a, html.v4 .contacts button { color: var(--ink); }
+/* at night the sheets are midnight paper with gold */
+html.v4.night .sheet-backdrop { background: rgba(5, 8, 20, .55); }
+html.v4.night .sheet-panel { background: radial-gradient(ellipse at 50% 0%, #24315a, #141e3a 80%); border-top-color: rgba(236, 196, 120, .55); color: #f3e6c8; }
+html.v4.night .sheet-panel::before { background: rgba(243, 230, 200, .3); }
+html.v4.night .sheet-title { color: #ecc478; }
+html.v4.night .sheet-sub, html.v4.night .sheet-note, html.v4.night .field > span, html.v4.night .loc-venue { color: #d9c9a4; }
+html.v4.night .sheet-close { color: #f3e6c8; }
+html.v4.night .field input[type="text"], html.v4.night .field select, html.v4.night .field textarea { color: #f3e6c8; border-color: rgba(236, 196, 120, .45); }
+html.v4.night .field textarea { background: rgba(255, 255, 255, .04); }
+html.v4.night .field select option { color: #141e3a; }
+html.v4.night .pill span { color: #f3e6c8; border-color: rgba(236, 196, 120, .45); }
+html.v4.night .pill input:checked + span, html.v4.night .btn-dark { background: #ecc478; border-color: #ecc478; color: #141e3a; box-shadow: none; }
+html.v4.night .btn-outline { color: #f3e6c8; border-color: rgba(236, 196, 120, .5); }
+html.v4.night .file-pick span { color: #f3e6c8; border-color: rgba(236, 196, 120, .45); background: rgba(255, 255, 255, .04); }
+html.v4.night .rec-clock, html.v4.night .contacts a, html.v4.night .contacts button { color: #f3e6c8; }
+
+/* ---------- The lightbox: a print on paper (or on the night) ---------- */
+html.v4 .lightbox { background: radial-gradient(ellipse at 50% 40%, #fbf5e7, #ead9bb); box-shadow: 0 0 0 100vh #ead9bb; }
+html.v4 .lb-close, html.v4 .lb-nav { color: var(--ink); border-color: rgba(59, 41, 26, .4); }
+html.v4 .lb-print { position: relative; background: #fffdf7; border-radius: 2px; box-shadow: 0 2px 4px rgba(59, 41, 26, .2), 0 20px 40px rgba(59, 41, 26, .3); }
+html.v4 .lb-cap { font-family: "Great Vibes", cursive; color: var(--ink); }
+html.v4 .lb-count { color: var(--ink-soft); font-family: "Cormorant Garamond", serif; font-style: italic; }
+html.v4.night .lightbox { background: radial-gradient(ellipse at 50% 40%, #24315a, #141e3a); box-shadow: 0 0 0 100vh #141e3a; }
+html.v4.night .lb-close, html.v4.night .lb-nav, html.v4.night .lb-count { color: #f3e6c8; border-color: rgba(236, 196, 120, .45); }
+
+/* ---------- The chapter menu at night ---------- */
+html.v4.night .v3-menu { background: rgba(20, 30, 58, .95); }
+html.v4.night .v3-menu-close { color: #f3e6c8; border-color: rgba(236, 196, 120, .45); }
+html.v4.night .v3-menu-list button { color: #f3e6c8; border-color: rgba(236, 196, 120, .22); background: rgba(255, 255, 255, .04); }
+html.v4.night .v3-menu-list button.here { border-color: #ecc478; background: rgba(236, 196, 120, .12); }
+html.v4.night .btn-v3-ghost { color: #f3e6c8; border-color: rgba(236, 196, 120, .5); }
+html.v4.night .v3-menu .lang-toggle button { color: #f3e6c8; }
+html.v4.night .v3-menu .lang-toggle button[aria-pressed="true"] { background: #ecc478; color: #141e3a; }
+html.v4.night .today-bar { background: rgba(20, 30, 58, .95); border-color: rgba(236, 196, 120, .5); }
+html.v4.night .today-bar p { color: #ecc478; }
+html.v4.night .today-btns .btn-v3:not(.btn-v3-solid) { color: #f3e6c8; border-color: rgba(236, 196, 120, .5); }
+
+/* the wish card and its counter */
+html.v4 .wish-card { background: #fffdf7; border-radius: 2px; box-shadow: 0 1px 2px rgba(59, 41, 26, .2), 0 10px 22px rgba(59, 41, 26, .2); }
+html.v4 .wish-card blockquote { font-family: "Cormorant Garamond", serif; }
+html.v4 .wish-card figcaption { font-family: "Great Vibes", cursive; color: #94681f; }
+html.v4 .sheet-close { background: transparent; border: 1px solid rgba(59, 41, 26, .35); }
+html.v4.night .sheet-close { background: rgba(20, 30, 58, .6); border-color: rgba(236, 196, 120, .5); color: #f3e6c8; }
+
+/* ---------- The album, refined ---------- */
+.album-book {
+  container-type: size;
+  width: min(86vw, 390px);
+  /* the book block: cover boards showing round the pages, and the stacked page edges */
+  border-radius: 3px 10px 10px 3px;
+  box-shadow:
+    3px 0 0 #f3e8d2, 4px 1px 0 rgba(176, 138, 62, .35),
+    6px 2px 0 #efe2c8, 7px 3px 0 rgba(176, 138, 62, .3),
+    9px 4px 0 #eadcbf, 10px 5px 0 rgba(176, 138, 62, .25),
+    13px 7px 0 #5a1626, 14px 9px 20px rgba(30, 15, 5, .35);
+}
+.album.is-open .album-book { transform: none; }
+/* the cloth spine down the left */
+.album-book::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  top: -6px;
+  bottom: -9px;
+  left: -14px;
+  width: 18px;
+  border-radius: 6px 0 0 6px;
+  background: linear-gradient(90deg, #3e0f1a, #6e1d30 45%, #4d1220);
+  box-shadow: inset -2px 0 3px rgba(0, 0, 0, .35);
+}
+/* the shadow a lifted page throws onto the page under it */
+.album-book::after {
+  content: "";
+  position: absolute;
+  z-index: 50;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--castw, 0%);
+  pointer-events: none;
+  background: linear-gradient(270deg, rgba(40, 25, 10, .55), rgba(40, 25, 10, 0) 70%);
+  opacity: var(--cast, 0);
+}
+/* the turning page catches the light along its curve */
+.album-book .page-leaf .face.front::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, .45) 85%, rgba(255, 255, 255, 0));
+  opacity: calc(var(--lift, 0) * .9);
+}
+/* photos sit inside a margin well clear of the binding */
+.page-content {
+  position: absolute;
+  inset: 7% 8% 9% 15%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  align-items: center;
+}
+.page-content .print-snap {
+  position: relative;
+  left: auto;
+  right: auto;
+  top: auto;
+  width: auto;
+  max-width: 92%;
+}
+.page-content .print-snap-0 { align-self: flex-start; transform: rotate(-2.5deg); }
+.page-content .print-snap-1 { align-self: flex-end; transform: rotate(2deg); }
+.page-content.single .print-snap-0 { align-self: center; transform: rotate(-1.5deg); }
+.page-content .print-snap-ph { aspect-ratio: auto; background: none; }
+.page-content .print-snap-ph img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 31cqh;
+  object-fit: contain;
+}
+.page-content.single .print-snap-ph img { max-height: 62cqh; }
+.page-content .print-snap.wide .print-snap-ph img { max-height: 28cqh; }
+.page-content .print-snap { max-width: 82cqw; }
+.page-content .print-snap-ph img { max-width: calc(68cqw - 14px); min-width: 40cqw; object-fit: cover; }
+.page-content .print-snap .tape-b { display: none; }
+.page-content .print-snap:nth-child(2) .tape-a { left: 18%; margin-left: 0; }
+/* a faint ruled border on each page, like an album's printed frame */
+.album-book .page::after {
+  content: "";
+  position: absolute;
+  inset: 4% 4% 4% 11%;
+  border: 1px solid rgba(176, 138, 62, .22);
+  pointer-events: none;
+}
+.page-content .print-snap { flex: none; } /* never squashed: each print keeps its full size */
+
+/* ---------- The album, as a real book (StPageFlip, js/album.js) ---------- */
+.album-stage { display: flex; justify-content: center; width: 100%; min-height: 60vh; }
+.album-book, .album.is-open .album-book {
+  width: auto;
+  aspect-ratio: auto;
+  perspective: none;
+  transform: none;
+  box-shadow: none;
+  border-radius: 0;
+  container-type: normal;
+}
+.album-book::before, .album-book::after { display: none; }
+.album-page { overflow: hidden; container-type: size; }
+.album-page.paper-page, .album-page.endpaper {
+  background:
+    linear-gradient(90deg, rgba(90, 60, 25, .22), rgba(90, 60, 25, 0) 8%),
+    radial-gradient(ellipse at 60% 40%, #fffaf0, #f1e5cc);
+  box-shadow: inset 0 0 0 1px rgba(176, 138, 62, .25);
+}
+.album-page.endpaper {
+  background:
+    linear-gradient(270deg, rgba(90, 60, 25, .2), rgba(90, 60, 25, 0) 8%),
+    repeating-linear-gradient(45deg, rgba(176, 138, 62, .07) 0 2px, transparent 2px 14px),
+    radial-gradient(ellipse at 40% 40%, #fbf3e2, #efe2c6);
+}
+.album-page.paper-page::after {
+  content: "";
+  position: absolute;
+  inset: 4% 4% 4% 11%;
+  border: 1px solid rgba(176, 138, 62, .22);
+  pointer-events: none;
+}
+.album-page.book-cover {
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .025) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .05) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #3e0f1a 0, #6e1d30 3%, #4d1220 5%, transparent 5.5%),
+    radial-gradient(ellipse at 40% 30%, #7d2436, #4d1220 75%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .3), inset 0 0 30px rgba(0, 0, 0, .35);
+  color: #ecc478;
+}
+.album-page.back-cover { display: flex; align-items: center; justify-content: center; }
+.cover-mono.small { width: 28%; opacity: .85; }
+.album-page .page-content { position: absolute; inset: 7% 8% 9% 15%; }
+.album-page .print-snap-ph img { max-height: 31cqh; max-width: calc(68cqw - 14px); min-width: 40cqw; }
+.album-page .page-content.single .print-snap-ph img { max-height: 62cqh; }
+.album-page .print-snap.wide .print-snap-ph img { max-height: 28cqh; }
+.album-page .print-snap { max-width: 82cqw; }
+/* the library's shadows, warmed to the paper */
+.stf__outerShadow, .stf__innerShadow, .stf__hardShadow, .stf__hardInnerShadow { mix-blend-mode: multiply; }
+.album-book.no-flip .album-page { position: relative; margin: 0 auto 16px; width: min(84vw, 390px); aspect-ratio: 1 / 1.42; }
+
+/* if the live pen can't run, the finished garden washes in from the path upwards */
+html.v4 .stage.revealing .world-clip { animation: v4Reveal 2.4s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes v4Reveal {
+  from { clip-path: circle(0% at 50% 110%); filter: sepia(.4) brightness(1.15); }
+  to { clip-path: circle(150% at 50% 110%); filter: none; }
+}
+
+/* ---------- The book around the pages (js/album.js) ---------- */
+.album-stage { padding: 14px 0 6px; }
+.album-body { position: relative; margin-left: 10px; transition: transform .6s cubic-bezier(.2, .8, .2, 1); }
+.album-body > i { position: absolute; pointer-events: none; }
+.album-body .album-book { position: relative; z-index: 3; }
+/* the back cover board: overhangs the pages, deep maroon bookcloth */
+.ab-board {
+  z-index: 0;
+  inset: -9px -11px -12px -18px;
+  border-radius: 5px 11px 11px 5px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, .03) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .06) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 40% 30%, #7d2436, #4a111e 80%);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 0 0 18px rgba(0, 0, 0, .35), 0 18px 34px rgba(25, 10, 5, .45), 0 3px 6px rgba(25, 10, 5, .3);
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+/* the stack of pages still to come, seen along the fore-edge and the foot */
+.ab-edges {
+  z-index: 1;
+  top: 2px;
+  left: 0;
+  right: calc(var(--left, 6px) * -1);
+  bottom: calc(var(--left, 6px) * -1);
+  border-radius: 0 4px 4px 0;
+  background:
+    repeating-linear-gradient(90deg, #f6ecd7 0 1px, #dccbaa 1px 2px),
+    #efe3cb;
+  box-shadow: 1px 1px 0 rgba(120, 90, 50, .4), 2px 3px 6px rgba(40, 25, 10, .25);
+  transition: right .5s, bottom .5s;
+}
+/* the pages already turned, piling up against the spine */
+.ab-turned {
+  z-index: 2;
+  top: 1px;
+  bottom: -2px;
+  left: calc(var(--turned, 0px) * -1);
+  width: var(--turned, 0px);
+  background: repeating-linear-gradient(90deg, #f6ecd7 0 1px, #d6c4a0 1px 2px);
+  box-shadow: -1px 1px 2px rgba(40, 25, 10, .25);
+  transition: width .5s, left .5s;
+}
+/* the spine: rounded cloth with two raised bands */
+.ab-spine {
+  z-index: 4;
+  top: -9px;
+  bottom: -12px;
+  left: -18px;
+  width: 16px;
+  border-radius: 5px 0 0 5px;
+  background:
+    linear-gradient(0deg, transparent 12%, rgba(236, 196, 120, .55) 12.4%, rgba(236, 196, 120, .55) 13%, transparent 13.4%, transparent 86.6%, rgba(236, 196, 120, .55) 87%, rgba(236, 196, 120, .55) 87.6%, transparent 88%),
+    linear-gradient(90deg, #3a0d18, #7a2234 40%, #571526 70%, #3a0d18);
+  box-shadow: inset -2px 0 3px rgba(0, 0, 0, .4), 2px 0 3px rgba(0, 0, 0, .25);
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.album.is-open .ab-board, .album.is-open .ab-spine { opacity: 1; }
+/* closed: a thick hardcover (the cover is the board; the page block shows at the edges) */
+.album:not(.is-open) .ab-edges { top: 6px; right: -7px; bottom: -7px; border-radius: 0 3px 3px 0; }
+.album-page.book-cover {
+  border-radius: 3px 8px 8px 3px;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .35), inset 6px 0 8px rgba(0, 0, 0, .35), inset -1px 0 0 rgba(255, 255, 255, .08);
+}
+.album-page.book-cover::after { /* the hinge groove next to the spine */
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 7%;
+  width: 3px;
+  background: linear-gradient(90deg, rgba(0, 0, 0, .35), rgba(255, 255, 255, .06));
+}
+/* inner pages: paper with a gutter shadow against the spine */
+.album-page.paper-page, .album-page.endpaper { border-radius: 0 3px 3px 0; }
+.stf__item { box-shadow: none; }
+
+/* the gate's paper backdrop lifts the moment the doors start to open: the garden being
+   sketched behind them shows through the opening (it was hidden until the gate went) */
+html.v4 .v3-gate.opening, html.v4.night .v3-gate.opening { background: transparent; }

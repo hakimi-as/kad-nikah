@@ -404,9 +404,60 @@
     bgm.addEventListener("pause", function () { setAmbience(false); });
     bgm.addEventListener("play", function () { if (amb.gain) setAmbience(true); });
   }
+  /* Kompang, like the couple's arrival at a real majlis: frame drums, "pak-pak-bung" */
+  function drum(t0, slap) {
+    var a = actx;
+    if (slap) { // the bright slap at the rim
+      noise(.09, { freq: 2300, q: 1.2, vol: .22, attack: .002, delay: t0 - a.currentTime });
+      tone(390, .08, { type: "triangle", vol: .06, delay: t0 - a.currentTime });
+    } else {    // the deep open tone in the middle
+      var o = a.createOscillator(), g = a.createGain();
+      o.type = "sine";
+      o.frequency.setValueAtTime(150, t0);
+      o.frequency.exponentialRampToValueAtTime(85, t0 + .18);
+      g.gain.setValueAtTime(.0001, t0);
+      g.gain.exponentialRampToValueAtTime(.32, t0 + .005);
+      g.gain.exponentialRampToValueAtTime(.0001, t0 + .32);
+      o.connect(g); g.connect(master);
+      o.start(t0); o.stop(t0 + .35);
+      noise(.05, { freq: 700, q: .8, vol: .08, attack: .002, delay: t0 - a.currentTime });
+    }
+  }
+  function kompang() {
+    var a = audio();
+    if (!a) return;
+    var beat = .19, t = a.currentTime + .05;
+    // two drummers, slightly apart, playing the same "pak pak bung · pak pak bung bung" twice
+    var pattern = [1, 1, 0, -1, 1, 1, 0, 0];
+    for (var rep = 0; rep < 2; rep++) {
+      pattern.forEach(function (p, i) {
+        if (p < 0) return;
+        var at = t + (rep * pattern.length + i) * beat;
+        drum(at, p === 1);
+        drum(at + .012, p === 1);
+      });
+    }
+  }
+  function petalShower() {
+    for (var i = 0; i < 6; i++) {
+      (function (k) {
+        setTimeout(function () { burst(innerWidth * (.1 + Math.random() * .8), -20, 10, 90); }, k * 220);
+      })(i);
+    }
+  }
+  var kompangDone = false;
+  document.addEventListener("kn:scene", function (e) {
+    if (e.detail === 3 && !kompangDone) { // the camera reaches the groom (then the bride)
+      kompangDone = true;
+      petalShower();
+      if (amb.on) kompang();
+    }
+  });
+
   // a very soft chime as each scene of the garden settles
   var lastChime = 0;
-  document.addEventListener("kn:scene", function () {
+  document.addEventListener("kn:scene", function (e) {
+    if (e.detail === 3) return; // the kompang plays there
     if (!amb.on || performance.now() - lastChime < 1500) return;
     lastChime = performance.now();
     tone(1568, 1.6, { vol: .025 });

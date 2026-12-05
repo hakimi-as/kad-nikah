@@ -111,14 +111,19 @@
         </div>
         <ul class="org-list" id="wishList"></ul>
         <p class="org-empty" id="wishEmpty" hidden></p>
+
+        <h3 class="org-subhead">Guestbook &amp; voice wishes</h3>
+        <p class="org-help">Signatures appear in gold on the guestbook page in the garden. Voice wishes are only heard here.</p>
+        <p class="form-error" id="keepsakeSetup" hidden>Run <code>supabase/keepsakes.sql</code> in the Supabase SQL Editor first, then reload this page.</p>
+        <ul class="org-list" id="keepsakeList"></ul>
       </div>
 
       <!-- Personal invitation links (admin-extras.js) -->
       <div class="org-panel" id="tab-links" hidden>
-        <p class="org-help">Make a personal link for each guest. Their name appears on the envelope ("Specially for …") and is filled into their RSVP.</p>
+        <p class="org-help">Make a personal link for each guest. Their name is engraved on a brass plaque on the gate ("Specially for …") and filled into their RSVP. Add <b>| number</b> after a name to reserve seats, e.g. <i>Pak Ali &amp; Family | 4</i>: the plaque says "Reserved for 4" and their RSVP allows up to 4.</p>
         <form class="form" id="linkForm" novalidate>
           <label class="field"><span>Guest names — one per line</span>
-            <textarea id="linkNames" rows="6" placeholder="Pak Ali &amp; Family&#10;Cik Siti&#10;Encik Rahim sekeluarga"></textarea>
+            <textarea id="linkNames" rows="6" placeholder="Pak Ali &amp; Family | 4&#10;Cik Siti | 1&#10;Encik Rahim sekeluarga"></textarea>
           </label>
           <label class="field"><span>Message language</span>
             <select id="linkLang"><option value="ms">Bahasa Melayu</option><option value="en">English</option></select>

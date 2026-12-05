@@ -512,6 +512,8 @@
     // Android only; iOS browsers don't let websites vibrate
     try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* not allowed */ }
   }
+  // Personal link can also say how many seats are reserved: …&seats=2
+  var guestSeats = (function () { var m = /[?&]seats=(\d{1,2})/.exec(location.search); return m ? Math.max(1, Math.min(20, +m[1])) : 0; })();
   // Personal link: …/?to=Pak%20Ali shows "Specially for Pak Ali" and prefills the RSVP name
   var guestName = (function () {
     var m = /[?&]to=([^&#]*)/.exec(location.search);
@@ -560,12 +562,18 @@
     emit: emit,
     buzz: buzz,
     guestName: guestName,
+    guestSeats: guestSeats,
+    showWish: function (i) { wishIdx = i; showWish(i); restartWishTimer(); },
     lang: function () { return lang; },
     tr: tr,
     t: t,
     openSheet: function (name) { openSheet(name); },
+    closeSheet: function () { closeSheet(); },
+    hasDB: hasDB,
     // wedding-day mode (add #preview-day to the link to rehearse it)
-    isWeddingDay: function () { return location.hash === "#preview-day" || isWeddingDay(); }
+    isWeddingDay: function () { return /preview-day/.test(location.hash) || isWeddingDay(); },
+    // after the wedding (add #preview-thanks to the link to rehearse it)
+    isOver: function () { return /preview-thanks/.test(location.hash) || new Date() >= end; }
   };
 
   /* ---------- Countdown ---------- */
@@ -688,6 +696,7 @@
       });
       // Guests per RSVP: 1 … the maximum organizers set in /admin
       var maxPax = Math.max(1, Math.min(20, parseInt(C.rsvpMaxPax, 10) || 6));
+      if (guestSeats) maxPax = Math.min(maxPax, guestSeats); // personal link: "Reserved for 2"
       for (var n = 1; n <= maxPax; n++) {
         var opt = el("option", "", String(n));
         if (n === Math.min(2, maxPax)) opt.selected = true;
@@ -820,6 +829,7 @@
     sheetBody.appendChild(tpl.content.cloneNode(true));
     bind(sheetBody);
     if (setup[name]) setup[name](sheetBody);
+    emit("kn:sheet", { name: name, root: sheetBody }); // other scripts' sheets (js/keepsake.js)
     lastFocus = document.activeElement;
     sheet.hidden = false;
     document.body.classList.add("sheet-open");
@@ -1123,6 +1133,8 @@
         wishIdx = 0;
         showWish(0);
         restartWishTimer();
+        window.__knWishes = wishes;
+        emit("kn:wishes", wishes); // design v3 turns them into lanterns
       }, function () {});
   }
   (function () {
