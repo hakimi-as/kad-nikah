@@ -4,14 +4,14 @@
 
 **A wedding invitation you walk into.**
 
-A carved gate swings open onto a garden, and the camera glides from one detail to the next.<br>
+A carved gate swings open onto a garden drawn in ink and watercolour, and the camera glides from one detail to the next.<br>
 Made for phones, in English and Bahasa Melayu.
 
 ### [View the live invitation →](https://kadnikah.netlify.app/)
 
-<img src="docs/screenshots/gate.jpg" width="260" alt="Carved wooden gate with roses and a silver monogram">&nbsp;
+<img src="docs/screenshots/gate.jpg" width="260" alt="Illustrated carved gate with roses and a gold monogram">&nbsp;
 <img src="docs/screenshots/invitation.jpg" width="260" alt="The couple in the garden below the invitation text">&nbsp;
-<img src="docs/screenshots/night.jpg" width="260" alt="The same garden at night with lanterns and fairy lights">
+<img src="docs/screenshots/night.jpg" width="260" alt="The same garden at night, drawn in gold ink on deep blue">
 
 *The gate · The garden by day · The garden by night*
 
@@ -27,7 +27,9 @@ Made for phones, in English and Bahasa Melayu.
 
 **For guests**
 - One continuous garden: each swipe moves the camera to the next scene
-- Day, dusk and night scenery that follows Malaysia time
+- Hand-drawn scenery, turning to gold ink at night (Malaysia time)
+- A photo album with turning pages
+- Guestbook signatures and voice wishes
 - English / Bahasa Melayu switch
 - RSVP, wishes wall and shared guest photos
 - Google Maps, Waze, phone calendar and Google Calendar links
@@ -63,14 +65,14 @@ Open `http://localhost:8000/` (dashboard: `/admin.html`).
 ### Set up your own Supabase
 
 1. Create a project and put its URL and **publishable** key in `js/config.js`.
-2. In the SQL Editor run `supabase/setup.sql`, then `supabase/settings.sql` and `supabase/wishes.sql`.
+2. In the SQL Editor run `supabase/setup.sql`, then `supabase/settings.sql`, `supabase/wishes.sql` and `supabase/keepsakes.sql`.
 3. Create a user under Authentication, then run `supabase/add-organizer.sql` with that email.
 4. Sign in at `/admin.html` and fill in your event details.
 
 ## Project layout
 
 ```
-index.html    invitation          js/        behaviour (v3.js drives the garden)
+index.html    invitation          js/        behaviour (v3.js camera, v4.js drawing)
 admin.html    organizer dashboard css/       styles
 sw.js         offline cache       supabase/  database setup
 assets/       artwork and fonts   tools/     image preparation
